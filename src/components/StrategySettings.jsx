@@ -2,7 +2,10 @@ import React, { useRef, useState } from 'react';
 import {
   Bell,
   BookOpen,
+  ChevronDown,
+  ChevronUp,
   Download,
+  ExternalLink,
   KeyRound,
   Save,
   ShieldCheck,
@@ -19,6 +22,7 @@ export default function StrategySettings({
 }) {
   const [draft, setDraft] = useState(settings);
   const [savedNotice, setSavedNotice] = useState(false);
+  const [showAdvanced, setShowAdvanced] = useState(false);
   const fileInputRef = useRef(null);
 
   function handleSave(e) {
@@ -88,44 +92,44 @@ export default function StrategySettings({
 
   return (
     <div className="space-y-6">
-      {/* 3K Strategy Quick Playbook */}
+      {/* Beginner 4 Golden Rules */}
       <section className="rounded-2xl border border-indigo-200 bg-gradient-to-br from-indigo-50 via-white to-slate-50 p-5 shadow-sm space-y-4">
         <div className="flex items-center gap-2">
           <BookOpen className="h-5 w-5 text-indigo-600" />
           <h3 className="text-base sm:text-lg font-bold text-slate-900">
-            HK$3,000 富途牛牛「3K 波段動能複利策略」核心守則
+            HK$3,000 富途美股滾雪球・4 條新手鐵律
           </h3>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs leading-relaxed">
           <div className="rounded-xl bg-white border border-slate-200 p-4 space-y-1.5">
-            <div className="font-bold text-slate-900 text-sm">1. 善用富途「碎股 (&lt;1 股)」費率紅利</div>
+            <div className="font-bold text-slate-900 text-sm">1. 善用富途碎股（&lt;1 股），手續費平一半</div>
             <p className="text-slate-600">
-              富途美股整股單邊最低收費 <strong>US$1.99</strong>（來回 US$3.98），但買賣 <strong>&lt;1 股碎股</strong> 免佣金兼平台費封頂 <strong>US$0.99</strong>（平一半！）。本金只有 HK$3,000（約 US$385）時，嚴禁高頻當沖，每個月出手控制在 2–6 次以內。
+              富途買整股每次最少收 <strong>約 HK$16</strong>，但買 <strong>不足 1 股嘅碎股</strong> 免佣兼封頂只收 <strong>約 HK$8</strong>！而且唔好日日買賣，等贏夠波段先換股。
             </p>
           </div>
           <div className="rounded-xl bg-white border border-slate-200 p-4 space-y-1.5">
-            <div className="font-bold text-slate-900 text-sm">2. 紅綠燈先過濾大市，唔逆市硬撞</div>
+            <div className="font-bold text-slate-900 text-sm">2. 見到「紅燈」即刻忍手唔買</div>
             <p className="text-slate-600">
-              當納指 QQQ 跌穿 50 日均線或恐慌指數 VIX ≥ 28，系統亮<strong>紅燈</strong>直接建議「現金為王」。小本金無新資金補充，避開一次大跌市勝過贏三次短線。
+              三千蚊冇額外本金補充，最怕撞正大跌市。只要首頁亮紅燈，就安心揸住現金等市況轉綠先出手。
             </p>
           </div>
           <div className="rounded-xl bg-white border border-slate-200 p-4 space-y-1.5">
-            <div className="font-bold text-slate-900 text-sm">3. 集中火力 1–2 隻，跟階段放大</div>
+            <div className="font-bold text-slate-900 text-sm">3. 最多集中買 1–2 隻，唔好太分散</div>
             <p className="text-slate-600">
-              淨值低於 US$600 時最多同時持倉 1–2 隻（每筆至少 US$180），確保單筆手續費佔比壓低至 1% 以內；本金滾大至 US$600 及 US$1,500 以上再逐步解鎖 2–3 隻分散風險。
+              本金三千如果買 5 隻股票，每隻得幾百蚊，手續費已經蝕晒。起步期集中 1–2 隻強勢股，滾到五六千港元以上先慢慢加多隻。
             </p>
           </div>
           <div className="rounded-xl bg-white border border-slate-200 p-4 space-y-1.5">
-            <div className="font-bold text-slate-900 text-sm">4. 三段式止蝕紀律（唔使捱夜睇盤）</div>
+            <div className="font-bold text-slate-900 text-sm">4. 買完即掛富途止蝕單，安心瞓覺</div>
             <p className="text-slate-600">
-              進場即於富途掛好<strong>硬止蝕（上限 -7%，約 HK$180–210）</strong>；浮盈達 <strong>+8%</strong> 上移止蝕至保本價（+1.5% 包手續費）；浮盈達 <strong>+15%</strong> 啟動移動止盈（最高價回撤 6% 離場）。
+              每單最多蝕 <strong>6%–7%（約 HK$100–200）</strong>；一旦升夠 <strong>+8%</strong> 就上移止蝕變「必賺保本單」；升夠 <strong>+15%</strong> 就一路鎖利跟上！
             </p>
           </div>
         </div>
       </section>
 
-      {/* Parameter Settings Form */}
+      {/* Simple Basic Settings */}
       <form
         onSubmit={handleSave}
         className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-5"
@@ -133,16 +137,16 @@ export default function StrategySettings({
         <div className="flex items-center justify-between">
           <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
             <Sliders className="h-4 w-4 text-indigo-600" />
-            資金與風控參數設定
+            基本本金與風控設定
           </h3>
           {savedNotice && (
             <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">
-              已儲存設定 ✓
+              已儲存 ✓
             </span>
           )}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">初始本金 (HK$)</label>
             <input
@@ -156,33 +160,20 @@ export default function StrategySettings({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">美元兌港元匯率</label>
-            <input
-              type="number"
-              min="7.5"
-              max="8.0"
-              step="0.01"
-              value={draft.usdHkd}
-              onChange={(e) => setDraft({ ...draft, usdHkd: e.target.value })}
-              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono focus:border-indigo-500 focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">最大同時持倉數</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">最多同時買幾隻？</label>
             <select
               value={draft.maxPositions}
               onChange={(e) => setDraft({ ...draft, maxPositions: Number(e.target.value) })}
               className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
             >
               <option value={1}>1 隻（全倉集中火力）</option>
-              <option value={2}>2 隻（推薦・平衡費率與風險）</option>
-              <option value={3}>3 隻（適合本金滾大至 US$1,000+）</option>
+              <option value={2}>2 隻（推薦・最平衡）</option>
+              <option value={3}>3 隻（本金滾大後適用）</option>
             </select>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">單筆最大止蝕上限 (%)</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">每單最多止蝕幾多 (%)</label>
             <input
               type="number"
               min="3"
@@ -193,24 +184,6 @@ export default function StrategySettings({
               className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono focus:border-indigo-500 focus:outline-none"
             />
           </div>
-        </div>
-
-        {/* Optional Finnhub API Key for Real-Time Browser Quote Refresh */}
-        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-2">
-          <label className="flex items-center gap-1.5 text-xs font-bold text-slate-800">
-            <KeyRound className="h-4 w-4 text-indigo-600" />
-            可選：Finnhub 免費即時報價 API Key（僅保存在你本機瀏覽器）
-          </label>
-          <input
-            type="password"
-            placeholder="留空亦可正常使用 GitHub Actions 每日盤前數據；填入免費 Key 可於盤中一鍵即時刷新持倉價"
-            value={draft.finnhubApiKey || ''}
-            onChange={(e) => setDraft({ ...draft, finnhubApiKey: e.target.value.trim() })}
-            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-mono focus:border-indigo-500 focus:outline-none"
-          />
-          <p className="text-[11px] text-slate-500">
-            Finnhub 免費版（finnhub.io）提供每分鐘 60 次美股即時報價；若不填寫，系統會自動使用每日開市前 GitHub Actions 掃描報價及支援手動輸入現價檢查止蝕。
-          </p>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
@@ -224,54 +197,103 @@ export default function StrategySettings({
             }`}
           >
             <Bell className="h-4 w-4" />
-            {draft.enableBrowserAlerts ? '瀏覽器止蝕彈窗通知：已開啟' : '開啟瀏覽器止蝕通知'}
+            {draft.enableBrowserAlerts ? '止蝕彈窗提醒：已開啟' : '開啟止蝕彈窗提醒'}
           </button>
 
           <button
             type="submit"
-            className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 transition shadow-sm"
+            className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-indigo-700 transition shadow-sm"
           >
             <Save className="h-4 w-4" />
             儲存設定
           </button>
         </div>
-      </form>
 
-      {/* Local Backup Export / Import */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <h4 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-            <ShieldCheck className="h-4 w-4 text-emerald-600" />
-            本地資料備份與手機／電腦轉移
-          </h4>
-          <p className="text-xs text-slate-500">
-            所有持倉與交易紀錄均安全保存在你瀏覽器本地，無需註冊帳號。換手機或清理瀏覽器前可一鍵匯出 JSON 備份。
-          </p>
-        </div>
-        <div className="flex items-center gap-2 shrink-0">
+        {/* Collapsible Advanced Options (Hidden by default so beginners are not overwhelmed!) */}
+        <div className="rounded-xl border border-slate-200 overflow-hidden">
           <button
-            onClick={handleExportJson}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
+            type="button"
+            onClick={() => setShowAdvanced((v) => !v)}
+            className="flex w-full items-center justify-between bg-slate-50 px-4 py-3 text-xs font-semibold text-slate-600 hover:bg-slate-100 transition"
           >
-            <Download className="h-3.5 w-3.5" />
-            匯出備份
+            <span>進階選項（新手可略過：換機備份、即時價 API、手動重掃）</span>
+            {showAdvanced ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
           </button>
-          <button
-            onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition"
-          >
-            <Upload className="h-3.5 w-3.5" />
-            匯入還原
-          </button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="application/json"
-            onChange={handleFileChange}
-            className="hidden"
-          />
+
+          {showAdvanced && (
+            <div className="p-4 space-y-4 bg-white border-t border-slate-100">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">美元兌港元匯率</label>
+                  <input
+                    type="number"
+                    min="7.5"
+                    max="8.0"
+                    step="0.01"
+                    value={draft.usdHkd}
+                    onChange={(e) => setDraft({ ...draft, usdHkd: e.target.value })}
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono focus:border-indigo-500 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="flex items-center gap-1 text-xs font-semibold text-slate-700 mb-1">
+                    <KeyRound className="h-3.5 w-3.5 text-indigo-600" />
+                    Finnhub 免費即時價 API Key（可留空）
+                  </label>
+                  <input
+                    type="password"
+                    placeholder="唔填亦可每日自動掃描"
+                    value={draft.finnhubApiKey || ''}
+                    onChange={(e) => setDraft({ ...draft, finnhubApiKey: e.target.value.trim() })}
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono focus:border-indigo-500 focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+                <div className="flex items-center gap-1.5 text-xs text-slate-600">
+                  <ShieldCheck className="h-4 w-4 text-emerald-600" />
+                  <span>換手機前可匯出紀錄備份</span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleExportJson}
+                    className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    匯出備份
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  >
+                    <Upload className="h-3.5 w-3.5" />
+                    匯入還原
+                  </button>
+                  <a
+                    href={`https://github.com/${settings.repoSlug}/actions/workflows/daily-scan.yml`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
+                  >
+                    前往 GitHub 手動重掃
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                </div>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="application/json"
+                  onChange={handleFileChange}
+                  className="hidden"
+                />
+              </div>
+            </div>
+          )}
         </div>
-      </section>
+      </form>
     </div>
   );
 }

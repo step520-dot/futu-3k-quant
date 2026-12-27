@@ -5,6 +5,7 @@ import {
   Bell,
   CheckCircle2,
   ClipboardCheck,
+  FlaskConical,
   Plus,
   RefreshCw,
   ShieldAlert,
@@ -18,6 +19,7 @@ import {
   getGrowthStage,
   getTrendColor,
   round2,
+  round4,
 } from '../utils/futuMath.js';
 
 export default function PortfolioTracker({
@@ -39,25 +41,29 @@ export default function PortfolioTracker({
   const initialCapitalUsd = round2(settings.initialCapitalHkd / usdHkd);
 
   const [showAddForm, setShowAddForm] = useState(Boolean(prefillBuy));
+  // Beginner-friendly: default to entering USD amount (e.g. $190) instead of fractional decimals
+  const [inputMode, setInputMode] = useState('amount'); // 'amount' | 'shares'
   const [formSymbol, setFormSymbol] = useState(prefillBuy?.symbol || '');
   const [formEntryPrice, setFormEntryPrice] = useState(prefillBuy?.entryPrice || '');
+  const [formAmountUsd, setFormAmountUsd] = useState('');
   const [formShares, setFormShares] = useState(prefillBuy?.shares || '');
   const [formStopLoss, setFormStopLoss] = useState(prefillBuy?.stopLoss || '');
-  const [formNote, setFormNote] = useState(prefillBuy?.note || '');
 
   const [closingPos, setClosingPos] = useState(null);
   const [closePriceInput, setClosePriceInput] = useState('');
   const [guidePos, setGuidePos] = useState(null);
   const [manualPriceEditing, setManualPriceEditing] = useState({});
 
-  // Sync prefill when user clicks "記低買入" from PreMarketScan
   React.useEffect(() => {
     if (prefillBuy) {
+      const price = Number(prefillBuy.entryPrice || 0);
+      const shares = Number(prefillBuy.shares || 0);
       setFormSymbol(prefillBuy.symbol || '');
-      setFormEntryPrice(String(prefillBuy.entryPrice || ''));
-      setFormShares(String(prefillBuy.shares || ''));
-      setFormStopLoss(String(prefillBuy.stopLoss || ''));
-      setFormNote(prefillBuy.note || '');
+      setFormEntryPrice(price > 0 ? String(price) : '');
+      setFormShares(shares > 0 ? String(shares) : '');
+      setFormAmountUsd(price > 0 && shares > 0 ? String(round2(price * shares)) : '190');
+      setFormStopLoss(prefillBuy.stopLoss ? String(prefillBuy.stopLoss) : '');
+      setInputMode('amount');
       setShowAddForm(true);
     }
   }, [prefillBuy]);
@@ -69,8 +75,8 @@ export default function PortfolioTracker({
   const evaluatedPositions = positions.map((pos) => {
     const quotePrice =
       liveQuotes[pos.symbol]?.price ||
-      scanMap[pos.symbol]?.price ||
       pos.manualPrice ||
+      scanMap[pos.symbol]?.price ||
       pos.entryPrice;
     const evalResult = evaluatePositionStop(pos, quotePrice);
     return { pos, evalResult };
@@ -95,18 +101,26 @@ export default function PortfolioTracker({
   const totalEquityUsd = round2(availableCashUsd + openMarketValueNetUsd);
   const totalEquityHkd = Math.round(totalEquityUsd * usdHkd);
   const totalNetPnlUsd = round2(totalEquityUsd - initialCapitalUsd);
+  const totalNetPnlHkd = Math.round(totalNetPnlUsd * usdHkd);
   const totalNetPnlPct =
     initialCapitalUsd > 0 ? round2((totalNetPnlUsd / initialCapitalUsd) * 100) : 0;
 
   const growthStage = getGrowthStage(totalEquityUsd);
 
-  const previewBuyFee = calculateFutuFee(Number(formShares), Number(formEntryPrice));
+  const computedShares =
+    inputMode === 'amount'
+      ? Number(formEntryPrice) > 0 && Number(formAmountUsd) > 0
+        ? round4(Number(formAmountUsd) / Number(formEntryPrice))
+        : 0
+      : Number(formShares) || 0;
+
+  const previewBuyFee = calculateFutuFee(computedShares, Number(formEntryPrice));
 
   function handleSubmitBuy(e) {
     e.preventDefault();
     const symbol = formSymbol.trim().toUpperCase();
     const entryPrice = Number(formEntryPrice);
-    const shares = Number(formShares);
+    const shares = computedShares;
     const stopLoss =
       Number(formStopLoss) > 0
         ? Number(formStopLoss)
@@ -127,16 +141,41 @@ export default function PortfolioTracker({
       currentStopLoss: round2(stopLoss),
       peakPrice: round2(entryPrice),
       openedAt: new Date().toISOString(),
-      note: formNote.trim(),
     });
 
     setFormSymbol('');
     setFormEntryPrice('');
+    setFormAmountUsd('');
     setFormShares('');
     setFormStopLoss('');
-    setFormNote('');
     setShowAddForm(false);
     if (onClearPrefill) onClearPrefill();
+  }
+
+  function handleLoadDemoPosition() {
+    const sampleStock = scanMap.META || scanMap.AMZN || scanMap.QQQ || Object.values(scanMap)[0];
+    const sym = sampleStock?.symbol || 'META';
+    const currentPrice = sampleStock?.price || 700;
+    // Simulate bought 9% lower so beginner immediately sees the "+8% 保本上移" reminder!
+    const demoEntry = round2(currentPrice / 1.09);
+    const demoShares = round4(190 / demoEntry);
+    const demoStop = round2(demoEntry * 0.93);
+    const fee = calculateFutuFee(demoShares, demoEntry);
+
+    onAddPosition({
+      id: `demo_${Date.now()}`,
+      isDemo: true,
+      symbol: sym,
+      name: `${sampleStock?.name || sym}（試玩範例）`,
+      entryPrice: demoEntry,
+      shares: demoShares,
+      buyFeeUsd: fee.totalFee,
+      orderType: fee.orderType,
+      stopLoss: demoStop,
+      currentStopLoss: demoStop,
+      peakPrice: currentPrice,
+      openedAt: new Date(Date.now() - 4 * 86400000).toISOString(),
+    });
   }
 
   function handleConfirmClose(e) {
@@ -154,24 +193,24 @@ export default function PortfolioTracker({
 
   return (
     <div className="space-y-6">
-      {/* Top KPI Cards */}
+      {/* Top KPI Cards (HKD Prominent!) */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
           <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-            <span>帳戶總資產</span>
+            <span>帳戶總值</span>
             <Wallet className="h-4 w-4 text-indigo-500" />
           </div>
           <div className="mt-1.5 font-mono text-2xl font-bold text-slate-900 tabular-nums">
             HK${totalEquityHkd.toLocaleString()}
           </div>
           <div className="mt-0.5 font-mono text-xs text-slate-500 tabular-nums">
-            ≈ US${totalEquityUsd.toFixed(2)}（起始 HK${settings.initialCapitalHkd}）
+            ≈ US${totalEquityUsd.toFixed(2)}
           </div>
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
           <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-            <span>累計淨盈虧（已扣費）</span>
+            <span>累計淨賺蝕（已扣費）</span>
             <TrendingUp className="h-4 w-4 text-emerald-500" />
           </div>
           <div
@@ -180,7 +219,7 @@ export default function PortfolioTracker({
               settings.colorMode
             )}`}
           >
-            {totalNetPnlUsd >= 0 ? '+' : ''}US${totalNetPnlUsd.toFixed(2)}
+            {totalNetPnlHkd >= 0 ? '+' : ''}HK${totalNetPnlHkd.toLocaleString()}
           </div>
           <div
             className={`mt-0.5 font-mono text-xs font-semibold tabular-nums ${getTrendColor(
@@ -189,19 +228,17 @@ export default function PortfolioTracker({
             )}`}
           >
             {totalNetPnlPct >= 0 ? '+' : ''}
-            {totalNetPnlPct.toFixed(2)}%（約 {totalNetPnlUsd >= 0 ? '+' : ''}HK$
-            {Math.round(totalNetPnlUsd * usdHkd)}）
+            {totalNetPnlPct.toFixed(2)}%（{totalNetPnlUsd >= 0 ? '+' : ''}US${totalNetPnlUsd.toFixed(2)}）
           </div>
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
           <div className="text-xs font-medium text-slate-500">剩餘可用現金</div>
           <div className="mt-1.5 font-mono text-2xl font-bold text-slate-900 tabular-nums">
-            US${availableCashUsd.toFixed(2)}
+            HK${Math.round(availableCashUsd * usdHkd).toLocaleString()}
           </div>
           <div className="mt-0.5 text-xs text-slate-500">
-            ≈ HK${Math.round(availableCashUsd * usdHkd).toLocaleString()}・持倉 {positions.length} /{' '}
-            {settings.maxPositions} 隻
+            US${availableCashUsd.toFixed(2)}・持倉 {positions.length} / {settings.maxPositions} 隻
           </div>
         </div>
 
@@ -217,20 +254,20 @@ export default function PortfolioTracker({
             />
           </div>
           <div className="mt-2 text-[11px] text-indigo-700 leading-snug">
-            下個目標：US${growthStage.nextMilestoneUsd}・建議同時持倉：{growthStage.recommendedMaxPositions}
+            下個里程碑：約 HK${Math.round(growthStage.nextMilestoneUsd * usdHkd).toLocaleString()}
           </div>
         </div>
       </section>
 
-      {/* Action Bar */}
+      {/* Action Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
             <ShieldAlert className="h-5 w-5 text-rose-600" />
-            實時持倉與三段式止蝕監控（{positions.length} 隻）
+            我的持倉與止蝕提醒（{positions.length} 隻）
           </h3>
           <p className="text-xs text-slate-500 mt-0.5">
-            未實現淨盈虧：{unrealizedPnlUsd >= 0 ? '+' : ''}US${unrealizedPnlUsd.toFixed(2)}｜自動追蹤硬止蝕、+8% 保本上移與 +15% 移動止盈。
+            帳面未實現：{unrealizedPnlUsd >= 0 ? '+' : ''}HK${Math.round(unrealizedPnlUsd * usdHkd)}｜系統自動盯實止蝕線同「+8% 保本上移」。
           </p>
         </div>
 
@@ -247,85 +284,116 @@ export default function PortfolioTracker({
           )}
           <button
             onClick={() => setShowAddForm((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 transition shadow-sm"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 transition shadow-sm"
           >
             <Plus className="h-4 w-4" />
-            記錄新買入持倉
+            記低新買入
           </button>
         </div>
       </div>
 
-      {/* Add New Position Form */}
+      {/* Add Position Form (Supports Amount OR Shares!) */}
       {showAddForm && (
         <form
           onSubmit={handleSubmitBuy}
           className="rounded-2xl border-2 border-indigo-200 bg-white p-5 shadow-sm space-y-4"
         >
-          <div className="flex items-center justify-between">
-            <h4 className="text-sm font-bold text-slate-900">記錄富途牛牛已成交買入單</h4>
-            <button
-              type="button"
-              onClick={() => {
-                setShowAddForm(false);
-                if (onClearPrefill) onClearPrefill();
-              }}
-              className="text-xs text-slate-500 hover:text-slate-800"
-            >
-              收起
-            </button>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h4 className="text-sm font-bold text-slate-900">記低喺富途買咗邊隻（唔使自己計小數點！）</h4>
+            <div className="inline-flex rounded-xl bg-slate-100 p-1 text-xs">
+              <button
+                type="button"
+                onClick={() => setInputMode('amount')}
+                className={`rounded-lg px-2.5 py-1 font-semibold ${
+                  inputMode === 'amount' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500'
+                }`}
+              >
+                按買入金額（推薦）
+              </button>
+              <button
+                type="button"
+                onClick={() => setInputMode('shares')}
+                className={`rounded-lg px-2.5 py-1 font-semibold ${
+                  inputMode === 'shares' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500'
+                }`}
+              >
+                按股數輸入
+              </button>
+            </div>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">美股代號</label>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">股票代號</label>
               <input
                 required
-                placeholder="如 NVDA / QQQ"
+                placeholder="例如 META / QQQ"
                 value={formSymbol}
                 onChange={(e) => setFormSymbol(e.target.value.toUpperCase())}
                 className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono uppercase focus:border-indigo-500 focus:outline-none"
               />
             </div>
+
+            {inputMode === 'amount' ? (
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">買入總金額 (US$)</label>
+                <input
+                  required
+                  type="number"
+                  step="0.01"
+                  min="5"
+                  placeholder="例如 190"
+                  value={formAmountUsd}
+                  onChange={(e) => setFormAmountUsd(e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono focus:border-indigo-500 focus:outline-none"
+                />
+              </div>
+            ) : (
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">買入股數</label>
+                <input
+                  required
+                  type="number"
+                  step="0.0001"
+                  min="0.0001"
+                  placeholder="例如 0.2578"
+                  value={formShares}
+                  onChange={(e) => setFormShares(e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono focus:border-indigo-500 focus:outline-none"
+                />
+              </div>
+            )}
+
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">買入均價 (US$)</label>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">成交價 (US$)</label>
               <input
                 required
                 type="number"
                 step="0.01"
                 min="0.01"
-                placeholder="例如 135.50"
+                placeholder="例如 736.89"
                 value={formEntryPrice}
                 onChange={(e) => {
                   setFormEntryPrice(e.target.value);
                   const p = Number(e.target.value);
-                  if (p > 0 && !formStopLoss) {
+                  if (p > 0) {
                     setFormStopLoss(String(round2(p * (1 - settings.maxStopLossPct / 100))));
                   }
                 }}
                 className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono focus:border-indigo-500 focus:outline-none"
               />
             </div>
+
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">買入股數（支援碎股）</label>
-              <input
-                required
-                type="number"
-                step="0.0001"
-                min="0.0001"
-                placeholder="例如 0.45 或 2"
-                value={formShares}
-                onChange={(e) => setFormShares(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono focus:border-indigo-500 focus:outline-none"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">初始止蝕價 (US$)</label>
+              <label className="block text-xs font-semibold text-rose-600 mb-1">
+                止蝕價 (預設 -{settings.maxStopLossPct}%)
+              </label>
               <input
                 required
                 type="number"
                 step="0.01"
                 min="0.01"
-                placeholder="預設 -7%"
+                placeholder="自動計算"
                 value={formStopLoss}
                 onChange={(e) => setFormStopLoss(e.target.value)}
                 className="w-full rounded-xl border border-rose-200 bg-rose-50/40 px-3 py-2 text-sm font-mono text-rose-700 focus:border-rose-500 focus:outline-none"
@@ -335,40 +403,58 @@ export default function PortfolioTracker({
 
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs">
             <div className="text-slate-600">
-              自動估算富途買入手續費（
+              自動換算：<strong>{computedShares || 0} 股</strong>（
               <strong className="text-indigo-700">
-                {previewBuyFee.orderType === 'fractional' ? '碎股 <1股' : '整股 ≥1股'}
+                {previewBuyFee.orderType === 'fractional' ? '碎股省費' : '整股'}
               </strong>
-              ）：
-              <strong className="font-mono text-slate-900"> US${previewBuyFee.totalFee.toFixed(2)}</strong>
-              {Number(formShares) > 0 && Number(formEntryPrice) > 0 && (
-                <span>
-                  ｜總成本約 US$
-                  {round2(Number(formShares) * Number(formEntryPrice) + previewBuyFee.totalFee).toFixed(2)}
-                </span>
-              )}
+              ）｜富途買入費約{' '}
+              <strong className="font-mono text-slate-900">
+                US${previewBuyFee.totalFee.toFixed(2)}（HK${Math.round(previewBuyFee.totalFee * usdHkd)}）
+              </strong>
             </div>
-            <button
-              type="submit"
-              className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 transition"
-            >
-              確認儲存持倉
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowAddForm(false);
+                  if (onClearPrefill) onClearPrefill();
+                }}
+                className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600"
+              >
+                取消
+              </button>
+              <button
+                type="submit"
+                className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 transition"
+              >
+                確認記錄
+              </button>
+            </div>
           </div>
         </form>
       )}
 
-      {/* Open Positions Cards */}
+      {/* Open Positions or Beginner Demo Empty State */}
       {evaluatedPositions.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
-          <p className="text-sm font-semibold text-slate-700">目前未有記錄中的實戰持倉（空倉狀態）</p>
-          <p className="mt-1 text-xs text-slate-500">
-            你可以喺「每日盤前掃描」睇啱高分股票，喺富途牛牛買入後再按「記低買入」，系統就會自動幫你盯緊止蝕同移動止盈位！
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-7 text-center space-y-3">
+          <p className="text-base font-bold text-slate-800">目前未有持倉紀錄（空倉觀望中）</p>
+          <p className="mx-auto max-w-md text-xs text-slate-500 leading-relaxed">
+            喺「每日盤前掃描」睇啱心水股票並於富途買入後，按「記低買入」，呢度就會幫你實時盯住止蝕線同保本位。未落真錢前，你可以先按下面試玩一次！
           </p>
+          <div className="pt-1">
+            <button
+              onClick={handleLoadDemoPosition}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-100 transition"
+            >
+              <FlaskConical className="h-4 w-4" />
+              一鍵載入範例持倉試玩（睇下止蝕提醒點運作）
+            </button>
+          </div>
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {evaluatedPositions.map(({ pos, evalResult }) => {
+            const netPnlHkd = Math.round(evalResult.netPnlUsd * usdHkd);
             const alertStyles =
               evalResult.alertLevel === 'TRIGGERED'
                 ? 'border-rose-400 bg-rose-50/50 ring-2 ring-rose-200'
@@ -380,29 +466,31 @@ export default function PortfolioTracker({
 
             return (
               <div key={pos.id} className={`rounded-2xl border p-5 shadow-sm space-y-4 ${alertStyles}`}>
-                {/* Position Header */}
+                {/* Header */}
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span className="text-xl font-bold text-slate-900">{pos.symbol}</span>
                       <span className="text-xs text-slate-500">{pos.name}</span>
-                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
-                        已持倉 {evalResult.daysHeld} 日
-                      </span>
+                      {pos.isDemo && (
+                        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">
+                          試玩範例・可隨時刪除
+                        </span>
+                      )}
                     </div>
                     <div className="mt-1 text-xs text-slate-500 font-mono">
-                      {pos.shares} 股 @ 買入 ${pos.entryPrice.toFixed(2)}（買入手續費 ${evalResult.buyFeeUsd}）
+                      買入價 ${pos.entryPrice.toFixed(2)} × {pos.shares} 股（持倉 {evalResult.daysHeld} 日）
                     </div>
                   </div>
 
                   <div className="text-right">
                     <div
-                      className={`font-mono text-lg font-bold tabular-nums ${getTrendColor(
+                      className={`font-mono text-lg font-extrabold tabular-nums ${getTrendColor(
                         evalResult.netPnlUsd,
                         settings.colorMode
                       )}`}
                     >
-                      {evalResult.netPnlUsd >= 0 ? '+' : ''}US${evalResult.netPnlUsd.toFixed(2)}
+                      {netPnlHkd >= 0 ? '+' : ''}HK${netPnlHkd.toLocaleString()}
                     </div>
                     <div
                       className={`font-mono text-xs font-semibold tabular-nums ${getTrendColor(
@@ -411,12 +499,12 @@ export default function PortfolioTracker({
                       )}`}
                     >
                       {evalResult.netPnlPct >= 0 ? '+' : ''}
-                      {evalResult.netPnlPct.toFixed(2)}%（已扣估計賣費）
+                      {evalResult.netPnlPct.toFixed(2)}%（US${evalResult.netPnlUsd.toFixed(2)}）
                     </div>
                   </div>
                 </div>
 
-                {/* Alert Banner inside Card */}
+                {/* Alert Banner */}
                 <div
                   className={`flex items-start gap-2 rounded-xl px-3.5 py-2.5 text-xs font-semibold ${
                     evalResult.alertLevel === 'TRIGGERED'
@@ -456,7 +544,7 @@ export default function PortfolioTracker({
                   </div>
                 </div>
 
-                {/* Price & Stop Details Grid */}
+                {/* 3 Key Numbers */}
                 <div className="grid grid-cols-3 gap-2 text-center text-xs">
                   <div className="rounded-xl bg-white/90 border border-slate-200 p-2.5">
                     <div className="text-[11px] text-slate-500">最新參考價</div>
@@ -469,22 +557,22 @@ export default function PortfolioTracker({
                     <div className="font-mono text-sm font-bold text-rose-700 mt-0.5">
                       ${evalResult.activeStop.toFixed(2)}
                     </div>
-                    <div className="text-[10px] text-rose-500">距離 {evalResult.distToStopPct}%</div>
+                    <div className="text-[10px] text-rose-500">仲有 {evalResult.distToStopPct}% 緩衝</div>
                   </div>
                   <div className="rounded-xl bg-indigo-50 border border-indigo-100 p-2.5">
-                    <div className="text-[11px] text-indigo-600 font-medium">保護階段</div>
+                    <div className="text-[11px] text-indigo-600 font-medium">保護狀態</div>
                     <div className="text-xs font-bold text-indigo-900 mt-0.5 leading-tight">
                       {evalResult.stageLabel}
                     </div>
                   </div>
                 </div>
 
-                {/* Quick Manual Price Check Row (helpful if user wants to test a live price from Futubull) */}
+                {/* Manual Price Check */}
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   <input
                     type="number"
                     step="0.01"
-                    placeholder="輸入富途最新現價檢查止蝕..."
+                    placeholder="輸入富途最新現價，即刻測有冇觸及止蝕..."
                     value={manualPriceEditing[pos.id] ?? ''}
                     onChange={(e) =>
                       setManualPriceEditing((prev) => ({ ...prev, [pos.id]: e.target.value }))
@@ -519,21 +607,24 @@ export default function PortfolioTracker({
                   </button>
 
                   <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => {
-                        setClosingPos({ pos, evalResult });
-                        setClosePriceInput(String(evalResult.price));
-                      }}
-                      className="rounded-xl border border-rose-200 bg-white px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50 transition"
-                    >
-                      記錄賣出平倉
-                    </button>
+                    {!pos.isDemo && (
+                      <button
+                        onClick={() => {
+                          setClosingPos({ pos, evalResult });
+                          setClosePriceInput(String(evalResult.price));
+                        }}
+                        className="rounded-xl border border-rose-200 bg-white px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50 transition"
+                      >
+                        記錄賣出平倉
+                      </button>
+                    )}
                     <button
                       onClick={() => onDeletePosition(pos.id)}
-                      className="rounded-xl p-2 text-slate-400 hover:bg-slate-100 hover:text-rose-600 transition"
-                      title="刪除此錯誤記錄"
+                      className="inline-flex items-center gap-1 rounded-xl px-2.5 py-2 text-xs text-slate-500 hover:bg-slate-100 hover:text-rose-600 transition"
+                      title={pos.isDemo ? '清除範例' : '刪除此記錄'}
                     >
                       <Trash2 className="h-4 w-4" />
+                      {pos.isDemo && <span>清除範例</span>}
                     </button>
                   </div>
                 </div>
@@ -544,42 +635,36 @@ export default function PortfolioTracker({
       )}
 
       {/* Closed Trade History */}
-      <section className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 p-4">
-          <div>
-            <h4 className="text-sm font-bold text-slate-900">已平倉實戰戰績（{trades.length} 筆）</h4>
-            <p className="text-xs text-slate-500">
-              勝率：<strong>{winRate}%</strong>｜已實現淨盈虧：
-              <strong className={getTrendColor(realizedNetPnlUsd, settings.colorMode)}>
-                {' '}
-                {realizedNetPnlUsd >= 0 ? '+' : ''}US${realizedNetPnlUsd.toFixed(2)}
-              </strong>
-              ｜累計已付富途手續費：US${totalClosedFeesUsd.toFixed(2)}
-            </p>
+      {trades.length > 0 && (
+        <section className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 p-4">
+            <div>
+              <h4 className="text-sm font-bold text-slate-900">已平倉實戰戰績（{trades.length} 筆）</h4>
+              <p className="text-xs text-slate-500">
+                勝率：<strong>{winRate}%</strong>｜已實現淨賺蝕：
+                <strong className={getTrendColor(realizedNetPnlUsd, settings.colorMode)}>
+                  {' '}
+                  {realizedNetPnlUsd >= 0 ? '+' : ''}HK${Math.round(realizedNetPnlUsd * usdHkd)}
+                </strong>
+                ｜累計手續費：US${totalClosedFeesUsd.toFixed(2)}
+              </p>
+            </div>
           </div>
-        </div>
 
-        {trades.length === 0 ? (
-          <div className="p-6 text-center text-xs text-slate-400">
-            暫時未有已平倉紀錄。當你平倉後，系統會自動計算扣除富途來回手續費後的真實回報與勝率。
-          </div>
-        ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 text-slate-500 border-b border-slate-200">
                 <tr>
                   <th className="px-4 py-2.5">股票</th>
-                  <th className="px-3 py-2.5 text-right">股數</th>
                   <th className="px-3 py-2.5 text-right">買入 → 賣出</th>
-                  <th className="px-3 py-2.5 text-right">富途來回費</th>
-                  <th className="px-4 py-2.5 text-right">淨盈虧</th>
+                  <th className="px-3 py-2.5 text-right">富途費</th>
+                  <th className="px-4 py-2.5 text-right">淨賺蝕</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {trades.map((t) => (
                   <tr key={t.id}>
                     <td className="px-4 py-2.5 font-bold text-slate-900">{t.symbol}</td>
-                    <td className="px-3 py-2.5 text-right font-mono">{t.shares}</td>
                     <td className="px-3 py-2.5 text-right font-mono">
                       ${Number(t.entryPrice).toFixed(2)} → ${Number(t.exitPrice).toFixed(2)}
                     </td>
@@ -592,7 +677,7 @@ export default function PortfolioTracker({
                         settings.colorMode
                       )}`}
                     >
-                      {t.netPnlUsd >= 0 ? '+' : ''}US${Number(t.netPnlUsd).toFixed(2)} ({t.netPnlPct >= 0 ? '+' : ''}
+                      {t.netPnlUsd >= 0 ? '+' : ''}HK${Math.round(Number(t.netPnlUsd) * usdHkd)} ({t.netPnlPct >= 0 ? '+' : ''}
                       {t.netPnlPct}%)
                     </td>
                   </tr>
@@ -600,8 +685,8 @@ export default function PortfolioTracker({
               </tbody>
             </table>
           </div>
-        )}
-      </section>
+        </section>
+      )}
 
       {/* Futubull Stop-Loss Conditional Order Modal */}
       {guidePos && (
@@ -615,11 +700,11 @@ export default function PortfolioTracker({
           >
             <h4 className="text-base font-bold text-slate-900 flex items-center gap-2">
               <ClipboardCheck className="h-5 w-5 text-indigo-600" />
-              富途牛牛 APP 止蝕單照抄卡（{guidePos.pos.symbol}）
+              富途牛牛止蝕單照抄卡（{guidePos.pos.symbol}）
             </h4>
             <p className="text-xs text-slate-600 leading-relaxed">
-              打開富途牛牛 APP → 點選持倉 <strong>{guidePos.pos.symbol}</strong> → 按「交易」→ 訂單類型揀{' '}
-              <strong>「條件單 → 止蝕限價單」</strong>，照以下數值輸入：
+              打開富途牛牛 APP → 持倉 → 點選 <strong>{guidePos.pos.symbol}</strong> → 交易 → 揀{' '}
+              <strong>「條件單 → 止蝕限價單」</strong>，照下面填就搞掂：
             </p>
             <div className="space-y-2 text-sm">
               <div className="flex justify-between rounded-xl bg-slate-50 px-3.5 py-2.5">
@@ -627,25 +712,23 @@ export default function PortfolioTracker({
                 <span className="font-mono font-bold text-slate-900">賣出 {guidePos.pos.shares} 股</span>
               </div>
               <div className="flex justify-between rounded-xl bg-rose-50 px-3.5 py-2.5 border border-rose-200">
-                <span className="text-rose-700 font-medium">觸發價（Stop Price）</span>
+                <span className="text-rose-700 font-medium">觸發價</span>
                 <span className="font-mono font-bold text-rose-700">
                   US${guidePos.evalResult.recommendedStop.toFixed(2)}
                 </span>
               </div>
               <div className="flex justify-between rounded-xl bg-slate-50 px-3.5 py-2.5">
-                <span className="text-slate-600">委託限價（Limit Price）</span>
+                <span className="text-slate-600">委託限價</span>
                 <span className="font-mono font-bold text-slate-900">
                   US${guidePos.evalResult.stopLimitPrice.toFixed(2)}
                 </span>
               </div>
               <div className="flex justify-between rounded-xl bg-slate-50 px-3.5 py-2.5">
-                <span className="text-slate-600">有效期（Time in Force）</span>
+                <span className="text-slate-600">有效期</span>
                 <span className="font-bold text-slate-900">撤單前有效（GTC）</span>
               </div>
             </div>
-            <p className="text-[11px] text-slate-500 leading-relaxed">
-              提示：{guidePos.evalResult.stageHint}。如果持倉屬於碎股（&lt;1 股），請確認富途碎股介面支援的條件單／價格提醒功能，並同時開啟「股價到價提醒」。
-            </p>
+            <p className="text-[11px] text-slate-500 leading-relaxed">{guidePos.evalResult.stageHint}</p>
             <button
               onClick={() => setGuidePos(null)}
               className="w-full rounded-xl bg-slate-900 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
@@ -668,7 +751,7 @@ export default function PortfolioTracker({
             onClick={(e) => e.stopPropagation()}
           >
             <h4 className="text-base font-bold text-slate-900">
-              記錄平倉：{closingPos.pos.symbol}（{closingPos.pos.shares} 股）
+              記錄賣出平倉：{closingPos.pos.symbol}
             </h4>
             <div>
               <label className="block text-xs font-medium text-slate-600 mb-1">
@@ -696,7 +779,7 @@ export default function PortfolioTracker({
                 type="submit"
                 className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-700"
               >
-                確認平倉並結算
+                確認平倉結算
               </button>
             </div>
           </form>

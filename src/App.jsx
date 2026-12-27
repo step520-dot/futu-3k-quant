@@ -150,8 +150,8 @@ export default function App() {
     for (const pos of positions) {
       const currentPrice =
         liveQuotes[pos.symbol]?.price ||
-        scanMap[pos.symbol]?.price ||
         pos.manualPrice ||
+        scanMap[pos.symbol]?.price ||
         pos.entryPrice;
       const ev = evaluatePositionStop(pos, currentPrice);
       if (ev.alertLevel !== 'OK') {

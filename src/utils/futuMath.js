@@ -350,3 +350,78 @@ export function getGrowthStage(totalEquityUsd) {
     progressPct: Math.max(0, Math.min(100, round2(((totalEquityUsd - 1500) / 1500) * 100))),
   };
 }
+
+/**
+ * Plain-Cantonese translators for beginners (zero technical jargon).
+ */
+export function getPlainMarketSummary(regime) {
+  if (!regime) return null;
+  if (regime.status === 'GREEN') {
+    return {
+      badge: '🟢 市況健康・可以買',
+      title: '今日美股大市走勢穩健，適合按計劃入市',
+      subtitle: '整體升勢健康、波動溫和，可以睇下面「今日頭號推介」，揀 1 隻出手並即刻設好止蝕。',
+    };
+  }
+  if (regime.status === 'YELLOW') {
+    return {
+      badge: '🟡 市況反覆・審慎買',
+      title: '今日大市有少少震盪，只揀最強嗰 1 隻出手',
+      subtitle: '建議只用一半資金（約 HK$1,500）試水溫，唔好急住滿倉，並嚴格設好止蝕單。',
+    };
+  }
+  return {
+    badge: '🔴 市況偏弱・今日唔好買',
+    title: '今日美股風險偏高，留住 HK$3,000 現金觀望最安全',
+    subtitle: '小本金冇新錢補充，避開跌市就係贏。今日唔使買新股，只需檢查現有持倉有冇跌穿止蝕位。',
+  };
+}
+
+export function getPlainStockBullets(stock) {
+  if (!stock) return [];
+  const bullets = [];
+  const ind = stock.indicators || {};
+
+  if (stock.price > ind.ema20 && ind.ema20 > ind.ema50) {
+    bullets.push('股價走勢穩步向上，屬於近期強勢股');
+  } else if (stock.price > ind.ema50) {
+    bullets.push('中期走勢仍然向上，短線正在整固');
+  }
+
+  if (ind.rsi14 >= 50 && ind.rsi14 <= 70) {
+    bullets.push('上升動力健康，未算太貴或過熱，啱波段上車');
+  } else if (ind.rsi14 > 75) {
+    bullets.push('短線升得太急有點過熱，唔建議高追');
+  }
+
+  if (ind.relativeStrength20d >= 2) {
+    bullets.push(`過去一個月表現明顯跑贏美股大市 (+${ind.relativeStrength20d}%)，有資金追捧`);
+  } else if (ind.relativeStrength20d > 0) {
+    bullets.push('近期表現略勝大市，走勢紮實');
+  }
+
+  if (stock.futuPlanHalf?.orderType === 'fractional') {
+    bullets.push('支援富途碎股 (<1 股) 免佣，單邊手續費封頂僅 US$0.99（約 HK$8），最慳費');
+  }
+
+  if (bullets.length === 0 && Array.isArray(stock.reasons)) {
+    return stock.reasons.slice(0, 3);
+  }
+  return bullets.slice(0, 3);
+}
+
+export function describeVolatilityPlain(atrPct) {
+  const v = Number(atrPct || 0);
+  if (v <= 2.2) return '波幅溫和（較穩陣）';
+  if (v <= 4.5) return '波幅適中（適合波段）';
+  return '上落較大（必須掛止蝕）';
+}
+
+export function describeRsiPlain(rsi) {
+  const v = Number(rsi || 50);
+  if (v > 75) return '短線過熱（小心回吐）';
+  if (v >= 50) return '升勢健康（最理想）';
+  if (v >= 44) return '剛轉強（尚算穩陣）';
+  return '動力偏弱';
+}
+
