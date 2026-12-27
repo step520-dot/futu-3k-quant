@@ -92,10 +92,10 @@ export async function fetchSymbolHistory(symbol) {
   }
 
   const regularPrice = meta.regularMarketPrice ?? bars[bars.length - 1]?.close ?? null;
-  const prevClose =
-    meta.previousClose ??
-    meta.chartPreviousClose ??
-    (bars.length >= 2 ? bars[bars.length - 2].close : regularPrice);
+  const lastBarClose = bars[bars.length - 1]?.close ?? regularPrice;
+  const prevBarClose = bars.length >= 2 ? bars[bars.length - 2].close : lastBarClose;
+  // On range=6mo, Yahoo's chartPreviousClose is 6 months ago — always prefer previous trading day's close
+  const prevClose = meta.previousClose ?? prevBarClose;
 
   let preMarketPrice = null;
   let preMarketChangePct = null;
