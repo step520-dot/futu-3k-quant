@@ -541,6 +541,7 @@ export function analyzeStock({
       entryHigh: round2(price * 1.008),
       stopLoss,
       stopLossPct,
+      stopLimitPrice: round2(stopLoss * 0.995),
       stopLimitBuffer: round2(stopLoss * 0.995),
       breakevenTrigger: round2(price * 1.08),
       breakevenStop: round2(price * 1.015),

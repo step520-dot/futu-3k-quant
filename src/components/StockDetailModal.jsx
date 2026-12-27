@@ -38,20 +38,35 @@ export default function StockDetailModal({
 
   const planSplit = calculateOptimalOrderForBudget(stock.price, perSlotBudget, stock.fractionalEligible);
   const planConcentrated = calculateOptimalOrderForBudget(stock.price, fullBudget, stock.fractionalEligible);
-  const activePlan = planSplit || stock.futuPlanHalf;
+  const rawFallback = stock.futuPlanHalf
+    ? {
+        orderTypeLabel: stock.futuPlanHalf.orderTypeLabel,
+        shares: stock.futuPlanHalf.shares,
+        amountUsd: stock.futuPlanHalf.amountUsd ?? stock.futuPlanHalf.investAmountUsd,
+        buyFeeUsd: stock.futuPlanHalf.buyFeeUsd ?? stock.futuPlanHalf.estimatedBuyFeeUsd,
+        roundTripPct: stock.futuPlanHalf.roundTripPct ?? stock.futuPlanHalf.roundTripFeePct,
+      }
+    : null;
+  const activePlan = planSplit || rawFallback;
+
+  const stopLoss = Number(stock.tradePlan?.stopLoss ?? round2(stock.price * 0.93));
+  const stopLimitPrice = Number(
+    stock.tradePlan?.stopLimitPrice ?? stock.tradePlan?.stopLimitBuffer ?? round2(stopLoss * 0.995)
+  );
+  const breakevenTrigger = Number(stock.tradePlan?.breakevenTrigger ?? round2(stock.price * 1.08));
+  const breakevenStop = Number(stock.tradePlan?.breakevenStop ?? round2(stock.price * 1.015));
 
   const subscores = [
-    { label: '趨勢結構', value: stock.subscores.trend, max: 30, desc: 'EMA20 / EMA50 多頭排列' },
-    { label: '動能強度', value: stock.subscores.momentum, max: 25, desc: `RSI ${stock.indicators.rsi14} / MACD / 相對強弱` },
-    { label: '盤前與量價', value: stock.subscores.catalyst, max: 25, desc: `量比 ${stock.indicators.rvol}x / 近20日高位` },
-    { label: '值博與費率', value: stock.subscores.riskFee, max: 20, desc: `盈虧比 ${stock.tradePlan.riskReward}:1 / 富途手續費` },
+    { label: '趨勢結構', value: stock.subscores?.trend ?? 0, max: 30, desc: 'EMA20 / EMA50 多頭排列' },
+    { label: '動能強度', value: stock.subscores?.momentum ?? 0, max: 25, desc: `RSI ${stock.indicators?.rsi14 ?? '-'} / MACD / 相對強弱` },
+    { label: '盤前與量價', value: stock.subscores?.catalyst ?? 0, max: 25, desc: `量比 ${stock.indicators?.rvol ?? '-'}x / 近20日高位` },
+    { label: '值博與費率', value: stock.subscores?.riskFee ?? 0, max: 20, desc: `盈虧比 ${stock.tradePlan?.riskReward ?? '-'}:1 / 富途手續費` },
   ];
 
-  const chartMin = Math.min(
-    stock.tradePlan.stopLoss * 0.985,
-    ...stock.chartData.map((d) => d.close)
-  );
-  const chartMax = Math.max(stock.price * 1.03, ...stock.chartData.map((d) => d.close));
+  const chartSeries = Array.isArray(stock.chartData) ? stock.chartData : [];
+  const closes = chartSeries.map((d) => Number(d.close)).filter((n) => !Number.isNaN(n));
+  const chartMin = Math.min(stopLoss * 0.985, ...(closes.length ? closes : [stock.price * 0.9]));
+  const chartMax = Math.max(stock.price * 1.03, ...(closes.length ? closes : [stock.price * 1.1]));
 
   return (
     <div
@@ -131,52 +146,58 @@ export default function StockDetailModal({
                   <span className="h-2 w-2 rounded-full bg-amber-500" /> EMA50
                 </span>
                 <span className="flex items-center gap-1">
-                  <span className="h-0.5 w-3 bg-rose-500 inline-block" /> 建議止蝕 (${stock.tradePlan.stopLoss})
+                  <span className="h-0.5 w-3 bg-rose-500 inline-block" /> 建議止蝕 (${stopLoss.toFixed(2)})
                 </span>
               </div>
             </div>
             <div className="h-56 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <ComposedChart data={stock.chartData} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis
-                    dataKey="date"
-                    tick={{ fontSize: 11, fill: '#64748b' }}
-                    tickFormatter={(v) => v.slice(5)}
-                    minTickGap={24}
-                  />
-                  <YAxis
-                    domain={[round2(chartMin), round2(chartMax)]}
-                    tick={{ fontSize: 11, fill: '#64748b' }}
-                    tickFormatter={(v) => `$${v}`}
-                  />
-                  <Tooltip
-                    contentStyle={{
-                      borderRadius: '12px',
-                      border: '1px solid #e2e8f0',
-                      fontSize: '12px',
-                    }}
-                    formatter={(val, name) => {
-                      const labels = { close: '收市價', ema20: '20日線', ema50: '50日線' };
-                      return [`$${Number(val).toFixed(2)}`, labels[name] || name];
-                    }}
-                  />
-                  <ReferenceLine
-                    y={stock.tradePlan.stopLoss}
-                    stroke="#e11d48"
-                    strokeDasharray="4 4"
-                    label={{
-                      value: `止蝕 $${stock.tradePlan.stopLoss}`,
-                      position: 'insideBottomRight',
-                      fill: '#e11d48',
-                      fontSize: 11,
-                    }}
-                  />
-                  <Line type="monotone" dataKey="close" stroke="#0f172a" strokeWidth={2} dot={false} />
-                  <Line type="monotone" dataKey="ema20" stroke="#6366f1" strokeWidth={1.6} dot={false} />
-                  <Line type="monotone" dataKey="ema50" stroke="#f59e0b" strokeWidth={1.5} dot={false} />
-                </ComposedChart>
-              </ResponsiveContainer>
+              {chartSeries.length > 0 ? (
+                <ResponsiveContainer width="100%" height="100%">
+                  <ComposedChart data={chartSeries} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                    <XAxis
+                      dataKey="date"
+                      tick={{ fontSize: 11, fill: '#64748b' }}
+                      tickFormatter={(v) => String(v || '').slice(5)}
+                      minTickGap={24}
+                    />
+                    <YAxis
+                      domain={[round2(chartMin), round2(chartMax)]}
+                      tick={{ fontSize: 11, fill: '#64748b' }}
+                      tickFormatter={(v) => `$${v}`}
+                    />
+                    <Tooltip
+                      contentStyle={{
+                        borderRadius: '12px',
+                        border: '1px solid #e2e8f0',
+                        fontSize: '12px',
+                      }}
+                      formatter={(val, name) => {
+                        const labels = { close: '收市價', ema20: '20日線', ema50: '50日線' };
+                        return [`$${Number(val).toFixed(2)}`, labels[name] || name];
+                      }}
+                    />
+                    <ReferenceLine
+                      y={stopLoss}
+                      stroke="#e11d48"
+                      strokeDasharray="4 4"
+                      label={{
+                        value: `止蝕 $${stopLoss.toFixed(2)}`,
+                        position: 'insideBottomRight',
+                        fill: '#e11d48',
+                        fontSize: 11,
+                      }}
+                    />
+                    <Line type="monotone" dataKey="close" stroke="#0f172a" strokeWidth={2} dot={false} />
+                    <Line type="monotone" dataKey="ema20" stroke="#6366f1" strokeWidth={1.6} dot={false} connectNulls />
+                    <Line type="monotone" dataKey="ema50" stroke="#f59e0b" strokeWidth={1.5} dot={false} connectNulls />
+                  </ComposedChart>
+                </ResponsiveContainer>
+              ) : (
+                <div className="flex h-full items-center justify-center text-xs text-slate-400">
+                  暫無歷史走勢圖數據
+                </div>
+              )}
             </div>
           </div>
 
@@ -299,11 +320,11 @@ export default function StockDetailModal({
                 </div>
                 <div className="rounded bg-rose-50 p-2">
                   <div className="text-rose-600">觸發價（跌穿即沽）</div>
-                  <div className="font-mono font-bold text-rose-700">US${stock.tradePlan.stopLoss.toFixed(2)}</div>
+                  <div className="font-mono font-bold text-rose-700">US${stopLoss.toFixed(2)}</div>
                 </div>
                 <div className="rounded bg-slate-50 p-2">
                   <div className="text-slate-500">委託限價（防滑價）</div>
-                  <div className="font-mono font-bold text-slate-900">US${stock.tradePlan.stopLimitPrice.toFixed(2)}</div>
+                  <div className="font-mono font-bold text-slate-900">US${stopLimitPrice.toFixed(2)}</div>
                 </div>
                 <div className="rounded bg-slate-50 p-2">
                   <div className="text-slate-500">有效期</div>
@@ -312,8 +333,8 @@ export default function StockDetailModal({
               </div>
               <p className="mt-2 text-[11px] text-slate-500">
                 路徑：富途牛牛 APP → 持倉 → 點選 {stock.symbol} → 交易 → 切換至「條件單 / 止蝕限價單」→ 賣出。若日後升抵{' '}
-                <strong className="text-emerald-700">US${stock.tradePlan.breakevenTrigger.toFixed(2)} (+8%)</strong>，記住將觸發價上調至保本位{' '}
-                <strong className="text-emerald-700">US${stock.tradePlan.breakevenStop.toFixed(2)}</strong>。
+                <strong className="text-emerald-700">US${breakevenTrigger.toFixed(2)} (+8%)</strong>，記住將觸發價上調至保本位{' '}
+                <strong className="text-emerald-700">US${breakevenStop.toFixed(2)}</strong>。
               </p>
             </div>
           </div>

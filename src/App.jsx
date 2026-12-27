@@ -23,6 +23,41 @@ import {
   STORAGE_KEYS,
 } from './utils/futuMath.js';
 
+class ModalErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false, errorMsg: '' };
+  }
+  static getDerivedStateFromError(error) {
+    return { hasError: true, errorMsg: error?.message || '顯示圖表時發生錯誤' };
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+          onClick={this.props.onClose}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl space-y-3"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h4 className="text-base font-bold text-rose-700">圖表彈窗載入異常</h4>
+            <p className="text-xs text-slate-600">{this.state.errorMsg}</p>
+            <button
+              onClick={this.props.onClose}
+              className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white"
+            >
+              關閉返回
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export default function App() {
   const [activeTab, setActiveTab] = useState('scan'); // 'scan' | 'portfolio' | 'settings'
   const [scanData, setScanData] = useState(null);
@@ -367,13 +402,15 @@ export default function App() {
 
       {/* Stock Detail Modal */}
       {selectedStock && (
-        <StockDetailModal
-          stock={selectedStock}
-          availableCashUsd={availableCashUsd}
-          settings={settings}
-          onClose={() => setSelectedStock(null)}
-          onQuickLogBuy={handleQuickLogBuy}
-        />
+        <ModalErrorBoundary key={selectedStock.symbol} onClose={() => setSelectedStock(null)}>
+          <StockDetailModal
+            stock={selectedStock}
+            availableCashUsd={availableCashUsd}
+            settings={settings}
+            onClose={() => setSelectedStock(null)}
+            onQuickLogBuy={handleQuickLogBuy}
+          />
+        </ModalErrorBoundary>
       )}
     </div>
   );
