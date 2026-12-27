@@ -2,7 +2,7 @@ name: 每日盤前量化掃描與部署 (Daily Pre-Market Scan & Pages)
 
 on:
   push:
-    branches: ['main']
+    branches: ['main', 'init-app']
   workflow_dispatch:
   schedule:
     # 美股夏令開市 (21:30 HKT = 13:30 UTC) 前掃描：20:45 & 21:15 HKT
