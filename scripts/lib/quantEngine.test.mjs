@@ -1,0 +1,159 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  analyzeStock,
+  calcATR,
+  calcEMA,
+  calcMACD,
+  calcRSI,
+  calculateFutuFee,
+  calculateFutuOrderPlan,
+  evaluateMarketRegime,
+} from './quantEngine.mjs';
+
+test('Futubull fractional share fee (<1 share) is $0 commission and capped at US$0.99', () => {
+  const feeSmall = calculateFutuFee(0.2, 200); // $40 trade -> 0.99% = $0.40
+  assert.equal(feeSmall.orderType, 'fractional');
+  assert.equal(feeSmall.commission, 0);
+  assert.equal(feeSmall.thirdPartyFee, 0);
+  assert.equal(feeSmall.totalFee, 0.4);
+
+  const feeCapped = calculateFutuFee(0.5, 500); // $250 trade -> capped at $0.99
+  assert.equal(feeCapped.orderType, 'fractional');
+  assert.equal(feeCapped.platformFee, 0.99);
+  assert.equal(feeCapped.totalFee, 0.99);
+});
+
+test('Futubull whole share fee (>=1 share) charges minimum $0.99 commission + $1.00 platform fee', () => {
+  const feeWhole = calculateFutuFee(2, 100);
+  assert.equal(feeWhole.orderType, 'whole');
+  assert.equal(feeWhole.commission, 0.99);
+  assert.equal(feeWhole.platformFee, 1.0);
+  assert.ok(feeWhole.totalFee >= 1.99);
+});
+
+test('Order plan automatically selects 0.99 fractional shares to save fees when budget ~ 1 share', () => {
+  const plan = calculateFutuOrderPlan(185, 192, true);
+  assert.equal(plan.orderType, 'fractional');
+  assert.equal(plan.shares, 0.99);
+  assert.equal(plan.estimatedBuyFeeUsd, 0.99);
+});
+
+test('Market regime triggers RED (Cash is King) when QQQ < EMA50 or VIX >= 28', () => {
+  const redByTrend = evaluateMarketRegime({
+    qqq: { price: 470, changePct: -1.5, ema20: 490, ema50: 485 },
+    spy: { price: 560, changePct: -1.0, ema20: 570, ema50: 555 },
+    vix: { price: 20, changePct: 5 },
+  });
+  assert.equal(redByTrend.status, 'RED');
+  assert.equal(redByTrend.allowNewEntries, false);
+
+  const redByVix = evaluateMarketRegime({
+    qqq: { price: 510, changePct: -2.0, ema20: 500, ema50: 480 },
+    spy: { price: 590, changePct: -1.8, ema20: 580, ema50: 560 },
+    vix: { price: 30.5, changePct: 18 },
+  });
+  assert.equal(redByVix.status, 'RED');
+  assert.equal(redByVix.allowNewEntries, false);
+});
+
+test('Market regime triggers GREEN when QQQ & SPY are in uptrend with calm VIX', () => {
+  const green = evaluateMarketRegime({
+    qqq: { price: 520, changePct: 0.8, ema20: 510, ema50: 495 },
+    spy: { price: 600, changePct: 0.5, ema20: 590, ema50: 575 },
+    vix: { price: 15.2, changePct: -3.2 },
+  });
+  assert.equal(green.status, 'GREEN');
+  assert.equal(green.allowNewEntries, true);
+});
+
+test('Technical indicators and stock analysis produce valid BUY plan on healthy uptrend', () => {
+  const bars = [];
+  let price = 180;
+  for (let i = 0; i < 90; i++) {
+    // 2 days up, 1 day pullback -> steady uptrend with healthy RSI ~65
+    const step = i % 3 === 0 ? -0.95 : 0.9;
+    price += step;
+    bars.push({
+      date: `2026-09-${String((i % 28) + 1).padStart(2, '0')}`,
+      open: price - 0.5,
+      high: price + 2.2,
+      low: price - 2.0,
+      close: price,
+      volume: i === 89 ? 2500000 : 1400000,
+    });
+  }
+
+  const ema20 = calcEMA(bars.map((b) => b.close), 20);
+  const rsi = calcRSI(bars.map((b) => b.close), 14);
+  const macd = calcMACD(bars.map((b) => b.close));
+  const atr = calcATR(bars, 14);
+
+  assert.ok(ema20[ema20.length - 1] > 180);
+  assert.ok(rsi >= 50 && rsi <= 72, `Expected healthy RSI, got ${rsi}`);
+  assert.ok(atr > 0);
+  assert.equal(typeof macd.histogram, 'number');
+
+  const greenRegime = evaluateMarketRegime({
+    qqq: { price: 520, changePct: 0.8, ema20: 510, ema50: 495 },
+    spy: { price: 600, changePct: 0.5, ema20: 590, ema50: 575 },
+    vix: { price: 15, changePct: -2 },
+  });
+
+  const analysis = analyzeStock({
+    meta: { symbol: 'TEST', name: '測試龍頭', sector: '科技巨頭', fractionalEligible: true },
+    bars,
+    livePrice: price,
+    prevClose: bars[bars.length - 2].close,
+    preMarketPrice: price * 1.012,
+    preMarketChangePct: 1.2,
+    spyReturn20d: 1.5,
+    marketRegime: greenRegime,
+    defaultBudgetUsd: 192,
+    maxStopLossPct: 0.07,
+  });
+
+  assert.ok(analysis.score >= 70, `Expected strong score >= 70, got ${analysis.score}`);
+  assert.equal(analysis.verdict, 'BUY');
+  assert.ok(analysis.tradePlan.stopLoss < analysis.price);
+  assert.ok(analysis.tradePlan.stopLossPct <= 7.05);
+  assert.ok(analysis.tradePlan.target1 > analysis.price);
+  assert.equal(analysis.futuPlanHalf.orderType, 'fractional');
+});
+
+test('Anti-chasing protection blocks BUY verdict when stock is severely overbought (RSI > 76)', () => {
+  const bars = [];
+  let price = 150;
+  for (let i = 0; i < 90; i++) {
+    price += i % 6 === 0 ? -0.3 : 1.5;
+    bars.push({
+      date: `2026-10-${String((i % 28) + 1).padStart(2, '0')}`,
+      open: price - 0.5,
+      high: price + 2.0,
+      low: price - 1.5,
+      close: price,
+      volume: 2000000,
+    });
+  }
+
+  const greenRegime = evaluateMarketRegime({
+    qqq: { price: 520, changePct: 0.8, ema20: 510, ema50: 495 },
+    spy: { price: 600, changePct: 0.5, ema20: 590, ema50: 575 },
+    vix: { price: 15, changePct: -2 },
+  });
+
+  const analysis = analyzeStock({
+    meta: { symbol: 'HOT', name: '過熱測試股', sector: '高彈性動能', fractionalEligible: true },
+    bars,
+    livePrice: price,
+    prevClose: bars[bars.length - 2].close,
+    preMarketPrice: price * 1.01,
+    preMarketChangePct: 1.0,
+    spyReturn20d: 1.0,
+    marketRegime: greenRegime,
+  });
+
+  assert.ok(analysis.indicators.rsi14 > 76);
+  assert.notEqual(analysis.verdict, 'BUY');
+  assert.ok(analysis.warnings.some((w) => w.includes('超買')));
+});

@@ -1,0 +1,380 @@
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  AlertOctagon,
+  Clock,
+  Palette,
+  Radar,
+  Settings,
+  ShieldAlert,
+  Wallet,
+} from 'lucide-react';
+import PreMarketScan from './components/PreMarketScan.jsx';
+import PortfolioTracker from './components/PortfolioTracker.jsx';
+import StrategySettings from './components/StrategySettings.jsx';
+import StockDetailModal from './components/StockDetailModal.jsx';
+import {
+  calculateFutuFee,
+  DEFAULT_SETTINGS,
+  evaluatePositionStop,
+  getUsMarketCountdownHkt,
+  loadLocalJson,
+  round2,
+  saveLocalJson,
+  STORAGE_KEYS,
+} from './utils/futuMath.js';
+
+export default function App() {
+  const [activeTab, setActiveTab] = useState('scan'); // 'scan' | 'portfolio' | 'settings'
+  const [scanData, setScanData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+
+  const [settings, setSettings] = useState(() =>
+    loadLocalJson(STORAGE_KEYS.SETTINGS, DEFAULT_SETTINGS)
+  );
+  const [positions, setPositions] = useState(() => loadLocalJson(STORAGE_KEYS.POSITIONS, []));
+  const [trades, setTrades] = useState(() => loadLocalJson(STORAGE_KEYS.TRADES, []));
+
+  const [selectedStock, setSelectedStock] = useState(null);
+  const [prefillBuy, setPrefillBuy] = useState(null);
+  const [liveQuotes, setLiveQuotes] = useState({});
+  const [refreshingQuotes, setRefreshingQuotes] = useState(false);
+  const [marketClock, setMarketClock] = useState(() => getUsMarketCountdownHkt());
+
+  // Persist local state
+  useEffect(() => saveLocalJson(STORAGE_KEYS.SETTINGS, settings), [settings]);
+  useEffect(() => saveLocalJson(STORAGE_KEYS.POSITIONS, positions), [positions]);
+  useEffect(() => saveLocalJson(STORAGE_KEYS.TRADES, trades), [trades]);
+
+  // Update HKT US market countdown every 30s
+  useEffect(() => {
+    const id = setInterval(() => setMarketClock(getUsMarketCountdownHkt()), 30000);
+    return () => clearInterval(id);
+  }, []);
+
+  const fetchScanJson = useCallback(async () => {
+    setLoading(true);
+    setLoadError('');
+    try {
+      const res = await fetch(`./data/scan.json?t=${Date.now()}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      setScanData(json);
+    } catch (err) {
+      setLoadError(`未能讀取最新盤前掃描檔案（${err.message}）。請稍後重試或檢查 GitHub Actions 狀態。`);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchScanJson();
+  }, [fetchScanJson]);
+
+  const scanMap = useMemo(() => {
+    const map = {};
+    for (const s of scanData?.stocks || []) {
+      map[s.symbol] = s;
+    }
+    return map;
+  }, [scanData]);
+
+  // Optional live quote refresh via user's own free Finnhub key
+  const refreshLiveQuotes = useCallback(async () => {
+    const apiKey = settings.finnhubApiKey?.trim();
+    if (!apiKey || positions.length === 0) return;
+    setRefreshingQuotes(true);
+    try {
+      const uniqueSymbols = Array.from(new Set(positions.map((p) => p.symbol)));
+      const nextQuotes = { ...liveQuotes };
+      await Promise.all(
+        uniqueSymbols.map(async (sym) => {
+          try {
+            const res = await fetch(
+              `https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(sym)}&token=${encodeURIComponent(apiKey)}`
+            );
+            if (!res.ok) return;
+            const data = await res.json();
+            if (typeof data.c === 'number' && data.c > 0) {
+              nextQuotes[sym] = { price: round2(data.c), updatedAt: Date.now() };
+            }
+          } catch {
+            // Skip failed quote
+          }
+        })
+      );
+      setLiveQuotes(nextQuotes);
+    } finally {
+      setRefreshingQuotes(false);
+    }
+  }, [settings.finnhubApiKey, positions, liveQuotes]);
+
+  // Evaluate stop-loss alerts across all open positions
+  const activeAlerts = useMemo(() => {
+    const alerts = [];
+    for (const pos of positions) {
+      const currentPrice =
+        liveQuotes[pos.symbol]?.price ||
+        scanMap[pos.symbol]?.price ||
+        pos.manualPrice ||
+        pos.entryPrice;
+      const ev = evaluatePositionStop(pos, currentPrice);
+      if (ev.alertLevel !== 'OK') {
+        alerts.push({ symbol: pos.symbol, level: ev.alertLevel, text: ev.alertText });
+      }
+    }
+    return alerts;
+  }, [positions, liveQuotes, scanMap]);
+
+  // Trigger optional browser notification on critical stop-loss hit
+  useEffect(() => {
+    if (!settings.enableBrowserAlerts || !('Notification' in window)) return;
+    if (Notification.permission !== 'granted') return;
+    const critical = activeAlerts.filter((a) => a.level === 'TRIGGERED');
+    if (critical.length > 0) {
+      new Notification('🚨 3K 富途止蝕警報', {
+        body: critical.map((c) => `${c.symbol}: ${c.text}`).join('\n'),
+      });
+    }
+  }, [activeAlerts, settings.enableBrowserAlerts]);
+
+  // Compute available cash for position sizing
+  const usdHkd = settings.usdHkd || scanData?.usdHkd || 7.78;
+  const initialCapitalUsd = round2(settings.initialCapitalHkd / usdHkd);
+  const realizedNetPnlUsd = round2(trades.reduce((acc, t) => acc + Number(t.netPnlUsd || 0), 0));
+  const investedCostUsd = round2(
+    positions.reduce((acc, pos) => acc + pos.shares * pos.entryPrice + (pos.buyFeeUsd || 0), 0)
+  );
+  const availableCashUsd = round2(
+    Math.max(0, initialCapitalUsd + realizedNetPnlUsd - investedCostUsd)
+  );
+
+  function handleQuickLogBuy(stock, orderPlan) {
+    setSelectedStock(null);
+    setPrefillBuy({
+      symbol: stock.symbol,
+      entryPrice: stock.price,
+      shares: orderPlan?.shares || stock.futuPlanHalf?.shares || '',
+      stopLoss: stock.tradePlan.stopLoss,
+      note: `量化評分 ${stock.score} 分`,
+    });
+    setActiveTab('portfolio');
+  }
+
+  function handleAddPosition(pos) {
+    setPositions((prev) => [pos, ...prev]);
+  }
+
+  function handleUpdatePosition(id, patch) {
+    setPositions((prev) => prev.map((p) => (p.id === id ? { ...p, ...patch } : p)));
+  }
+
+  function handleClosePosition(pos, exitPrice) {
+    const sellFee = calculateFutuFee(pos.shares, exitPrice).totalFee;
+    const buyFee = Number(pos.buyFeeUsd ?? calculateFutuFee(pos.shares, pos.entryPrice).totalFee);
+    const totalFeesUsd = round2(buyFee + sellFee);
+    const costBasis = pos.shares * pos.entryPrice + buyFee;
+    const proceeds = pos.shares * exitPrice - sellFee;
+    const netPnlUsd = round2(proceeds - costBasis);
+    const netPnlPct = costBasis > 0 ? round2((netPnlUsd / costBasis) * 100) : 0;
+
+    const closedRecord = {
+      id: `tr_${Date.now()}`,
+      symbol: pos.symbol,
+      shares: pos.shares,
+      entryPrice: pos.entryPrice,
+      exitPrice: round2(exitPrice),
+      totalFeesUsd,
+      netPnlUsd,
+      netPnlPct,
+      openedAt: pos.openedAt,
+      closedAt: new Date().toISOString(),
+    };
+
+    setTrades((prev) => [closedRecord, ...prev]);
+    setPositions((prev) => prev.filter((p) => p.id !== pos.id));
+  }
+
+  function handleDeletePosition(id) {
+    setPositions((prev) => prev.filter((p) => p.id !== id));
+  }
+
+  function handleImportBackup(data) {
+    if (data.settings) setSettings({ ...DEFAULT_SETTINGS, ...data.settings });
+    if (Array.isArray(data.positions)) setPositions(data.positions);
+    if (Array.isArray(data.trades)) setTrades(data.trades);
+  }
+
+  const urgentCount = activeAlerts.filter(
+    (a) => a.level === 'TRIGGERED' || a.level === 'WARNING'
+  ).length;
+
+  return (
+    <div className="min-h-screen flex flex-col bg-slate-50">
+      {/* Sticky Top Header */}
+      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+          {/* Brand */}
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
+              <Radar className="h-5 w-5" />
+            </div>
+            <div>
+              <h1 className="text-sm sm:text-base font-bold tracking-tight text-slate-900">
+                3K 富途美股量化雷達
+              </h1>
+              <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
+                <Clock className="h-3 w-3 text-indigo-500" />
+                <span className="font-semibold text-indigo-700">{marketClock.badge}</span>
+                <span className="hidden sm:inline">・{marketClock.detail}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Controls */}
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() =>
+                setSettings((s) => ({ ...s, colorMode: s.colorMode === 'us' ? 'hk' : 'us' }))
+              }
+              className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100 transition"
+              title="切換漲跌顏色顯示習慣"
+            >
+              <Palette className="h-3.5 w-3.5" />
+              {settings.colorMode === 'us' ? '美股綠升紅跌' : '港股紅升綠跌'}
+            </button>
+          </div>
+        </div>
+
+        {/* Navigation Tabs */}
+        <div className="mx-auto max-w-6xl px-4">
+          <nav className="flex gap-1 -mb-px">
+            {[
+              { id: 'scan', label: '每日盤前掃描', icon: Radar },
+              { id: 'portfolio', label: '持倉與止蝕', icon: Wallet, badge: urgentCount },
+              { id: 'settings', label: '策略與設定', icon: Settings },
+            ].map((tab) => {
+              const Icon = tab.icon;
+              const active = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`inline-flex items-center gap-1.5 border-b-2 px-4 py-2.5 text-xs sm:text-sm font-semibold transition ${
+                    active
+                      ? 'border-indigo-600 text-indigo-700'
+                      : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300'
+                  }`}
+                >
+                  <Icon className="h-4 w-4" />
+                  {tab.label}
+                  {tab.badge > 0 && (
+                    <span className="ml-0.5 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-rose-600 px-1.5 text-[11px] font-bold text-white animate-pulse">
+                      {tab.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+      </header>
+
+      {/* Global Stop-Loss / Trailing-Stop Alert Strip */}
+      {activeAlerts.length > 0 && (
+        <div
+          className={`${
+            urgentCount > 0 ? 'bg-rose-600 text-white' : 'bg-emerald-600 text-white'
+          } px-4 py-2.5`}
+        >
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 text-xs font-semibold">
+            <div className="flex items-center gap-2">
+              {urgentCount > 0 ? (
+                <AlertOctagon className="h-4 w-4 shrink-0" />
+              ) : (
+                <ShieldAlert className="h-4 w-4 shrink-0" />
+              )}
+              <span>
+                {activeAlerts.map((a) => `【${a.symbol}】${a.text}`).join(' ｜ ')}
+              </span>
+            </div>
+            {activeTab !== 'portfolio' && (
+              <button
+                onClick={() => setActiveTab('portfolio')}
+                className="rounded-lg bg-white/20 px-2.5 py-1 text-xs font-bold hover:bg-white/30 transition"
+              >
+                立即查看持倉 →
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Main Content */}
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
+        {loadError && (
+          <div className="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+            {loadError}
+          </div>
+        )}
+
+        {activeTab === 'scan' && (
+          <PreMarketScan
+            scanData={scanData}
+            loading={loading}
+            availableCashUsd={availableCashUsd}
+            openPositionsCount={positions.length}
+            settings={settings}
+            onRefresh={fetchScanJson}
+            onSelectStock={setSelectedStock}
+            onQuickLogBuy={handleQuickLogBuy}
+          />
+        )}
+
+        {activeTab === 'portfolio' && (
+          <PortfolioTracker
+            positions={positions}
+            trades={trades}
+            scanMap={scanMap}
+            liveQuotes={liveQuotes}
+            settings={settings}
+            refreshingQuotes={refreshingQuotes}
+            prefillBuy={prefillBuy}
+            onClearPrefill={() => setPrefillBuy(null)}
+            onAddPosition={handleAddPosition}
+            onUpdatePosition={handleUpdatePosition}
+            onClosePosition={handleClosePosition}
+            onDeletePosition={handleDeletePosition}
+            onRefreshLiveQuotes={refreshLiveQuotes}
+          />
+        )}
+
+        {activeTab === 'settings' && (
+          <StrategySettings
+            settings={settings}
+            positions={positions}
+            trades={trades}
+            onSaveSettings={setSettings}
+            onImportBackup={handleImportBackup}
+          />
+        )}
+      </main>
+
+      {/* Footer Disclaimer */}
+      <footer className="border-t border-slate-200 bg-white py-4 px-4 text-center text-[11px] text-slate-400">
+        3K 富途美股量化雷達｜僅供量化數據分析與紀律止蝕輔助，不構成投資建議。投資涉及風險，落單前請於富途牛牛 APP 再次核實即時報價與收費。
+      </footer>
+
+      {/* Stock Detail Modal */}
+      {selectedStock && (
+        <StockDetailModal
+          stock={selectedStock}
+          availableCashUsd={availableCashUsd}
+          settings={settings}
+          onClose={() => setSelectedStock(null)}
+          onQuickLogBuy={handleQuickLogBuy}
+        />
+      )}
+    </div>
+  );
+}
