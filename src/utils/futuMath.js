@@ -14,6 +14,8 @@ export const DEFAULT_SETTINGS = {
   usdHkd: 7.78,
   maxPositions: 2,
   maxStopLossPct: 7,
+  targetProfitPct: 15,
+  profitMode: 'both', // 'both' | 'target_exit' | 'trailing'
   colorMode: 'us', // 'us' = green up / red down, 'hk' = red up / green down
   finnhubApiKey: '',
   enableBrowserAlerts: false,
@@ -108,7 +110,12 @@ export function calculateOptimalOrderForBudget(price, budgetUsd, fractionalEligi
  * and today's Market Regime / Stock Trend to give a clear "Should I Sell Today?" verdict.
  */
 export function evaluatePositionStop(position, currentPrice, marketContext = {}) {
-  const { stockScan = null, marketRegime = null } = marketContext;
+  const {
+    stockScan = null,
+    marketRegime = null,
+    profitMode = 'both',
+    targetProfitPct = 15,
+  } = marketContext;
   const entry = Number(position.entryPrice);
   const shares = Number(position.shares);
   const price = Number(currentPrice || position.lastKnownPrice || entry);
@@ -125,22 +132,26 @@ export function evaluatePositionStop(position, currentPrice, marketContext = {})
   const rawPricePct = entry > 0 ? round2(((price - entry) / entry) * 100) : 0;
   const peakGainPct = entry > 0 ? round2(((peakPrice - entry) / entry) * 100) : 0;
 
-  // Stage logic
+  // Stage & target price logic
+  const targetPct = Math.max(8, Number(targetProfitPct) || 15);
+  const breakevenTrigger = round2(entry * 1.08);
+  const breakevenStop = round2(entry * 1.015); // covers Futubull round-trip fees
+  const targetPrice = Number(position.targetPrice || round2(entry * (1 + targetPct / 100)));
+  const trailingTrigger = targetPrice;
+  const trailingStop = round2(peakPrice * 0.94); // 6% trailing drop from peak
+
   let stage = 'HARD_STOP';
   let stageLabel = '硬止蝕保護中';
   let recommendedStop = initialStop;
   let stageHint = `維持初始止蝕價 $${round2(initialStop)}（保護本金底線）`;
 
-  const breakevenTrigger = round2(entry * 1.08);
-  const breakevenStop = round2(entry * 1.015); // covers Futubull round-trip fees
-  const trailingTrigger = round2(entry * 1.15);
-  const trailingStop = round2(peakPrice * 0.94); // 6% trailing drop from peak
+  const reachedTarget = price >= targetPrice || peakGainPct >= targetPct;
 
-  if (peakGainPct >= 15) {
+  if (reachedTarget) {
     stage = 'TRAILING';
-    stageLabel = '移動止盈啟動 (+15%↑)';
+    stageLabel = `已達目標區 (+${targetPct}%↑)`;
     recommendedStop = Math.max(initialStop, breakevenStop, trailingStop);
-    stageHint = `最高曾見 $${round2(peakPrice)} (+${peakGainPct}%)，請將富途止蝕單上調至 $${recommendedStop}（鎖定利潤）`;
+    stageHint = `已升抵目標價 $${round2(targetPrice)}！可即刻沽出落袋，或將富途止蝕上移至 $${recommendedStop} 繼續博大浪`;
   } else if (peakGainPct >= 8) {
     stage = 'BREAKEVEN';
     stageLabel = '保本上移啟動 (+8%↑)';
@@ -150,6 +161,10 @@ export function evaluatePositionStop(position, currentPrice, marketContext = {})
 
   const activeStop = Math.max(initialStop, Number(position.currentStopLoss || initialStop));
   const distToStopPct = price > 0 ? round2(((price - activeStop) / price) * 100) : 0;
+
+  // Guaranteed profit if user raises stop to recommendedStop and it later gets triggered
+  const floorSellFee = calculateFutuFee(shares, recommendedStop).totalFee;
+  const guaranteedFloorPnlUsd = round2(shares * recommendedStop - floorSellFee - costBasis);
 
   // Days held
   const openedAt = position.openedAt ? new Date(position.openedAt) : new Date();
@@ -166,8 +181,8 @@ export function evaluatePositionStop(position, currentPrice, marketContext = {})
   const extremeOverboughtProfit = rsi14 !== null && rsi14 >= 78 && rawPricePct >= 18;
 
   // Unified Beginner "Should I Sell Today?" Verdict
-  // action: 'SELL_NOW' | 'UPDATE_STOP' | 'WATCH_CLOSELY' | 'HOLD'
-  let alertLevel = 'OK'; // 'TRIGGERED' | 'WARNING' | 'RAISE_STOP' | 'TIME_STOP' | 'OK'
+  // action: 'SELL_NOW' | 'TARGET_DUAL' | 'UPDATE_STOP' | 'WATCH_CLOSELY' | 'HOLD'
+  let alertLevel = 'OK'; // 'TRIGGERED' | 'WARNING' | 'RAISE_STOP' | 'TARGET_HIT' | 'TIME_STOP' | 'OK'
   let alertText = '安全持有中';
   let sellDecision = {
     action: 'HOLD',
@@ -175,9 +190,9 @@ export function evaluatePositionStop(position, currentPrice, marketContext = {})
     headline: '走勢安全，交俾富途止蝕單把關就得',
     reason:
       activeStop >= breakevenStop
-        ? `已經鎖定保本止蝕（$${round2(activeStop)}），零蝕本風險，放心繼續食波段！`
+        ? `已經鎖定保本止蝕（$${round2(activeStop)}），零蝕本風險；等升抵目標價 $${round2(targetPrice)} 再收割或繼續推高！`
         : rawPricePct >= 0
-          ? `目前帳面賺緊 +${netPnlPct}%，距離止蝕線仲有 ${distToStopPct}% 緩衝；等升抵 $${breakevenTrigger} (+8%) 再調高止蝕保本。`
+          ? `目前帳面賺緊 +${netPnlPct}%，距離止蝕線仲有 ${distToStopPct}% 緩衝；升抵 $${breakevenTrigger} (+8%) 會提你調高止蝕保本。`
           : `屬於正常波幅上落（距離止蝕線仲有 ${distToStopPct}% 緩衝），唔使自己嚇自己亂放，等富途止蝕單把關。`,
   };
 
@@ -189,6 +204,24 @@ export function evaluatePositionStop(position, currentPrice, marketContext = {})
       badge: '🔴 立即放貨・已觸及止蝕',
       headline: `現價 $${round2(price)} 已跌穿止蝕線 $${round2(activeStop)}`,
       reason: '保護 HK$3,000 本金最重要！立即檢查富途止蝕單有冇自動成交，如未賣出請果斷市價離場，留返本金等下次機會。',
+    };
+  } else if (price >= targetPrice && profitMode === 'target_exit') {
+    alertLevel = 'TARGET_HIT';
+    alertText = `🎯 已升抵目標價 $${round2(targetPrice)}（淨賺 +${netPnlPct}%），建議今日止盈落袋！`;
+    sellDecision = {
+      action: 'SELL_NOW',
+      badge: '🎯 已達目標價・建議止盈放貨',
+      headline: `現價 $${round2(price)} 已升抵目標價 $${round2(targetPrice)} (+${rawPricePct}%)`,
+      reason: `你設定咗「到價即走」模式：建議今日喺富途沽出鎖住利潤，落袋為安！`,
+    };
+  } else if (price >= targetPrice && profitMode === 'both') {
+    alertLevel = 'TARGET_HIT';
+    alertText = `🎯 已達目標價 $${round2(targetPrice)}！可即刻沽出落袋，或上調止蝕至 $${round2(recommendedStop)} 繼續博大浪`;
+    sellDecision = {
+      action: 'TARGET_DUAL',
+      badge: '🎯 已達目標價・雙軌止盈任你揀',
+      headline: `恭喜！已升抵目標價 $${round2(targetPrice)}（帳面淨賺 +${netPnlPct}%）`,
+      reason: '你可以揀「即刻沽出落袋為安」，或者「唔放住・調高富途止蝕價」保底賺錢再博大升浪！',
     };
   } else if (extremeOverboughtProfit) {
     alertLevel = 'WARNING';
@@ -225,7 +258,7 @@ export function evaluatePositionStop(position, currentPrice, marketContext = {})
       badge: '🟡 唔使即放・即去富途改高止蝕價！',
       headline:
         stage === 'TRAILING'
-          ? `升夠 +15% 啟動移動鎖利！止蝕上移至 $${round2(recommendedStop)}`
+          ? `升夠 +${targetPct}% 啟動移動鎖利！止蝕上移至 $${round2(recommendedStop)}`
           : `升夠 +8% 達到保本門檻！止蝕上移至 $${round2(recommendedStop)}`,
       reason: `今日唔需要賣出，只需打開富途把止蝕單觸發價改高到 $${round2(recommendedStop)}，之後點跌都保證唔會蝕（甚至穩賺）！`,
     };
@@ -256,9 +289,9 @@ export function evaluatePositionStop(position, currentPrice, marketContext = {})
     };
   }
 
-  // Visual price progress ruler (0% = activeStop, 100% = max(trailingTrigger, price * 1.03))
+  // Visual price progress ruler (0% = activeStop, 100% = max(targetPrice, price * 1.02))
   const rulerMin = Math.min(activeStop, price * 0.99);
-  const rulerMax = Math.max(trailingTrigger, price * 1.02, entry * 1.16);
+  const rulerMax = Math.max(targetPrice, price * 1.02, entry * (1 + (targetPct + 1) / 100));
   const toRulerPct = (val) => {
     if (rulerMax <= rulerMin) return 50;
     return Math.max(0, Math.min(100, round2(((val - rulerMin) / (rulerMax - rulerMin)) * 100)));
@@ -279,7 +312,9 @@ export function evaluatePositionStop(position, currentPrice, marketContext = {})
     recommendedStop: round2(recommendedStop),
     stopLimitPrice: round2(recommendedStop * 0.995),
     breakevenTrigger,
-    trailingTrigger,
+    targetPrice: round2(targetPrice),
+    trailingTrigger: round2(trailingTrigger),
+    guaranteedFloorPnlUsd,
     distToStopPct,
     stage,
     stageLabel,
@@ -292,7 +327,7 @@ export function evaluatePositionStop(position, currentPrice, marketContext = {})
       stopPct: toRulerPct(activeStop),
       entryPct: toRulerPct(entry),
       breakevenPct: toRulerPct(breakevenTrigger),
-      trailingPct: toRulerPct(trailingTrigger),
+      trailingPct: toRulerPct(targetPrice),
       currentPct: toRulerPct(price),
     },
   };

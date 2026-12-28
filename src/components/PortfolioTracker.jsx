@@ -82,6 +82,8 @@ export default function PortfolioTracker({
     const evalResult = evaluatePositionStop(pos, quotePrice, {
       stockScan: scanMap[pos.symbol] || null,
       marketRegime,
+      profitMode: settings.profitMode || 'both',
+      targetProfitPct: settings.targetProfitPct || 15,
     });
     return { pos, evalResult };
   });
@@ -129,6 +131,11 @@ export default function PortfolioTracker({
       Number(formStopLoss) > 0
         ? Number(formStopLoss)
         : round2(entryPrice * (1 - settings.maxStopLossPct / 100));
+    const targetPct = Number(settings.targetProfitPct) || 15;
+    const targetPrice =
+      Number(prefillBuy?.targetPrice) > entryPrice
+        ? round2(Number(prefillBuy.targetPrice))
+        : round2(entryPrice * (1 + targetPct / 100));
 
     if (!symbol || !entryPrice || !shares || entryPrice <= 0 || shares <= 0) return;
 
@@ -143,6 +150,7 @@ export default function PortfolioTracker({
       orderType: fee.orderType,
       stopLoss: round2(stopLoss),
       currentStopLoss: round2(stopLoss),
+      targetPrice,
       peakPrice: round2(entryPrice),
       openedAt: new Date().toISOString(),
     });
@@ -160,10 +168,12 @@ export default function PortfolioTracker({
     const sampleStock = scanMap.META || scanMap.AMZN || scanMap.QQQ || Object.values(scanMap)[0];
     const sym = sampleStock?.symbol || 'META';
     const currentPrice = sampleStock?.price || 700;
-    // Simulate bought 9% lower so beginner immediately sees the "+8% 保本上移" reminder!
-    const demoEntry = round2(currentPrice / 1.09);
+    const targetPct = Number(settings.targetProfitPct) || 15;
+    // Simulate +16% gain so beginner immediately sees the Dual Target Profit-Taking card!
+    const demoEntry = round2(currentPrice / (1 + (targetPct + 1) / 100));
     const demoShares = round4(190 / demoEntry);
     const demoStop = round2(demoEntry * 0.93);
+    const demoTarget = round2(demoEntry * (1 + targetPct / 100));
     const fee = calculateFutuFee(demoShares, demoEntry);
 
     onAddPosition({
@@ -177,8 +187,9 @@ export default function PortfolioTracker({
       orderType: fee.orderType,
       stopLoss: demoStop,
       currentStopLoss: demoStop,
+      targetPrice: demoTarget,
       peakPrice: currentPrice,
-      openedAt: new Date(Date.now() - 4 * 86400000).toISOString(),
+      openedAt: new Date(Date.now() - 6 * 86400000).toISOString(),
     });
   }
 
@@ -511,25 +522,30 @@ export default function PortfolioTracker({
                 {/* Giant "Should I Sell Today?" Traffic Light Card */}
                 {(() => {
                   const dec = evalResult.sellDecision;
+                  const floorPnlHkd = Math.round(evalResult.guaranteedFloorPnlUsd * usdHkd);
                   const boxStyle =
                     dec?.action === 'SELL_NOW'
                       ? 'bg-rose-600 text-white border-rose-700'
-                      : dec?.action === 'UPDATE_STOP'
-                        ? 'bg-amber-50 text-amber-950 border-amber-300'
-                        : dec?.action === 'WATCH_CLOSELY'
-                          ? 'bg-orange-50 text-orange-950 border-orange-200'
-                          : 'bg-emerald-50 text-emerald-950 border-emerald-200';
+                      : dec?.action === 'TARGET_DUAL'
+                        ? 'bg-emerald-50 text-emerald-950 border-emerald-400 ring-1 ring-emerald-200'
+                        : dec?.action === 'UPDATE_STOP'
+                          ? 'bg-amber-50 text-amber-950 border-amber-300'
+                          : dec?.action === 'WATCH_CLOSELY'
+                            ? 'bg-orange-50 text-orange-950 border-orange-200'
+                            : 'bg-emerald-50 text-emerald-950 border-emerald-200';
                   const badgeStyle =
                     dec?.action === 'SELL_NOW'
                       ? 'bg-white text-rose-700'
-                      : dec?.action === 'UPDATE_STOP'
-                        ? 'bg-amber-500 text-white'
-                        : dec?.action === 'WATCH_CLOSELY'
-                          ? 'bg-orange-500 text-white'
-                          : 'bg-emerald-600 text-white';
+                      : dec?.action === 'TARGET_DUAL'
+                        ? 'bg-emerald-600 text-white'
+                        : dec?.action === 'UPDATE_STOP'
+                          ? 'bg-amber-500 text-white'
+                          : dec?.action === 'WATCH_CLOSELY'
+                            ? 'bg-orange-500 text-white'
+                            : 'bg-emerald-600 text-white';
 
                   return (
-                    <div className={`rounded-xl border p-3.5 space-y-2 ${boxStyle}`}>
+                    <div className={`rounded-xl border p-3.5 space-y-2.5 ${boxStyle}`}>
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="text-[11px] font-bold uppercase tracking-wide opacity-80">
                           今日放唔放？
@@ -541,7 +557,51 @@ export default function PortfolioTracker({
                       <div className="text-sm font-bold leading-snug">{dec?.headline}</div>
                       <p className="text-xs leading-relaxed opacity-90">{dec?.reason}</p>
 
-                      {evalResult.alertLevel === 'RAISE_STOP' && (
+                      {dec?.action === 'TARGET_DUAL' && (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                          <div className="rounded-xl bg-white border border-emerald-200 p-3 space-y-1.5">
+                            <div className="text-xs font-bold text-slate-900">選項 A：落袋為安（即放）</div>
+                            <div className="text-[11px] text-slate-600">
+                              而家喺富途賣出，實賺約{' '}
+                              <strong className="font-mono text-emerald-700">
+                                {netPnlHkd >= 0 ? '+' : ''}HK${netPnlHkd.toLocaleString()}
+                              </strong>
+                            </div>
+                            {!pos.isDemo && (
+                              <button
+                                onClick={() => {
+                                  setClosingPos({ pos, evalResult });
+                                  setClosePriceInput(String(evalResult.price));
+                                }}
+                                className="w-full rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-700"
+                              >
+                                我已沽出・記錄止盈
+                              </button>
+                            )}
+                          </div>
+
+                          <div className="rounded-xl bg-white border border-indigo-200 p-3 space-y-1.5">
+                            <div className="text-xs font-bold text-indigo-950">選項 B：改高止蝕・博大浪</div>
+                            <div className="text-[11px] text-slate-600">
+                              止蝕改高至 <strong className="font-mono text-indigo-700">${evalResult.recommendedStop}</strong>
+                              （保底賺約 <strong className="font-mono text-emerald-700">+HK${Math.max(0, floorPnlHkd)}</strong>）
+                            </div>
+                            <button
+                              onClick={() =>
+                                onUpdatePosition(pos.id, {
+                                  currentStopLoss: evalResult.recommendedStop,
+                                  peakPrice: evalResult.peakPrice,
+                                })
+                              }
+                              className="w-full rounded-lg bg-indigo-600 px-2.5 py-1.5 text-xs font-bold text-white hover:bg-indigo-700"
+                            >
+                              已改富途止蝕・繼續拎住
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
+                      {dec?.action !== 'TARGET_DUAL' && evalResult.alertLevel === 'RAISE_STOP' && (
                         <button
                           onClick={() =>
                             onUpdatePosition(pos.id, {
@@ -774,6 +834,12 @@ export default function PortfolioTracker({
               <div className="flex justify-between rounded-xl bg-slate-50 px-3.5 py-2.5">
                 <span className="text-slate-600">有效期</span>
                 <span className="font-bold text-slate-900">撤單前有效（GTC）</span>
+              </div>
+              <div className="flex justify-between rounded-xl bg-emerald-50 px-3.5 py-2.5 border border-emerald-200">
+                <span className="text-emerald-800 font-medium">順手設富途「到價提醒」</span>
+                <span className="font-mono font-bold text-emerald-700">
+                  目標 US${guidePos.evalResult.targetPrice.toFixed(2)}
+                </span>
               </div>
             </div>
             <p className="text-[11px] text-slate-500 leading-relaxed">{guidePos.evalResult.stageHint}</p>

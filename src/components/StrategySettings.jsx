@@ -33,6 +33,8 @@ export default function StrategySettings({
       usdHkd: Math.max(7.0, Math.min(8.5, Number(draft.usdHkd) || 7.78)),
       maxPositions: Math.max(1, Math.min(5, Number(draft.maxPositions) || 2)),
       maxStopLossPct: Math.max(3, Math.min(15, Number(draft.maxStopLossPct) || 7)),
+      targetProfitPct: Math.max(8, Math.min(40, Number(draft.targetProfitPct) || 15)),
+      profitMode: draft.profitMode || 'both',
     });
     setSavedNotice(true);
     setTimeout(() => setSavedNotice(false), 2500);
@@ -146,7 +148,7 @@ export default function StrategySettings({
           )}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">初始本金 (HK$)</label>
             <input
@@ -181,6 +183,34 @@ export default function StrategySettings({
               step="0.5"
               value={draft.maxStopLossPct}
               onChange={(e) => setDraft({ ...draft, maxStopLossPct: e.target.value })}
+              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono focus:border-indigo-500 focus:outline-none"
+            />
+          </div>
+
+          <div className="sm:col-span-2">
+            <label className="block text-xs font-semibold text-slate-700 mb-1">
+              升到目標價點處理？（止盈模式）
+            </label>
+            <select
+              value={draft.profitMode || 'both'}
+              onChange={(e) => setDraft({ ...draft, profitMode: e.target.value })}
+              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+            >
+              <option value="both">雙軌模式（推薦：同時顯示「即放落袋」同「改高止蝕博大浪」任揀）</option>
+              <option value="target_exit">到目標價即叫我沽出（落袋為安最安心）</option>
+              <option value="trailing">純移動止蝕（唔叫賣，一路推高止蝕食大波段）</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">止盈目標升幅 (%)</label>
+            <input
+              type="number"
+              min="8"
+              max="40"
+              step="1"
+              value={draft.targetProfitPct ?? 15}
+              onChange={(e) => setDraft({ ...draft, targetProfitPct: e.target.value })}
               className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono focus:border-indigo-500 focus:outline-none"
             />
           </div>

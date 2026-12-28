@@ -198,4 +198,28 @@ test('Sell decision engine triggers SELL_NOW on stop hit, RED market with profit
     marketRegime: { status: 'RED' },
   });
   assert.equal(redMarketRes.sellDecision.action, 'SELL_NOW');
+
+  // 5. Dual profit modes at +16% target reached
+  const dualRes = evaluatePositionStop(basePos, 116, {
+    marketRegime: { status: 'GREEN' },
+    profitMode: 'both',
+    targetProfitPct: 15,
+  });
+  assert.equal(dualRes.sellDecision.action, 'TARGET_DUAL');
+  assert.ok(dualRes.guaranteedFloorPnlUsd > 0);
+
+  const targetExitRes = evaluatePositionStop(basePos, 116, {
+    marketRegime: { status: 'GREEN' },
+    profitMode: 'target_exit',
+    targetProfitPct: 15,
+  });
+  assert.equal(targetExitRes.sellDecision.action, 'SELL_NOW');
+  assert.equal(targetExitRes.alertLevel, 'TARGET_HIT');
+
+  const trailingOnlyRes = evaluatePositionStop(basePos, 116, {
+    marketRegime: { status: 'GREEN' },
+    profitMode: 'trailing',
+    targetProfitPct: 15,
+  });
+  assert.equal(trailingOnlyRes.sellDecision.action, 'UPDATE_STOP');
 });

@@ -156,25 +156,36 @@ export default function App() {
       const ev = evaluatePositionStop(pos, currentPrice, {
         stockScan: scanMap[pos.symbol] || null,
         marketRegime: scanData?.marketRegime || null,
+        profitMode: settings.profitMode || 'both',
+        targetProfitPct: settings.targetProfitPct || 15,
       });
-      if (ev.alertLevel !== 'OK' || ev.sellDecision?.action === 'SELL_NOW') {
+      if (
+        ev.alertLevel !== 'OK' ||
+        ev.sellDecision?.action === 'SELL_NOW' ||
+        ev.sellDecision?.action === 'TARGET_DUAL'
+      ) {
         alerts.push({
           symbol: pos.symbol,
-          level: ev.sellDecision?.action === 'SELL_NOW' ? 'TRIGGERED' : ev.alertLevel,
+          level:
+            ev.sellDecision?.action === 'SELL_NOW'
+              ? 'TRIGGERED'
+              : ev.sellDecision?.action === 'TARGET_DUAL'
+                ? 'TARGET_HIT'
+                : ev.alertLevel,
           text: `${ev.sellDecision?.badge || ''} ${ev.alertText}`.trim(),
         });
       }
     }
     return alerts;
-  }, [positions, liveQuotes, scanMap, scanData]);
+  }, [positions, liveQuotes, scanMap, scanData, settings.profitMode, settings.targetProfitPct]);
 
   // Trigger optional browser notification on critical stop-loss hit
   useEffect(() => {
     if (!settings.enableBrowserAlerts || !('Notification' in window)) return;
     if (Notification.permission !== 'granted') return;
-    const critical = activeAlerts.filter((a) => a.level === 'TRIGGERED');
+    const critical = activeAlerts.filter((a) => a.level === 'TRIGGERED' || a.level === 'TARGET_HIT');
     if (critical.length > 0) {
-      new Notification('🚨 3K 富途止蝕警報', {
+      new Notification('🚨 3K 富途止蝕／止盈提醒', {
         body: critical.map((c) => `${c.symbol}: ${c.text}`).join('\n'),
       });
     }
@@ -198,6 +209,7 @@ export default function App() {
       entryPrice: stock.price,
       shares: orderPlan?.shares || stock.futuPlanHalf?.shares || '',
       stopLoss: stock.tradePlan.stopLoss,
+      targetPrice: stock.tradePlan.target1,
       note: `量化評分 ${stock.score} 分`,
     });
     setActiveTab('portfolio');
