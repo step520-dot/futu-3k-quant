@@ -104,9 +104,11 @@ export function calculateOptimalOrderForBudget(price, budgetUsd, fractionalEligi
 }
 
 /**
- * Evaluates a live position against the 3-stage Stop-Loss & Trailing Stop protocol.
+ * Evaluates a live position against the 3-stage Stop-Loss, Trailing Stop,
+ * and today's Market Regime / Stock Trend to give a clear "Should I Sell Today?" verdict.
  */
-export function evaluatePositionStop(position, currentPrice) {
+export function evaluatePositionStop(position, currentPrice, marketContext = {}) {
+  const { stockScan = null, marketRegime = null } = marketContext;
   const entry = Number(position.entryPrice);
   const shares = Number(position.shares);
   const price = Number(currentPrice || position.lastKnownPrice || entry);
@@ -129,7 +131,9 @@ export function evaluatePositionStop(position, currentPrice) {
   let recommendedStop = initialStop;
   let stageHint = `維持初始止蝕價 $${round2(initialStop)}（保護本金底線）`;
 
+  const breakevenTrigger = round2(entry * 1.08);
   const breakevenStop = round2(entry * 1.015); // covers Futubull round-trip fees
+  const trailingTrigger = round2(entry * 1.15);
   const trailingStop = round2(peakPrice * 0.94); // 6% trailing drop from peak
 
   if (peakGainPct >= 15) {
@@ -152,23 +156,113 @@ export function evaluatePositionStop(position, currentPrice) {
   const daysHeld = Math.max(0, Math.floor((Date.now() - openedAt.getTime()) / (1000 * 60 * 60 * 24)));
   const timeStopTriggered = daysHeld >= 14 && rawPricePct > -2 && rawPricePct < 2.5;
 
-  // Alert severity
+  // Market & Trend checks from today's scan
+  const isRedMarket = marketRegime?.status === 'RED';
+  const ema20 = stockScan?.indicators?.ema20 ?? null;
+  const ema50 = stockScan?.indicators?.ema50 ?? null;
+  const rsi14 = stockScan?.indicators?.rsi14 ?? null;
+  const brokenEma50 = ema50 !== null && price < ema50;
+  const brokenEma20 = ema20 !== null && price < ema20;
+  const extremeOverboughtProfit = rsi14 !== null && rsi14 >= 78 && rawPricePct >= 18;
+
+  // Unified Beginner "Should I Sell Today?" Verdict
+  // action: 'SELL_NOW' | 'UPDATE_STOP' | 'WATCH_CLOSELY' | 'HOLD'
   let alertLevel = 'OK'; // 'TRIGGERED' | 'WARNING' | 'RAISE_STOP' | 'TIME_STOP' | 'OK'
   let alertText = '安全持有中';
+  let sellDecision = {
+    action: 'HOLD',
+    badge: '🟢 繼續拎住・今日唔使放',
+    headline: '走勢安全，交俾富途止蝕單把關就得',
+    reason:
+      activeStop >= breakevenStop
+        ? `已經鎖定保本止蝕（$${round2(activeStop)}），零蝕本風險，放心繼續食波段！`
+        : rawPricePct >= 0
+          ? `目前帳面賺緊 +${netPnlPct}%，距離止蝕線仲有 ${distToStopPct}% 緩衝；等升抵 $${breakevenTrigger} (+8%) 再調高止蝕保本。`
+          : `屬於正常波幅上落（距離止蝕線仲有 ${distToStopPct}% 緩衝），唔使自己嚇自己亂放，等富途止蝕單把關。`,
+  };
 
   if (price <= activeStop) {
     alertLevel = 'TRIGGERED';
-    alertText = `已跌穿止蝕價 $${round2(activeStop)}！請立即檢查富途止蝕單或果斷平倉止蝕`;
-  } else if (distToStopPct <= 2.0) {
+    alertText = `已跌穿止蝕價 $${round2(activeStop)}！請立即檢查富途止蝕單是否成交，未成交即果斷止蝕`;
+    sellDecision = {
+      action: 'SELL_NOW',
+      badge: '🔴 立即放貨・已觸及止蝕',
+      headline: `現價 $${round2(price)} 已跌穿止蝕線 $${round2(activeStop)}`,
+      reason: '保護 HK$3,000 本金最重要！立即檢查富途止蝕單有冇自動成交，如未賣出請果斷市價離場，留返本金等下次機會。',
+    };
+  } else if (extremeOverboughtProfit) {
     alertLevel = 'WARNING';
-    alertText = `距離止蝕價 $${round2(activeStop)} 僅餘 ${distToStopPct}%，密切留意！`;
+    alertText = `已大賺 +${rawPricePct}% 且短線過熱，可考慮先止盈食糊或收緊止蝕！`;
+    sellDecision = {
+      action: 'SELL_NOW',
+      badge: '🔴 可考慮今日止盈食糊',
+      headline: `已賺 +${rawPricePct}% 且短線升得太急，適合袋袋平安`,
+      reason: `現價短線嚴重過熱，建議喺富途直接賣出鎖住成舊利潤；如果想再博，至少把止蝕單調高至 $${round2(price * 0.965)}。`,
+    };
+  } else if (isRedMarket && rawPricePct >= 2) {
+    alertLevel = 'WARNING';
+    alertText = `大市今日轉紅燈，而你帳面賺緊 +${rawPricePct}%，建議主動沽出先袋平安！`;
+    sellDecision = {
+      action: 'SELL_NOW',
+      badge: '🔴 建議今日放貨・大市亮紅燈',
+      headline: '大市轉弱風險升溫，趁仲有盈利先袋平安',
+      reason: '今日整體美股轉為紅燈（現金為王），唔好將賺到嘅錢輸返轉頭，建議喺富途沽出鎖利，等大市轉綠再戰。',
+    };
+  } else if (brokenEma50 && rawPricePct <= 3) {
+    alertLevel = 'WARNING';
+    alertText = `股價已跌穿中期上升支撐線 ($${round2(ema50)})，建議主動離場減低損失`;
+    sellDecision = {
+      action: 'SELL_NOW',
+      badge: '🔴 建議今日放貨・走勢轉弱',
+      headline: `股價已跌穿中期上升線 ($${round2(ema50)})`,
+      reason: '強勢上升趨勢已經破壞，唔使等到跌穿最底止蝕先走，今日主動沽出可以慳返部分本金。',
+    };
   } else if (recommendedStop > activeStop + 0.05) {
     alertLevel = 'RAISE_STOP';
     alertText = `可上調止蝕保護：由 $${round2(activeStop)} 上移至 $${round2(recommendedStop)}`;
+    sellDecision = {
+      action: 'UPDATE_STOP',
+      badge: '🟡 唔使即放・即去富途改高止蝕價！',
+      headline:
+        stage === 'TRAILING'
+          ? `升夠 +15% 啟動移動鎖利！止蝕上移至 $${round2(recommendedStop)}`
+          : `升夠 +8% 達到保本門檻！止蝕上移至 $${round2(recommendedStop)}`,
+      reason: `今日唔需要賣出，只需打開富途把止蝕單觸發價改高到 $${round2(recommendedStop)}，之後點跌都保證唔會蝕（甚至穩賺）！`,
+    };
+  } else if (distToStopPct <= 2.0) {
+    alertLevel = 'WARNING';
+    alertText = `距離止蝕價 $${round2(activeStop)} 僅餘 ${distToStopPct}%，密切留意！`;
+    sellDecision = {
+      action: 'WATCH_CLOSELY',
+      badge: '🟠 密切留意・逼近止蝕線',
+      headline: `距離止蝕線 $${round2(activeStop)} 只差 ${distToStopPct}%`,
+      reason: '暫時未穿止蝕唔使急住手動賣，請確認你富途張「止蝕限價單」仍然生效，如果今晚跌穿就等系統自動沽出。',
+    };
   } else if (timeStopTriggered) {
     alertLevel = 'TIME_STOP';
-    alertText = `已持倉 ${daysHeld} 日仍原地踏步 (${rawPricePct}%)，可考慮換馬至更高分強勢股`;
+    alertText = `已持倉 ${daysHeld} 日仍原地踏步 (${rawPricePct}%)，建議放貨換馬`;
+    sellDecision = {
+      action: 'SELL_NOW',
+      badge: '🟠 建議放貨換馬・橫行太耐',
+      headline: `買咗 ${daysHeld} 日仲喺原地踏步 (${rawPricePct}%)`,
+      reason: '三千蚊本金唔應該綁死喺唔郁嘅股票，建議賣出拎返現金，轉買今日盤前掃描頭號強勢股。',
+    };
+  } else if (brokenEma20 && rawPricePct > 0) {
+    sellDecision = {
+      action: 'WATCH_CLOSELY',
+      badge: '🟠 暫時持有・短線稍為回調',
+      headline: `輕微低於短期上升線 ($${round2(ema20)})，但未穿止蝕`,
+      reason: '暫時唔使即刻放，請確保富途止蝕單已掛好；若連續兩日弱勢或跌穿止蝕就果斷離場。',
+    };
   }
+
+  // Visual price progress ruler (0% = activeStop, 100% = max(trailingTrigger, price * 1.03))
+  const rulerMin = Math.min(activeStop, price * 0.99);
+  const rulerMax = Math.max(trailingTrigger, price * 1.02, entry * 1.16);
+  const toRulerPct = (val) => {
+    if (rulerMax <= rulerMin) return 50;
+    return Math.max(0, Math.min(100, round2(((val - rulerMin) / (rulerMax - rulerMin)) * 100)));
+  };
 
   return {
     price: round2(price),
@@ -184,6 +278,8 @@ export function evaluatePositionStop(position, currentPrice) {
     activeStop: round2(activeStop),
     recommendedStop: round2(recommendedStop),
     stopLimitPrice: round2(recommendedStop * 0.995),
+    breakevenTrigger,
+    trailingTrigger,
     distToStopPct,
     stage,
     stageLabel,
@@ -191,6 +287,14 @@ export function evaluatePositionStop(position, currentPrice) {
     daysHeld,
     alertLevel,
     alertText,
+    sellDecision,
+    ruler: {
+      stopPct: toRulerPct(activeStop),
+      entryPct: toRulerPct(entry),
+      breakevenPct: toRulerPct(breakevenTrigger),
+      trailingPct: toRulerPct(trailingTrigger),
+      currentPct: toRulerPct(price),
+    },
   };
 }
 

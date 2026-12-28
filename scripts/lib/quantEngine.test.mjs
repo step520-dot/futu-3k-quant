@@ -157,3 +157,45 @@ test('Anti-chasing protection blocks BUY verdict when stock is severely overboug
   assert.notEqual(analysis.verdict, 'BUY');
   assert.ok(analysis.warnings.some((w) => w.includes('超買')));
 });
+
+test('Sell decision engine triggers SELL_NOW on stop hit, RED market with profit, and UPDATE_STOP on +8% gain', async () => {
+  const { evaluatePositionStop } = await import('../../src/utils/futuMath.js');
+
+  const basePos = {
+    symbol: 'META',
+    entryPrice: 100,
+    shares: 1.9,
+    stopLoss: 93,
+    currentStopLoss: 93,
+    peakPrice: 100,
+    openedAt: new Date().toISOString(),
+  };
+
+  // 1. Healthy hold
+  const holdRes = evaluatePositionStop(basePos, 103, {
+    marketRegime: { status: 'GREEN' },
+    stockScan: { indicators: { ema20: 99, ema50: 95, rsi14: 60 } },
+  });
+  assert.equal(holdRes.sellDecision.action, 'HOLD');
+
+  // 2. Hit stop-loss -> SELL_NOW
+  const stopHitRes = evaluatePositionStop(basePos, 92.5, {
+    marketRegime: { status: 'GREEN' },
+  });
+  assert.equal(stopHitRes.sellDecision.action, 'SELL_NOW');
+  assert.equal(stopHitRes.alertLevel, 'TRIGGERED');
+
+  // 3. Reached +9% -> UPDATE_STOP to breakeven ($101.50)
+  const breakevenRes = evaluatePositionStop(basePos, 109, {
+    marketRegime: { status: 'GREEN' },
+    stockScan: { indicators: { ema20: 102, ema50: 96, rsi14: 64 } },
+  });
+  assert.equal(breakevenRes.sellDecision.action, 'UPDATE_STOP');
+  assert.equal(breakevenRes.recommendedStop, 101.5);
+
+  // 4. RED market while in profit (+5%) -> SELL_NOW to protect profit
+  const redMarketRes = evaluatePositionStop(basePos, 105, {
+    marketRegime: { status: 'RED' },
+  });
+  assert.equal(redMarketRes.sellDecision.action, 'SELL_NOW');
+});

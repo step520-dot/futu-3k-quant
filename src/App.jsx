@@ -144,7 +144,7 @@ export default function App() {
     }
   }, [settings.finnhubApiKey, positions, liveQuotes]);
 
-  // Evaluate stop-loss alerts across all open positions
+  // Evaluate stop-loss & sell verdicts across all open positions
   const activeAlerts = useMemo(() => {
     const alerts = [];
     for (const pos of positions) {
@@ -153,13 +153,20 @@ export default function App() {
         pos.manualPrice ||
         scanMap[pos.symbol]?.price ||
         pos.entryPrice;
-      const ev = evaluatePositionStop(pos, currentPrice);
-      if (ev.alertLevel !== 'OK') {
-        alerts.push({ symbol: pos.symbol, level: ev.alertLevel, text: ev.alertText });
+      const ev = evaluatePositionStop(pos, currentPrice, {
+        stockScan: scanMap[pos.symbol] || null,
+        marketRegime: scanData?.marketRegime || null,
+      });
+      if (ev.alertLevel !== 'OK' || ev.sellDecision?.action === 'SELL_NOW') {
+        alerts.push({
+          symbol: pos.symbol,
+          level: ev.sellDecision?.action === 'SELL_NOW' ? 'TRIGGERED' : ev.alertLevel,
+          text: `${ev.sellDecision?.badge || ''} ${ev.alertText}`.trim(),
+        });
       }
     }
     return alerts;
-  }, [positions, liveQuotes, scanMap]);
+  }, [positions, liveQuotes, scanMap, scanData]);
 
   // Trigger optional browser notification on critical stop-loss hit
   useEffect(() => {
@@ -371,6 +378,7 @@ export default function App() {
             positions={positions}
             trades={trades}
             scanMap={scanMap}
+            marketRegime={scanData?.marketRegime}
             liveQuotes={liveQuotes}
             settings={settings}
             refreshingQuotes={refreshingQuotes}

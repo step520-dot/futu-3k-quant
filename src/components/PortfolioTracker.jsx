@@ -26,6 +26,7 @@ export default function PortfolioTracker({
   positions,
   trades,
   scanMap,
+  marketRegime,
   liveQuotes,
   settings,
   refreshingQuotes,
@@ -78,7 +79,10 @@ export default function PortfolioTracker({
       pos.manualPrice ||
       scanMap[pos.symbol]?.price ||
       pos.entryPrice;
-    const evalResult = evaluatePositionStop(pos, quotePrice);
+    const evalResult = evaluatePositionStop(pos, quotePrice, {
+      stockScan: scanMap[pos.symbol] || null,
+      marketRegime,
+    });
     return { pos, evalResult };
   });
 
@@ -504,65 +508,109 @@ export default function PortfolioTracker({
                   </div>
                 </div>
 
-                {/* Alert Banner */}
-                <div
-                  className={`flex items-start gap-2 rounded-xl px-3.5 py-2.5 text-xs font-semibold ${
-                    evalResult.alertLevel === 'TRIGGERED'
-                      ? 'bg-rose-600 text-white'
-                      : evalResult.alertLevel === 'WARNING'
-                        ? 'bg-amber-100 text-amber-900'
-                        : evalResult.alertLevel === 'RAISE_STOP'
-                          ? 'bg-emerald-100 text-emerald-900'
-                          : evalResult.alertLevel === 'TIME_STOP'
-                            ? 'bg-indigo-100 text-indigo-900'
-                            : 'bg-slate-100 text-slate-700'
-                  }`}
-                >
-                  {evalResult.alertLevel === 'TRIGGERED' ? (
-                    <AlertOctagon className="h-4 w-4 shrink-0 mt-0.5" />
-                  ) : evalResult.alertLevel === 'RAISE_STOP' ? (
-                    <ArrowUpCircle className="h-4 w-4 shrink-0 mt-0.5" />
-                  ) : (
-                    <Bell className="h-4 w-4 shrink-0 mt-0.5" />
-                  )}
-                  <div className="flex-1">
-                    <div>{evalResult.alertText}</div>
-                    {evalResult.alertLevel === 'RAISE_STOP' && (
-                      <button
-                        onClick={() =>
-                          onUpdatePosition(pos.id, {
-                            currentStopLoss: evalResult.recommendedStop,
-                            peakPrice: evalResult.peakPrice,
-                          })
-                        }
-                        className="mt-1.5 inline-flex items-center gap-1 rounded-lg bg-emerald-700 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-emerald-800"
-                      >
-                        <CheckCircle2 className="h-3 w-3" />
-                        我已喺富途上調止蝕價至 ${evalResult.recommendedStop}
-                      </button>
-                    )}
-                  </div>
-                </div>
+                {/* Giant "Should I Sell Today?" Traffic Light Card */}
+                {(() => {
+                  const dec = evalResult.sellDecision;
+                  const boxStyle =
+                    dec?.action === 'SELL_NOW'
+                      ? 'bg-rose-600 text-white border-rose-700'
+                      : dec?.action === 'UPDATE_STOP'
+                        ? 'bg-amber-50 text-amber-950 border-amber-300'
+                        : dec?.action === 'WATCH_CLOSELY'
+                          ? 'bg-orange-50 text-orange-950 border-orange-200'
+                          : 'bg-emerald-50 text-emerald-950 border-emerald-200';
+                  const badgeStyle =
+                    dec?.action === 'SELL_NOW'
+                      ? 'bg-white text-rose-700'
+                      : dec?.action === 'UPDATE_STOP'
+                        ? 'bg-amber-500 text-white'
+                        : dec?.action === 'WATCH_CLOSELY'
+                          ? 'bg-orange-500 text-white'
+                          : 'bg-emerald-600 text-white';
 
-                {/* 3 Key Numbers */}
-                <div className="grid grid-cols-3 gap-2 text-center text-xs">
-                  <div className="rounded-xl bg-white/90 border border-slate-200 p-2.5">
-                    <div className="text-[11px] text-slate-500">最新參考價</div>
-                    <div className="font-mono text-sm font-bold text-slate-900 mt-0.5">
-                      ${evalResult.price.toFixed(2)}
+                  return (
+                    <div className={`rounded-xl border p-3.5 space-y-2 ${boxStyle}`}>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-[11px] font-bold uppercase tracking-wide opacity-80">
+                          今日放唔放？
+                        </span>
+                        <span className={`rounded-full px-2.5 py-0.5 text-xs font-extrabold shadow-sm ${badgeStyle}`}>
+                          {dec?.badge}
+                        </span>
+                      </div>
+                      <div className="text-sm font-bold leading-snug">{dec?.headline}</div>
+                      <p className="text-xs leading-relaxed opacity-90">{dec?.reason}</p>
+
+                      {evalResult.alertLevel === 'RAISE_STOP' && (
+                        <button
+                          onClick={() =>
+                            onUpdatePosition(pos.id, {
+                              currentStopLoss: evalResult.recommendedStop,
+                              peakPrice: evalResult.peakPrice,
+                            })
+                          }
+                          className="mt-1 inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-800 shadow-sm"
+                        >
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          我已喺富途將止蝕改高至 US${evalResult.recommendedStop}
+                        </button>
+                      )}
+                    </div>
+                  );
+                })()}
+
+                {/* Visual Price Progress Ruler: Stop-Loss -> Entry -> Breakeven (+8%) -> Trailing (+15%) */}
+                <div className="rounded-xl bg-white/95 border border-slate-200 p-3.5 space-y-2">
+                  <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600">
+                    <span>現價位置圖（一眼睇清離止蝕定離目標近）</span>
+                    <span className="font-mono text-indigo-700">現價 ${evalResult.price.toFixed(2)}</span>
+                  </div>
+                  <div className="relative pt-2 pb-1">
+                    {/* Track */}
+                    <div className="h-2.5 w-full rounded-full bg-gradient-to-r from-rose-200 via-slate-200 to-emerald-200 relative">
+                      {/* Stop-Loss Marker */}
+                      <div
+                        className="absolute top-1/2 -translate-y-1/2 h-3.5 w-1 rounded bg-rose-600"
+                        style={{ left: `${evalResult.ruler.stopPct}%` }}
+                        title={`止蝕 $${evalResult.activeStop}`}
+                      />
+                      {/* Entry Marker */}
+                      <div
+                        className="absolute top-1/2 -translate-y-1/2 h-3.5 w-1 rounded bg-slate-500"
+                        style={{ left: `${evalResult.ruler.entryPct}%` }}
+                        title={`買入 $${pos.entryPrice}`}
+                      />
+                      {/* Breakeven +8% Marker */}
+                      <div
+                        className="absolute top-1/2 -translate-y-1/2 h-3.5 w-1 rounded bg-emerald-600"
+                        style={{ left: `${evalResult.ruler.breakevenPct}%` }}
+                        title={`+8% 保本觸發 $${evalResult.breakevenTrigger}`}
+                      />
+                      {/* Trailing +15% Marker */}
+                      <div
+                        className="absolute top-1/2 -translate-y-1/2 h-3.5 w-1 rounded bg-indigo-600"
+                        style={{ left: `${evalResult.ruler.trailingPct}%` }}
+                        title={`+15% 移動鎖利 $${evalResult.trailingTrigger}`}
+                      />
+                      {/* Current Price Dot */}
+                      <div
+                        className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 h-4 w-4 rounded-full bg-slate-900 ring-2 ring-white shadow-md transition-all"
+                        style={{ left: `${evalResult.ruler.currentPct}%` }}
+                      />
                     </div>
                   </div>
-                  <div className="rounded-xl bg-rose-50 border border-rose-200 p-2.5">
-                    <div className="text-[11px] text-rose-600 font-medium">現時止蝕線</div>
-                    <div className="font-mono text-sm font-bold text-rose-700 mt-0.5">
-                      ${evalResult.activeStop.toFixed(2)}
+                  <div className="grid grid-cols-4 gap-1 text-[10px] font-mono text-center pt-0.5">
+                    <div className="text-rose-600 font-semibold">
+                      止蝕<br />${evalResult.activeStop.toFixed(1)}
                     </div>
-                    <div className="text-[10px] text-rose-500">仲有 {evalResult.distToStopPct}% 緩衝</div>
-                  </div>
-                  <div className="rounded-xl bg-indigo-50 border border-indigo-100 p-2.5">
-                    <div className="text-[11px] text-indigo-600 font-medium">保護狀態</div>
-                    <div className="text-xs font-bold text-indigo-900 mt-0.5 leading-tight">
-                      {evalResult.stageLabel}
+                    <div className="text-slate-600">
+                      買入<br />${pos.entryPrice.toFixed(1)}
+                    </div>
+                    <div className="text-emerald-700 font-semibold">
+                      +8%保本<br />${evalResult.breakevenTrigger.toFixed(1)}
+                    </div>
+                    <div className="text-indigo-700 font-semibold">
+                      +15%鎖利<br />${evalResult.trailingTrigger.toFixed(1)}
                     </div>
                   </div>
                 </div>
