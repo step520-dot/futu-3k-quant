@@ -796,7 +796,7 @@ export default function PortfolioTracker({
         </section>
       )}
 
-      {/* Futubull Stop-Loss Conditional Order Modal */}
+      {/* Futubull Stop-Loss Guide Modal (Fractional vs Whole Share Aware!) */}
       {guidePos && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm"
@@ -806,43 +806,81 @@ export default function PortfolioTracker({
             className="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl border border-slate-200 space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
-            <h4 className="text-base font-bold text-slate-900 flex items-center gap-2">
-              <ClipboardCheck className="h-5 w-5 text-indigo-600" />
-              富途牛牛止蝕單照抄卡（{guidePos.pos.symbol}）
-            </h4>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              打開富途牛牛 APP → 持倉 → 點選 <strong>{guidePos.pos.symbol}</strong> → 交易 → 揀{' '}
-              <strong>「條件單 → 止蝕限價單」</strong>，照下面填就搞掂：
-            </p>
-            <div className="space-y-2 text-sm">
-              <div className="flex justify-between rounded-xl bg-slate-50 px-3.5 py-2.5">
-                <span className="text-slate-600">方向與股數</span>
-                <span className="font-mono font-bold text-slate-900">賣出 {guidePos.pos.shares} 股</span>
-              </div>
-              <div className="flex justify-between rounded-xl bg-rose-50 px-3.5 py-2.5 border border-rose-200">
-                <span className="text-rose-700 font-medium">觸發價</span>
-                <span className="font-mono font-bold text-rose-700">
-                  US${guidePos.evalResult.recommendedStop.toFixed(2)}
-                </span>
-              </div>
-              <div className="flex justify-between rounded-xl bg-slate-50 px-3.5 py-2.5">
-                <span className="text-slate-600">委託限價</span>
-                <span className="font-mono font-bold text-slate-900">
-                  US${guidePos.evalResult.stopLimitPrice.toFixed(2)}
-                </span>
-              </div>
-              <div className="flex justify-between rounded-xl bg-slate-50 px-3.5 py-2.5">
-                <span className="text-slate-600">有效期</span>
-                <span className="font-bold text-slate-900">撤單前有效（GTC）</span>
-              </div>
-              <div className="flex justify-between rounded-xl bg-emerald-50 px-3.5 py-2.5 border border-emerald-200">
-                <span className="text-emerald-800 font-medium">順手設富途「到價提醒」</span>
-                <span className="font-mono font-bold text-emerald-700">
-                  目標 US${guidePos.evalResult.targetPrice.toFixed(2)}
-                </span>
-              </div>
-            </div>
-            <p className="text-[11px] text-slate-500 leading-relaxed">{guidePos.evalResult.stageHint}</p>
+            {Number(guidePos.pos.shares) < 1 ? (
+              <>
+                <h4 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                  <ClipboardCheck className="h-5 w-5 text-indigo-600" />
+                  富途碎股「到價提醒」照抄卡（{guidePos.pos.symbol}）
+                </h4>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  因為你持有 <strong>{guidePos.pos.shares} 股（碎股 &lt;1 股）</strong>，富途暫唔支援碎股條件單。請打開富途 → 進入{' '}
+                  <strong>{guidePos.pos.symbol} 報價頁</strong> → 按最底 <strong>「提醒（鐘仔 🔔）」</strong> 設以下通知：
+                </p>
+                <div className="space-y-2 text-sm">
+                  <div className="flex justify-between rounded-xl bg-rose-50 px-3.5 py-2.5 border border-rose-200">
+                    <span className="text-rose-700 font-medium">跌破提醒（止蝕警報）</span>
+                    <span className="font-mono font-bold text-rose-700">
+                      US${guidePos.evalResult.recommendedStop.toFixed(2)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between rounded-xl bg-amber-50 px-3.5 py-2.5 border border-amber-200">
+                    <span className="text-amber-800 font-medium">漲破提醒（+8% 保本）</span>
+                    <span className="font-mono font-bold text-amber-800">
+                      US${guidePos.evalResult.breakevenTrigger.toFixed(2)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between rounded-xl bg-emerald-50 px-3.5 py-2.5 border border-emerald-200">
+                    <span className="text-emerald-800 font-medium">漲破提醒（目標止盈）</span>
+                    <span className="font-mono font-bold text-emerald-700">
+                      US${guidePos.evalResult.targetPrice.toFixed(2)}
+                    </span>
+                  </div>
+                </div>
+                <p className="text-[11px] text-slate-500 leading-relaxed">
+                  提示：設好鐘仔後，富途手機 App 鎖屏都會自動監控；一旦「跌破提醒」響機，即刻打開富途以「僅盤中・市價/限價」賣出 {guidePos.pos.shares} 股止蝕。
+                </p>
+              </>
+            ) : (
+              <>
+                <h4 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                  <ClipboardCheck className="h-5 w-5 text-indigo-600" />
+                  富途牛牛止蝕單照抄卡（{guidePos.pos.symbol}）
+                </h4>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  打開富途牛牛 APP → 持倉 → 點選 <strong>{guidePos.pos.symbol}</strong> → 交易 → 揀{' '}
+                  <strong>「條件單 → 止蝕限價單」</strong>，照下面填就搞掂：
+                </p>
+                <div className="space-y-2 text-sm">
+                  <div className="flex justify-between rounded-xl bg-slate-50 px-3.5 py-2.5">
+                    <span className="text-slate-600">方向與股數</span>
+                    <span className="font-mono font-bold text-slate-900">賣出 {guidePos.pos.shares} 股</span>
+                  </div>
+                  <div className="flex justify-between rounded-xl bg-rose-50 px-3.5 py-2.5 border border-rose-200">
+                    <span className="text-rose-700 font-medium">觸發價</span>
+                    <span className="font-mono font-bold text-rose-700">
+                      US${guidePos.evalResult.recommendedStop.toFixed(2)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between rounded-xl bg-slate-50 px-3.5 py-2.5">
+                    <span className="text-slate-600">委託限價</span>
+                    <span className="font-mono font-bold text-slate-900">
+                      US${guidePos.evalResult.stopLimitPrice.toFixed(2)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between rounded-xl bg-slate-50 px-3.5 py-2.5">
+                    <span className="text-slate-600">有效期</span>
+                    <span className="font-bold text-slate-900">撤單前有效（GTC）</span>
+                  </div>
+                  <div className="flex justify-between rounded-xl bg-emerald-50 px-3.5 py-2.5 border border-emerald-200">
+                    <span className="text-emerald-800 font-medium">順手設富途「到價提醒」</span>
+                    <span className="font-mono font-bold text-emerald-700">
+                      目標 US${guidePos.evalResult.targetPrice.toFixed(2)}
+                    </span>
+                  </div>
+                </div>
+                <p className="text-[11px] text-slate-500 leading-relaxed">{guidePos.evalResult.stageHint}</p>
+              </>
+            )}
             <button
               onClick={() => setGuidePos(null)}
               className="w-full rounded-xl bg-slate-900 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"

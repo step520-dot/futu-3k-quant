@@ -181,12 +181,12 @@ export default function StockDetailModal({
                   <span className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-600 text-white text-[11px]">
                     1
                   </span>
-                  開市後買入（喺富途搜尋 {stock.symbol} → 按「交易」→「買入」）
+                  開市後買入（富途搜尋 {stock.symbol} → 交易 → 時段必揀「僅盤中」→ 買入）
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs pt-1">
                   <div className="rounded-lg bg-slate-50 p-2.5">
                     <div className="text-slate-500">
-                      {activePlan.orderType === 'fractional' ? '揀「按金額／碎股」輸入' : '買入股數（整股）'}
+                      {activePlan.orderType === 'fractional' ? '揀「金額／碎股」輸入' : '買入股數（整股）'}
                     </div>
                     <div className="font-mono text-base font-extrabold text-slate-900 mt-0.5">
                       {activePlan.orderType === 'fractional'
@@ -200,7 +200,7 @@ export default function StockDetailModal({
                     <div className="font-mono text-sm font-bold text-slate-900 mt-1">
                       US${stock.tradePlan.entryLow}–{stock.tradePlan.entryHigh}
                     </div>
-                    <div className="text-[11px] text-slate-500">開市 15 分鐘後較穩陣</div>
+                    <div className="text-[11px] text-slate-500">僅盤中・當日有效</div>
                   </div>
                   <div className="rounded-lg bg-emerald-50 p-2.5 col-span-2 sm:col-span-1">
                     <div className="text-emerald-700">富途預計手續費</div>
@@ -213,36 +213,67 @@ export default function StockDetailModal({
               </div>
             )}
 
-            {/* Step 2: Stop Loss */}
+            {/* Step 2: Stop Loss (Fractional vs Whole Share Aware!) */}
             <div className="rounded-xl bg-white p-4 border border-rose-200 space-y-2">
-              <div className="flex items-center gap-2 text-xs font-bold text-rose-700">
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-rose-600 text-white text-[11px]">
-                  2
-                </span>
-                成交後即刻掛止蝕單（富途持倉 → 交易 → 切換「條件單 → 止蝕限價單」→ 賣出）
-              </div>
-              <div className="grid grid-cols-3 gap-2 text-xs pt-1">
-                <div className="rounded-lg bg-rose-50 p-2.5">
-                  <div className="text-rose-600">觸發價</div>
-                  <div className="font-mono text-base font-extrabold text-rose-700 mt-0.5">
-                    US${stopLoss.toFixed(2)}
+              {activePlan?.orderType === 'fractional' ? (
+                <>
+                  <div className="flex items-center gap-2 text-xs font-bold text-rose-700">
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-rose-600 text-white text-[11px]">
+                      2
+                    </span>
+                    碎股止蝕設定（富途 {stock.symbol} 報價頁 → 最底「提醒 🔔」設到價通知）
                   </div>
-                </div>
-                <div className="rounded-lg bg-slate-50 p-2.5">
-                  <div className="text-slate-500">委託限價</div>
-                  <div className="font-mono text-base font-extrabold text-slate-900 mt-0.5">
-                    US${stopLimitPrice.toFixed(2)}
+                  <div className="grid grid-cols-2 gap-2 text-xs pt-1">
+                    <div className="rounded-lg bg-rose-50 p-2.5">
+                      <div className="text-rose-600">跌破提醒（止蝕警報）</div>
+                      <div className="font-mono text-base font-extrabold text-rose-700 mt-0.5">
+                        US${stopLoss.toFixed(2)}
+                      </div>
+                    </div>
+                    <div className="rounded-lg bg-emerald-50 p-2.5">
+                      <div className="text-emerald-700">漲破提醒（+8% 保本）</div>
+                      <div className="font-mono text-base font-extrabold text-emerald-800 mt-0.5">
+                        US${breakevenTrigger.toFixed(2)}
+                      </div>
+                    </div>
                   </div>
-                </div>
-                <div className="rounded-lg bg-slate-50 p-2.5">
-                  <div className="text-slate-500">有效期</div>
-                  <div className="text-sm font-bold text-slate-900 mt-1">撤單前有效 (GTC)</div>
-                </div>
-              </div>
-              <p className="text-xs text-rose-700 flex items-center gap-1.5 pt-0.5">
-                <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
-                設好後唔使捱夜睇盤！即使最壞情況觸發止蝕，呢一單最多只蝕約 <strong>HK${maxLossHkd}</strong>。
-              </p>
+                  <p className="text-xs text-rose-700 flex items-center gap-1.5 pt-0.5">
+                    <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
+                    碎股暫唔支援條件單，設好鐘仔提醒富途就會背景監控；觸發止蝕最多只蝕約 <strong>HK${maxLossHkd}</strong>。
+                  </p>
+                </>
+              ) : (
+                <>
+                  <div className="flex items-center gap-2 text-xs font-bold text-rose-700">
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-rose-600 text-white text-[11px]">
+                      2
+                    </span>
+                    整股止蝕設定（富途持倉 → 交易 → 切換「條件單 → 止蝕限價單」→ 賣出）
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 text-xs pt-1">
+                    <div className="rounded-lg bg-rose-50 p-2.5">
+                      <div className="text-rose-600">觸發價</div>
+                      <div className="font-mono text-base font-extrabold text-rose-700 mt-0.5">
+                        US${stopLoss.toFixed(2)}
+                      </div>
+                    </div>
+                    <div className="rounded-lg bg-slate-50 p-2.5">
+                      <div className="text-slate-500">委託限價</div>
+                      <div className="font-mono text-base font-extrabold text-slate-900 mt-0.5">
+                        US${stopLimitPrice.toFixed(2)}
+                      </div>
+                    </div>
+                    <div className="rounded-lg bg-slate-50 p-2.5">
+                      <div className="text-slate-500">有效期</div>
+                      <div className="text-sm font-bold text-slate-900 mt-1">撤單前有效 (GTC)</div>
+                    </div>
+                  </div>
+                  <p className="text-xs text-rose-700 flex items-center gap-1.5 pt-0.5">
+                    <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
+                    設好後唔使捱夜睇盤！即使觸發止蝕，呢一單最多只蝕約 <strong>HK${maxLossHkd}</strong>。
+                  </p>
+                </>
+              )}
             </div>
 
             {/* Step 3: Take Profit */}
