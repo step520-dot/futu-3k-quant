@@ -44,6 +44,16 @@ jobs:
       - name: Run US Pre-Market Quantitative Scan
         run: npm run scan
 
+      - name: Send Pre-Market Mobile Notification (WhatsApp / ntfy / Telegram)
+        env:
+          WHATSAPP_PHONE: ${{ secrets.WHATSAPP_PHONE }}
+          WHATSAPP_API_KEY: ${{ secrets.WHATSAPP_API_KEY }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+        run: node scripts/send-notify.mjs
+
       - name: Commit updated scan.json (if changed)
         run: |
           git config user.name "github-actions[bot]"

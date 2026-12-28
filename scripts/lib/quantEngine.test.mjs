@@ -223,3 +223,44 @@ test('Sell decision engine triggers SELL_NOW on stop hit, RED market with profit
   });
   assert.equal(trailingOnlyRes.sellDecision.action, 'UPDATE_STOP');
 });
+
+test('Pre-market notification formats clean Cantonese WhatsApp message and enforces NY DST pre-market window', async () => {
+  const { buildPreMarketMessage, shouldSendNotification } = await import('../send-notify.mjs');
+
+  assert.equal(shouldSendNotification('workflow_dispatch').send, true);
+  assert.equal(shouldSendNotification('push').send, false);
+
+  // Monday 2026-12-28 14:15 UTC = 09:15 EST (Winter NY pre-market window -> should send!)
+  assert.equal(shouldSendNotification('schedule', new Date('2026-12-28T14:15:00Z')).send, true);
+  // Monday 2026-12-28 13:15 UTC = 08:15 EST (Summer cron firing in winter -> skip to avoid duplicate!)
+  assert.equal(shouldSendNotification('schedule', new Date('2026-12-28T13:15:00Z')).send, false);
+  // Monday 2026-07-06 13:15 UTC = 09:15 EDT (Summer NY pre-market window -> should send!)
+  assert.equal(shouldSendNotification('schedule', new Date('2026-07-06T13:15:00Z')).send, true);
+
+  const msg = buildPreMarketMessage({
+    generatedAtHkt: '28/12/2026 22:15 HKT',
+    usdHkd: 7.78,
+    marketRegime: { status: 'GREEN', label: '綠燈・順勢進攻', allowNewEntries: true },
+    stocks: [
+      {
+        symbol: 'META',
+        name: 'Meta Platforms',
+        score: 94,
+        price: 736.89,
+        dayChangePct: 0.91,
+        verdict: 'BUY',
+        tradePlan: { stopLoss: 695.1, stopLossPct: 5.67, target1: 828.83, target1Pct: 12.48 },
+        futuPlanHalf: {
+          orderType: 'fractional',
+          investAmountUsd: 190,
+          estimatedBuyFeeUsd: 0.99,
+          estimatedRoundTripFeeUsd: 1.98,
+        },
+      },
+    ],
+  });
+
+  assert.ok(msg.includes('META'));
+  assert.ok(msg.includes('碎股免佣'));
+  assert.ok(msg.includes('https://step520-dot.github.io/futu-3k-quant/'));
+});
