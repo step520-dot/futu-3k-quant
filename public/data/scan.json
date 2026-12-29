@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-28T21:51:13.275Z",
-  "generatedAtHkt": "29/12/2026 05:51 HKT",
-  "usdHkd": 7.838,
+  "generatedAt": "2026-12-29T02:39:15.471Z",
+  "generatedAtHkt": "29/12/2026 10:39 HKT",
+  "usdHkd": 7.839,
   "defaultCapitalHkd": 3000,
-  "defaultCapitalUsd": 382.75,
+  "defaultCapitalUsd": 382.7,
   "marketRegime": {
     "status": "GREEN",
     "label": "綠燈・順勢進攻",
@@ -81,13 +81,13 @@
         "macd": 19.0015,
         "macdSignal": 12.4885,
         "macdHistogram": 6.5129,
-        "atr14": 17.09,
+        "atr14": 17.1,
         "atrPct": 4.23,
-        "rvol": 0.43,
+        "rvol": 0.47,
         "return20d": 29.38,
         "relativeStrength20d": 27.97,
-        "high20d": 404.61,
-        "distToHigh20dPct": 0.12,
+        "high20d": 404.65,
+        "distToHigh20dPct": 0.13,
         "earningsDaysAway": null
       },
       "tradePlan": {
@@ -109,8 +109,8 @@
       "futuPlanHalf": {
         "orderType": "fractional",
         "orderTypeLabel": "碎股 (<1股)",
-        "shares": 0.4686,
-        "investAmountUsd": 189.37,
+        "shares": 0.4685,
+        "investAmountUsd": 189.33,
         "estimatedBuyFeeUsd": 0.99,
         "estimatedRoundTripFeeUsd": 1.98,
         "roundTripFeePct": 1.05,
@@ -119,8 +119,8 @@
       "futuPlanFull": {
         "orderType": "fractional",
         "orderTypeLabel": "碎股 (<1股)",
-        "shares": 0.9422,
-        "investAmountUsd": 380.76,
+        "shares": 0.942,
+        "investAmountUsd": 380.68,
         "estimatedBuyFeeUsd": 0.99,
         "estimatedRoundTripFeeUsd": 1.98,
         "roundTripFeePct": 0.52,
@@ -130,7 +130,7 @@
         "現價企穩 20 日均線 ($365.5) 及 50 日均線 ($351.47) 上方，多頭排列清晰",
         "RSI(14) 報 67.72，處於健康強勢區間，動能足而未過熱",
         "近 20 日跑贏標普 500 約 +27.97%，屬於資金主攻強勢股",
-        "股價貼近 20 日高位 ($404.61)，具備向上突破勢頭"
+        "股價貼近 20 日高位 ($404.65)，具備向上突破勢頭"
       ],
       "warnings": [],
       "chartData": [
@@ -552,7 +552,7 @@
           "close": 404.12,
           "ema20": 365.5,
           "ema50": 351.47,
-          "volume": 14640620
+          "volume": 15866900
         }
       ]
     },
@@ -585,7 +585,7 @@
         "macdHistogram": 2.2571,
         "atr14": 6.9,
         "atrPct": 2.52,
-        "rvol": 0.49,
+        "rvol": 0.53,
         "return20d": 7.84,
         "relativeStrength20d": 6.43,
         "high20d": 275.6,
@@ -611,8 +611,8 @@
       "futuPlanHalf": {
         "orderType": "fractional",
         "orderTypeLabel": "碎股 (<1股)",
-        "shares": 0.6911,
-        "investAmountUsd": 189.39,
+        "shares": 0.691,
+        "investAmountUsd": 189.36,
         "estimatedBuyFeeUsd": 0.99,
         "estimatedRoundTripFeeUsd": 1.98,
         "roundTripFeePct": 1.05,
@@ -1054,7 +1054,7 @@
           "close": 274.04,
           "ema20": 262.85,
           "ema50": 259.1,
-          "volume": 19815361
+          "volume": 21291700
         }
       ]
     },
@@ -1087,7 +1087,7 @@
         "macdHistogram": 2.7682,
         "atr14": 7.74,
         "atrPct": 3.74,
-        "rvol": 0.62,
+        "rvol": 0.68,
         "return20d": 20.13,
         "relativeStrength20d": 18.72,
         "high20d": 210.97,
@@ -1113,8 +1113,8 @@
       "futuPlanHalf": {
         "orderType": "fractional",
         "orderTypeLabel": "碎股 (<1股)",
-        "shares": 0.9157,
-        "investAmountUsd": 189.39,
+        "shares": 0.9155,
+        "investAmountUsd": 189.34,
         "estimatedBuyFeeUsd": 0.99,
         "estimatedRoundTripFeeUsd": 1.98,
         "roundTripFeePct": 1.05,
@@ -1556,7 +1556,7 @@
           "close": 206.82,
           "ema20": 191.25,
           "ema50": 182.96,
-          "volume": 11747710
+          "volume": 13009000
         }
       ]
     },
@@ -1589,7 +1589,7 @@
         "macdHistogram": 2.1561,
         "atr14": 13.09,
         "atrPct": 5.05,
-        "rvol": 0.36,
+        "rvol": 0.43,
         "return20d": 19.37,
         "relativeStrength20d": 17.96,
         "high20d": 278.37,
@@ -1615,8 +1615,8 @@
       "futuPlanHalf": {
         "orderType": "fractional",
         "orderTypeLabel": "碎股 (<1股)",
-        "shares": 0.7304,
-        "investAmountUsd": 189.38,
+        "shares": 0.7303,
+        "investAmountUsd": 189.35,
         "estimatedBuyFeeUsd": 0.99,
         "estimatedRoundTripFeeUsd": 1.98,
         "roundTripFeePct": 1.05,
@@ -2058,7 +2058,7 @@
           "close": 259.28,
           "ema20": 246.29,
           "ema50": 240.96,
-          "volume": 4006483
+          "volume": 4845900
         }
       ]
     },
@@ -2127,8 +2127,8 @@
       "futuPlanFull": {
         "orderType": "fractional",
         "orderTypeLabel": "碎股 (<1股)",
-        "shares": 0.5222,
-        "investAmountUsd": 380.74,
+        "shares": 0.5221,
+        "investAmountUsd": 380.67,
         "estimatedBuyFeeUsd": 0.99,
         "estimatedRoundTripFeeUsd": 1.98,
         "roundTripFeePct": 0.52,
@@ -2560,7 +2560,7 @@
           "close": 729.11,
           "ema20": 686.41,
           "ema50": 664.8,
-          "volume": 8666798
+          "volume": 8693300
         }
       ]
     },
@@ -2619,8 +2619,8 @@
       "futuPlanHalf": {
         "orderType": "fractional",
         "orderTypeLabel": "碎股 (<1股)",
-        "shares": 0.3795,
-        "investAmountUsd": 189.39,
+        "shares": 0.3794,
+        "investAmountUsd": 189.34,
         "estimatedBuyFeeUsd": 0.99,
         "estimatedRoundTripFeeUsd": 1.98,
         "roundTripFeePct": 1.05,
@@ -2629,8 +2629,8 @@
       "futuPlanFull": {
         "orderType": "fractional",
         "orderTypeLabel": "碎股 (<1股)",
-        "shares": 0.763,
-        "investAmountUsd": 380.78,
+        "shares": 0.7628,
+        "investAmountUsd": 380.68,
         "estimatedBuyFeeUsd": 0.99,
         "estimatedRoundTripFeeUsd": 1.98,
         "roundTripFeePct": 0.52,
@@ -3062,7 +3062,7 @@
           "close": 499.06,
           "ema20": 452.07,
           "ema50": 403.3,
-          "volume": 2303605
+          "volume": 2316000
         }
       ]
     },
@@ -3095,7 +3095,7 @@
         "macdHistogram": 5.5404,
         "atr14": 15.3,
         "atrPct": 2.25,
-        "rvol": 0.61,
+        "rvol": 0.64,
         "return20d": 4.25,
         "relativeStrength20d": 2.84,
         "high20d": 683.49,
@@ -3564,7 +3564,7 @@
           "close": 678.67,
           "ema20": 663.16,
           "ema50": 672.96,
-          "volume": 27118041
+          "volume": 28122900
         }
       ]
     },
@@ -3597,7 +3597,7 @@
         "macdHistogram": 2.9104,
         "atr14": 8.78,
         "atrPct": 3.03,
-        "rvol": 0.48,
+        "rvol": 0.5,
         "return20d": 5.53,
         "relativeStrength20d": 4.12,
         "high20d": 301.68,
@@ -3623,8 +3623,8 @@
       "futuPlanHalf": {
         "orderType": "fractional",
         "orderTypeLabel": "碎股 (<1股)",
-        "shares": 0.6527,
-        "investAmountUsd": 189.39,
+        "shares": 0.6526,
+        "investAmountUsd": 189.36,
         "estimatedBuyFeeUsd": 0.99,
         "estimatedRoundTripFeeUsd": 1.98,
         "roundTripFeePct": 1.05,
@@ -4068,7 +4068,7 @@
           "close": 290.16,
           "ema20": 284.15,
           "ema50": 294.21,
-          "volume": 16528871
+          "volume": 17022400
         }
       ]
     },
@@ -4571,7 +4571,7 @@
           "close": 167.34,
           "ema20": 163.62,
           "ema50": 168.41,
-          "volume": 6092314
+          "volume": 6128200
         }
       ]
     },
@@ -4604,7 +4604,7 @@
         "macdHistogram": 4.592,
         "atr14": 11.42,
         "atrPct": 1.55,
-        "rvol": 0.71,
+        "rvol": 0.73,
         "return20d": 1.41,
         "relativeStrength20d": 0,
         "high20d": 741.32,
@@ -4640,8 +4640,8 @@
       "futuPlanFull": {
         "orderType": "fractional",
         "orderTypeLabel": "碎股 (<1股)",
-        "shares": 0.5155,
-        "investAmountUsd": 380.74,
+        "shares": 0.5154,
+        "investAmountUsd": 380.66,
         "estimatedBuyFeeUsd": 0.99,
         "estimatedRoundTripFeeUsd": 1.98,
         "roundTripFeePct": 0.52,
@@ -5073,7 +5073,7 @@
           "close": 738.58,
           "ema20": 725.74,
           "ema50": 734.73,
-          "volume": 37290430
+          "volume": 38147500
         }
       ]
     },
@@ -5106,7 +5106,7 @@
         "macdHistogram": 7.8867,
         "atr14": 32.45,
         "atrPct": 6.7,
-        "rvol": 0.57,
+        "rvol": 0.59,
         "return20d": 14.04,
         "relativeStrength20d": 12.63,
         "high20d": 515.64,
@@ -5132,8 +5132,8 @@
       "futuPlanHalf": {
         "orderType": "fractional",
         "orderTypeLabel": "碎股 (<1股)",
-        "shares": 0.3912,
-        "investAmountUsd": 189.39,
+        "shares": 0.3911,
+        "investAmountUsd": 189.34,
         "estimatedBuyFeeUsd": 0.99,
         "estimatedRoundTripFeeUsd": 1.98,
         "roundTripFeePct": 1.05,
@@ -5142,8 +5142,8 @@
       "futuPlanFull": {
         "orderType": "fractional",
         "orderTypeLabel": "碎股 (<1股)",
-        "shares": 0.7865,
-        "investAmountUsd": 380.77,
+        "shares": 0.7864,
+        "investAmountUsd": 380.72,
         "estimatedBuyFeeUsd": 0.99,
         "estimatedRoundTripFeeUsd": 1.98,
         "roundTripFeePct": 0.52,
@@ -5577,7 +5577,7 @@
           "close": 484.13,
           "ema20": 469.06,
           "ema50": 484.16,
-          "volume": 14183544
+          "volume": 14700800
         }
       ]
     },
@@ -5610,7 +5610,7 @@
         "macdHistogram": 2.1727,
         "atr14": 16.16,
         "atrPct": 4.19,
-        "rvol": 0.64,
+        "rvol": 0.65,
         "return20d": -3.54,
         "relativeStrength20d": -4.95,
         "high20d": 430.5,
@@ -5646,8 +5646,8 @@
       "futuPlanFull": {
         "orderType": "fractional",
         "orderTypeLabel": "碎股 (<1股)",
-        "shares": 0.9869,
-        "investAmountUsd": 380.78,
+        "shares": 0.9867,
+        "investAmountUsd": 380.7,
         "estimatedBuyFeeUsd": 0.99,
         "estimatedRoundTripFeeUsd": 1.98,
         "roundTripFeePct": 0.52,
@@ -6078,7 +6078,7 @@
           "close": 385.83,
           "ema20": 382.95,
           "ema50": 380.76,
-          "volume": 21691353
+          "volume": 21882400
         }
       ]
     },
@@ -6580,7 +6580,7 @@
           "close": 64.6,
           "ema20": 61.94,
           "ema50": 63.18,
-          "volume": 26411297
+          "volume": 26676600
         }
       ]
     },
@@ -6613,7 +6613,7 @@
         "macdHistogram": 5.1856,
         "atr14": 21.47,
         "atrPct": 4.75,
-        "rvol": 0.68,
+        "rvol": 0.7,
         "return20d": 2.69,
         "relativeStrength20d": 1.28,
         "high20d": 473.93,
@@ -6639,8 +6639,8 @@
       "futuPlanHalf": {
         "orderType": "fractional",
         "orderTypeLabel": "碎股 (<1股)",
-        "shares": 0.4191,
-        "investAmountUsd": 189.38,
+        "shares": 0.419,
+        "investAmountUsd": 189.34,
         "estimatedBuyFeeUsd": 0.99,
         "estimatedRoundTripFeeUsd": 1.98,
         "roundTripFeePct": 1.05,
@@ -6649,8 +6649,8 @@
       "futuPlanFull": {
         "orderType": "fractional",
         "orderTypeLabel": "碎股 (<1股)",
-        "shares": 0.8426,
-        "investAmountUsd": 380.75,
+        "shares": 0.8425,
+        "investAmountUsd": 380.71,
         "estimatedBuyFeeUsd": 0.99,
         "estimatedRoundTripFeeUsd": 1.98,
         "roundTripFeePct": 0.52,
@@ -7081,7 +7081,7 @@
           "close": 451.88,
           "ema20": 448.63,
           "ema50": 475.11,
-          "volume": 6332585
+          "volume": 6491500
         }
       ]
     },
@@ -7114,7 +7114,7 @@
         "macdHistogram": 0.6532,
         "atr14": 6.53,
         "atrPct": 1.9,
-        "rvol": 0.51,
+        "rvol": 0.53,
         "return20d": -4.12,
         "relativeStrength20d": -5.53,
         "high20d": 359.44,
@@ -7140,8 +7140,8 @@
       "futuPlanHalf": {
         "orderType": "fractional",
         "orderTypeLabel": "碎股 (<1股)",
-        "shares": 0.5509,
-        "investAmountUsd": 189.38,
+        "shares": 0.5508,
+        "investAmountUsd": 189.34,
         "estimatedBuyFeeUsd": 0.99,
         "estimatedRoundTripFeeUsd": 1.98,
         "roundTripFeePct": 1.05,
@@ -7582,7 +7582,7 @@
           "close": 343.76,
           "ema20": 342.21,
           "ema50": 342.37,
-          "volume": 22134137
+          "volume": 22979000
         }
       ]
     },
@@ -7641,8 +7641,8 @@
       "futuPlanHalf": {
         "orderType": "fractional",
         "orderTypeLabel": "碎股 (<1股)",
-        "shares": 0.4084,
-        "investAmountUsd": 189.39,
+        "shares": 0.4083,
+        "investAmountUsd": 189.34,
         "estimatedBuyFeeUsd": 0.99,
         "estimatedRoundTripFeeUsd": 1.98,
         "roundTripFeePct": 1.05,
@@ -7651,8 +7651,8 @@
       "futuPlanFull": {
         "orderType": "fractional",
         "orderTypeLabel": "碎股 (<1股)",
-        "shares": 0.8211,
-        "investAmountUsd": 380.77,
+        "shares": 0.821,
+        "investAmountUsd": 380.72,
         "estimatedBuyFeeUsd": 0.99,
         "estimatedRoundTripFeeUsd": 1.98,
         "roundTripFeePct": 0.52,
@@ -8083,7 +8083,7 @@
           "close": 463.73,
           "ema20": 461.21,
           "ema50": 478.74,
-          "volume": 10979039
+          "volume": 11026500
         }
       ]
     },
@@ -8116,7 +8116,7 @@
         "macdHistogram": 1.5139,
         "atr14": 3.94,
         "atrPct": 5.34,
-        "rvol": 0.6,
+        "rvol": 0.61,
         "return20d": 8.7,
         "relativeStrength20d": 7.29,
         "high20d": 79.26,
@@ -8586,7 +8586,7 @@
           "close": 73.83,
           "ema20": 72.69,
           "ema50": 78.93,
-          "volume": 11194528
+          "volume": 11362300
         }
       ]
     },
@@ -9086,7 +9086,7 @@
           "close": 141.85,
           "ema20": 140.78,
           "ema50": 160.38,
-          "volume": 139280600
+          "volume": 140549200
         }
       ]
     },
@@ -9119,7 +9119,7 @@
         "macdHistogram": 3.4517,
         "atr14": 14.85,
         "atrPct": 4.27,
-        "rvol": 0.64,
+        "rvol": 0.65,
         "return20d": -1.5,
         "relativeStrength20d": -2.91,
         "high20d": 381.87,
@@ -9587,7 +9587,7 @@
           "close": 348.03,
           "ema20": 350.13,
           "ema50": 370.69,
-          "volume": 8260151
+          "volume": 8292200
         }
       ]
     },
@@ -9620,7 +9620,7 @@
         "macdHistogram": 2.4047,
         "atr14": 6.55,
         "atrPct": 6.68,
-        "rvol": 0.64,
+        "rvol": 0.66,
         "return20d": -8.37,
         "relativeStrength20d": -9.78,
         "high20d": 113.62,
@@ -10087,7 +10087,7 @@
           "close": 98.08,
           "ema20": 100.85,
           "ema50": 118.79,
-          "volume": 6559997
+          "volume": 6706100
         }
       ]
     }
