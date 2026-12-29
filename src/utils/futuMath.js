@@ -106,6 +106,46 @@ export function calculateOptimalOrderForBudget(price, budgetUsd, fractionalEligi
 }
 
 /**
+ * Resolves the freshest price for a held position:
+ * 1. Live Finnhub quote (if fetched in this session)
+ * 2. Manual price ONLY if entered AFTER the latest automatic scan timestamp
+ * 3. Latest automatic scan price from scan.json (auto-updated pre-market, mid-session, post-close)
+ * 4. Entry price fallback
+ */
+export function resolvePositionPrice(
+  pos,
+  { liveQuotes = {}, scanMap = {}, scanGeneratedAt = null } = {}
+) {
+  const live = liveQuotes[pos.symbol];
+  if (live && typeof live.price === 'number' && live.price > 0) {
+    return { price: round2(live.price), source: 'live', label: '即時報價' };
+  }
+
+  const scanStock = scanMap[pos.symbol];
+  const scanPrice =
+    scanStock && typeof scanStock.price === 'number' && scanStock.price > 0
+      ? round2(scanStock.price)
+      : null;
+
+  const manualPrice =
+    typeof pos.manualPrice === 'number' && pos.manualPrice > 0 ? round2(pos.manualPrice) : null;
+
+  const scanTs = scanGeneratedAt ? Date.parse(scanGeneratedAt) : 0;
+  const manualTs = pos.manualPriceAt ? Date.parse(pos.manualPriceAt) : 0;
+
+  // Use manual price ONLY if the user explicitly entered it AFTER the latest scan arrived
+  if (manualPrice && (!scanPrice || (manualTs > 0 && manualTs > scanTs))) {
+    return { price: manualPrice, source: 'manual', label: '手動試價' };
+  }
+
+  if (scanPrice) {
+    return { price: scanPrice, source: 'scan', label: '系統自動更新' };
+  }
+
+  return { price: round2(Number(pos.entryPrice) || 0), source: 'entry', label: '買入成本價' };
+}
+
+/**
  * Evaluates a live position against the 3-stage Stop-Loss, Trailing Stop,
  * and today's Market Regime / Stock Trend to give a clear "Should I Sell Today?" verdict.
  */

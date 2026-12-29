@@ -320,3 +320,70 @@ test('Pre-market notification formats clean Cantonese WhatsApp message and enfor
   assert.equal(decoded[0].stopLoss, 254.03);
   assert.equal(decoded[0].targetPrice, 314.12);
 });
+
+test('resolvePositionPrice automatically prefers newer scan prices over stale manual prices', async () => {
+  const { resolvePositionPrice } = await import('../../src/utils/futuMath.js');
+
+  const scanMap = { AMZN: { symbol: 'AMZN', price: 281.5 } };
+  const scanGeneratedAt = '2026-12-29T16:30:00.000Z';
+
+  // 1. Legacy manualPrice without manualPriceAt -> auto scan price wins!
+  const legacyManual = resolvePositionPrice(
+    { symbol: 'AMZN', entryPrice: 273.15, manualPrice: 270.0 },
+    { scanMap, scanGeneratedAt }
+  );
+  assert.equal(legacyManual.source, 'scan');
+  assert.equal(legacyManual.price, 281.5);
+
+  // 2. Older manualPrice entered before latest scan -> auto scan price wins!
+  const olderManual = resolvePositionPrice(
+    {
+      symbol: 'AMZN',
+      entryPrice: 273.15,
+      manualPrice: 275.0,
+      manualPriceAt: '2026-12-29T14:00:00.000Z',
+    },
+    { scanMap, scanGeneratedAt }
+  );
+  assert.equal(olderManual.source, 'scan');
+  assert.equal(olderManual.price, 281.5);
+
+  // 3. Fresh manual test price entered AFTER latest scan -> manual price wins until next scan
+  const freshManual = resolvePositionPrice(
+    {
+      symbol: 'AMZN',
+      entryPrice: 273.15,
+      manualPrice: 290.0,
+      manualPriceAt: '2026-12-29T17:00:00.000Z',
+    },
+    { scanMap, scanGeneratedAt }
+  );
+  assert.equal(freshManual.source, 'manual');
+  assert.equal(freshManual.price, 290.0);
+
+  // 4. Live Finnhub quote overrides everything
+  const live = resolvePositionPrice(
+    {
+      symbol: 'AMZN',
+      entryPrice: 273.15,
+      manualPrice: 290.0,
+      manualPriceAt: '2026-12-29T17:00:00.000Z',
+    },
+    {
+      liveQuotes: { AMZN: { price: 284.25 } },
+      scanMap,
+      scanGeneratedAt,
+    }
+  );
+  assert.equal(live.source, 'live');
+  assert.equal(live.price, 284.25);
+
+  // 5. Fallback to entry price if symbol is not in scanMap
+  const fallback = resolvePositionPrice(
+    { symbol: 'CUSTOM', entryPrice: 120.5 },
+    { scanMap, scanGeneratedAt }
+  );
+  assert.equal(fallback.source, 'entry');
+  assert.equal(fallback.price, 120.5);
+});
+

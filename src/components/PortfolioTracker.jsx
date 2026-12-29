@@ -4,6 +4,8 @@ import {
   ArrowUpCircle,
   Bell,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   ClipboardCheck,
   FlaskConical,
   Plus,
@@ -18,6 +20,7 @@ import {
   evaluatePositionStop,
   getGrowthStage,
   getTrendColor,
+  resolvePositionPrice,
   round2,
   round4,
 } from '../utils/futuMath.js';
@@ -26,9 +29,12 @@ export default function PortfolioTracker({
   positions,
   trades,
   scanMap,
+  scanGeneratedAt,
+  scanGeneratedAtHkt,
   marketRegime,
   liveQuotes,
   settings,
+  loadingScan,
   refreshingQuotes,
   prefillBuy,
   onClearPrefill,
@@ -36,6 +42,7 @@ export default function PortfolioTracker({
   onUpdatePosition,
   onClosePosition,
   onDeletePosition,
+  onRefreshScan,
   onRefreshLiveQuotes,
 }) {
   const usdHkd = settings.usdHkd || 7.78;
@@ -54,6 +61,7 @@ export default function PortfolioTracker({
   const [closePriceInput, setClosePriceInput] = useState('');
   const [guidePos, setGuidePos] = useState(null);
   const [manualPriceEditing, setManualPriceEditing] = useState({});
+  const [openSimulator, setOpenSimulator] = useState({});
 
   React.useEffect(() => {
     if (prefillBuy) {
@@ -74,18 +82,18 @@ export default function PortfolioTracker({
   const totalClosedFeesUsd = round2(trades.reduce((acc, t) => acc + Number(t.totalFeesUsd || 0), 0));
 
   const evaluatedPositions = positions.map((pos) => {
-    const quotePrice =
-      liveQuotes[pos.symbol]?.price ||
-      pos.manualPrice ||
-      scanMap[pos.symbol]?.price ||
-      pos.entryPrice;
-    const evalResult = evaluatePositionStop(pos, quotePrice, {
+    const priceInfo = resolvePositionPrice(pos, {
+      liveQuotes,
+      scanMap,
+      scanGeneratedAt,
+    });
+    const evalResult = evaluatePositionStop(pos, priceInfo.price, {
       stockScan: scanMap[pos.symbol] || null,
       marketRegime,
       profitMode: settings.profitMode || 'both',
       targetProfitPct: settings.targetProfitPct || 15,
     });
-    return { pos, evalResult };
+    return { pos, evalResult, priceInfo };
   });
 
   const investedCostUsd = round2(
@@ -282,21 +290,28 @@ export default function PortfolioTracker({
             我的持倉與止蝕提醒（{positions.length} 隻）
           </h3>
           <p className="text-xs text-slate-500 mt-0.5">
-            帳面未實現：{unrealizedPnlUsd >= 0 ? '+' : ''}HK${Math.round(unrealizedPnlUsd * usdHkd)}｜系統自動盯實止蝕線同「+8% 保本上移」。
+            帳面未實現：{unrealizedPnlUsd >= 0 ? '+' : ''}HK${Math.round(unrealizedPnlUsd * usdHkd)}
+            ｜現價自動更新：<strong className="text-slate-700">{scanGeneratedAtHkt || '載入中…'}</strong>
+            （每日開市前、盤中 00:30 / 02:30 及收市後自動刷新）
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {settings.finnhubApiKey && (
-            <button
-              onClick={onRefreshLiveQuotes}
-              disabled={refreshingQuotes}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition shadow-sm"
-            >
-              <RefreshCw className={`h-3.5 w-3.5 ${refreshingQuotes ? 'animate-spin' : ''}`} />
-              即時刷新現價
-            </button>
-          )}
+          <button
+            onClick={() => {
+              onRefreshScan?.();
+              if (settings.finnhubApiKey?.trim()) {
+                onRefreshLiveQuotes?.();
+              }
+            }}
+            disabled={loadingScan || refreshingQuotes}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition shadow-sm disabled:opacity-60"
+          >
+            <RefreshCw
+              className={`h-3.5 w-3.5 ${loadingScan || refreshingQuotes ? 'animate-spin' : ''}`}
+            />
+            {settings.finnhubApiKey?.trim() ? '即時刷新現價' : '刷新最新報價'}
+          </button>
           <button
             onClick={() => setShowAddForm((v) => !v)}
             className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 transition shadow-sm"
@@ -468,8 +483,9 @@ export default function PortfolioTracker({
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          {evaluatedPositions.map(({ pos, evalResult }) => {
+          {evaluatedPositions.map(({ pos, evalResult, priceInfo }) => {
             const netPnlHkd = Math.round(evalResult.netPnlUsd * usdHkd);
+            const isSimulatorOpen = Boolean(openSimulator[pos.id]) || priceInfo.source === 'manual';
             const alertStyles =
               evalResult.alertLevel === 'TRIGGERED'
                 ? 'border-rose-400 bg-rose-50/50 ring-2 ring-rose-200'
@@ -478,6 +494,18 @@ export default function PortfolioTracker({
                   : evalResult.alertLevel === 'RAISE_STOP'
                     ? 'border-emerald-300 bg-emerald-50/40'
                     : 'border-slate-200 bg-white';
+
+            const priceSourceBadge =
+              priceInfo.source === 'live'
+                ? { text: '🟢 即時報價', cls: 'bg-emerald-100 text-emerald-800' }
+                : priceInfo.source === 'manual'
+                  ? { text: '🧪 手動試價中', cls: 'bg-amber-100 text-amber-800' }
+                  : priceInfo.source === 'scan'
+                    ? {
+                        text: `🔄 自動更新${scanGeneratedAtHkt ? `・${scanGeneratedAtHkt}` : ''}`,
+                        cls: 'bg-indigo-50 text-indigo-700',
+                      }
+                    : { text: '暫用買入價（未在20隻掃描清單）', cls: 'bg-slate-100 text-slate-600' };
 
             return (
               <div key={pos.id} className={`rounded-2xl border p-5 shadow-sm space-y-4 ${alertStyles}`}>
@@ -621,9 +649,16 @@ export default function PortfolioTracker({
 
                 {/* Visual Price Progress Ruler: Stop-Loss -> Entry -> Breakeven (+8%) -> Trailing (+15%) */}
                 <div className="rounded-xl bg-white/95 border border-slate-200 p-3.5 space-y-2">
-                  <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px] font-semibold text-slate-600">
                     <span>現價位置圖（一眼睇清離止蝕定離目標近）</span>
-                    <span className="font-mono text-indigo-700">現價 ${evalResult.price.toFixed(2)}</span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${priceSourceBadge.cls}`}>
+                        {priceSourceBadge.text}
+                      </span>
+                      <span className="font-mono text-indigo-700 font-bold">
+                        現價 ${evalResult.price.toFixed(2)}
+                      </span>
+                    </div>
                   </div>
                   <div className="relative pt-2 pb-1">
                     {/* Track */}
@@ -675,33 +710,74 @@ export default function PortfolioTracker({
                   </div>
                 </div>
 
-                {/* Manual Price Check */}
-                <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <input
-                    type="number"
-                    step="0.01"
-                    placeholder="輸入富途最新現價，即刻測有冇觸及止蝕..."
-                    value={manualPriceEditing[pos.id] ?? ''}
-                    onChange={(e) =>
-                      setManualPriceEditing((prev) => ({ ...prev, [pos.id]: e.target.value }))
-                    }
-                    className="flex-1 min-w-[160px] rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-mono focus:border-indigo-500 focus:outline-none"
-                  />
-                  <button
-                    onClick={() => {
-                      const val = Number(manualPriceEditing[pos.id]);
-                      if (val > 0) {
-                        onUpdatePosition(pos.id, {
-                          manualPrice: round2(val),
-                          peakPrice: Math.max(Number(pos.peakPrice || pos.entryPrice), round2(val)),
-                        });
-                        setManualPriceEditing((prev) => ({ ...prev, [pos.id]: '' }));
+                {/* Optional Collapsible Price Simulator (Hidden by default so users know price updates automatically) */}
+                <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setOpenSimulator((prev) => ({ ...prev, [pos.id]: !isSimulatorOpen }))
                       }
-                    }}
-                    className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50"
-                  >
-                    更新現價
-                  </button>
+                      className="inline-flex items-center gap-1.5 font-semibold text-slate-600 hover:text-indigo-700 transition"
+                    >
+                      <FlaskConical className="h-3.5 w-3.5 text-indigo-500" />
+                      <span>模擬試價（可選・平時會自動更新現價）</span>
+                      {isSimulatorOpen ? (
+                        <ChevronUp className="h-3.5 w-3.5" />
+                      ) : (
+                        <ChevronDown className="h-3.5 w-3.5" />
+                      )}
+                    </button>
+                    {priceInfo.source === 'manual' && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onUpdatePosition(pos.id, { manualPrice: null, manualPriceAt: null });
+                          setOpenSimulator((prev) => ({ ...prev, [pos.id]: false }));
+                        }}
+                        className="rounded-lg bg-amber-100 px-2.5 py-1 text-[11px] font-bold text-amber-900 hover:bg-amber-200 transition"
+                      >
+                        恢復自動報價
+                      </button>
+                    )}
+                  </div>
+
+                  {isSimulatorOpen && (
+                    <div className="mt-2.5 space-y-2 border-t border-slate-200/70 pt-2.5">
+                      <p className="text-[11px] text-slate-500 leading-relaxed">
+                        平時系統會喺開市前、盤中及收市後自動刷新現價，唔使手動入。只有想預先試計「升到／跌到邊個價會點」先需要輸入（下次系統自動掃描會自動覆蓋返最新價）：
+                      </p>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <input
+                          type="number"
+                          step="0.01"
+                          placeholder="輸入想試算嘅股價 (US$)..."
+                          value={manualPriceEditing[pos.id] ?? ''}
+                          onChange={(e) =>
+                            setManualPriceEditing((prev) => ({ ...prev, [pos.id]: e.target.value }))
+                          }
+                          className="flex-1 min-w-[160px] rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-mono focus:border-indigo-500 focus:outline-none"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const val = Number(manualPriceEditing[pos.id]);
+                            if (val > 0) {
+                              onUpdatePosition(pos.id, {
+                                manualPrice: round2(val),
+                                manualPriceAt: new Date().toISOString(),
+                                peakPrice: Math.max(Number(pos.peakPrice || pos.entryPrice), round2(val)),
+                              });
+                              setManualPriceEditing((prev) => ({ ...prev, [pos.id]: '' }));
+                            }
+                          }}
+                          className="rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 font-semibold text-indigo-700 hover:bg-indigo-100"
+                        >
+                          試算呢個價
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 {/* Card Actions */}

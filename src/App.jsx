@@ -19,6 +19,7 @@ import {
   evaluatePositionStop,
   getUsMarketCountdownHkt,
   loadLocalJson,
+  resolvePositionPrice,
   round2,
   saveLocalJson,
   STORAGE_KEYS,
@@ -138,7 +139,7 @@ export default function App() {
     setLoading(true);
     setLoadError('');
     try {
-      const res = await fetch(`./data/scan.json?t=${Date.now()}`);
+      const res = await fetch(`./data/scan.json?t=${Date.now()}`, { cache: 'no-store' });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = await res.json();
       setScanData(json);
@@ -153,6 +154,17 @@ export default function App() {
     fetchScanJson();
   }, [fetchScanJson]);
 
+  // Auto-refresh latest scan.json when user switches back to this browser tab / unlocks phone
+  useEffect(() => {
+    function handleVisibility() {
+      if (document.visibilityState === 'visible') {
+        fetchScanJson();
+      }
+    }
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => document.removeEventListener('visibilitychange', handleVisibility);
+  }, [fetchScanJson]);
+
   const scanMap = useMemo(() => {
     const map = {};
     for (const s of scanData?.stocks || []) {
@@ -161,6 +173,34 @@ export default function App() {
     return map;
   }, [scanData]);
 
+  // When a newer scan.json arrives, automatically refresh peakPrice and clear stale manual test prices
+  useEffect(() => {
+    if (!scanData?.generatedAt || !scanData?.stocks?.length) return;
+    const scanTs = Date.parse(scanData.generatedAt);
+    if (!scanTs) return;
+
+    setPositions((prev) => {
+      let changed = false;
+      const next = prev.map((pos) => {
+        const scanned = scanMap[pos.symbol];
+        if (!scanned || typeof scanned.price !== 'number' || scanned.price <= 0) return pos;
+
+        const manualTs = pos.manualPriceAt ? Date.parse(pos.manualPriceAt) : 0;
+        const staleManual = Boolean(pos.manualPrice) && (!manualTs || scanTs >= manualTs);
+        const higherPeak = scanned.price > Number(pos.peakPrice || pos.entryPrice || 0);
+
+        if (!staleManual && !higherPeak) return pos;
+        changed = true;
+        return {
+          ...pos,
+          ...(staleManual ? { manualPrice: null, manualPriceAt: null } : {}),
+          ...(higherPeak ? { peakPrice: round2(scanned.price) } : {}),
+        };
+      });
+      return changed ? next : prev;
+    });
+  }, [scanData?.generatedAt, scanMap]);
+
   // Optional live quote refresh via user's own free Finnhub key
   const refreshLiveQuotes = useCallback(async () => {
     const apiKey = settings.finnhubApiKey?.trim();
@@ -168,7 +208,7 @@ export default function App() {
     setRefreshingQuotes(true);
     try {
       const uniqueSymbols = Array.from(new Set(positions.map((p) => p.symbol)));
-      const nextQuotes = { ...liveQuotes };
+      const fetchedQuotes = {};
       await Promise.all(
         uniqueSymbols.map(async (sym) => {
           try {
@@ -178,28 +218,40 @@ export default function App() {
             if (!res.ok) return;
             const data = await res.json();
             if (typeof data.c === 'number' && data.c > 0) {
-              nextQuotes[sym] = { price: round2(data.c), updatedAt: Date.now() };
+              fetchedQuotes[sym] = { price: round2(data.c), updatedAt: Date.now() };
             }
           } catch {
             // Skip failed quote
           }
         })
       );
-      setLiveQuotes(nextQuotes);
+      if (Object.keys(fetchedQuotes).length > 0) {
+        setLiveQuotes((prev) => ({ ...prev, ...fetchedQuotes }));
+      }
     } finally {
       setRefreshingQuotes(false);
     }
-  }, [settings.finnhubApiKey, positions, liveQuotes]);
+  }, [settings.finnhubApiKey, positions]);
+
+  // Auto-refresh scan data (and live Finnhub quotes if configured) when opening Portfolio tab
+  useEffect(() => {
+    if (activeTab === 'portfolio') {
+      fetchScanJson();
+      if (settings.finnhubApiKey?.trim()) {
+        refreshLiveQuotes();
+      }
+    }
+  }, [activeTab, fetchScanJson, settings.finnhubApiKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Evaluate stop-loss & sell verdicts across all open positions
   const activeAlerts = useMemo(() => {
     const alerts = [];
     for (const pos of positions) {
-      const currentPrice =
-        liveQuotes[pos.symbol]?.price ||
-        pos.manualPrice ||
-        scanMap[pos.symbol]?.price ||
-        pos.entryPrice;
+      const { price: currentPrice } = resolvePositionPrice(pos, {
+        liveQuotes,
+        scanMap,
+        scanGeneratedAt: scanData?.generatedAt,
+      });
       const ev = evaluatePositionStop(pos, currentPrice, {
         stockScan: scanMap[pos.symbol] || null,
         marketRegime: scanData?.marketRegime || null,
@@ -462,9 +514,12 @@ export default function App() {
             positions={positions}
             trades={trades}
             scanMap={scanMap}
+            scanGeneratedAt={scanData?.generatedAt}
+            scanGeneratedAtHkt={scanData?.generatedAtHkt}
             marketRegime={scanData?.marketRegime}
             liveQuotes={liveQuotes}
             settings={settings}
+            loadingScan={loading}
             refreshingQuotes={refreshingQuotes}
             prefillBuy={prefillBuy}
             onClearPrefill={() => setPrefillBuy(null)}
@@ -472,6 +527,7 @@ export default function App() {
             onUpdatePosition={handleUpdatePosition}
             onClosePosition={handleClosePosition}
             onDeletePosition={handleDeletePosition}
+            onRefreshScan={fetchScanJson}
             onRefreshLiveQuotes={refreshLiveQuotes}
           />
         )}
