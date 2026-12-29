@@ -307,4 +307,16 @@ test('Pre-market notification formats clean Cantonese WhatsApp message and enfor
   assert.ok(msgWithHoldings.includes('我的持倉盯盤'));
   assert.ok(msgWithHoldings.includes('AMZN'));
   assert.ok(msgWithHoldings.includes('今日新倉推介：META'));
+  assert.ok(msgWithHoldings.includes('#sync='));
+
+  const { encodeHoldingsSync, decodeHoldingsSync } = await import('../../src/utils/futuMath.js');
+  const token = encodeHoldingsSync('AMZN:273.15:0.7:254.03:314.12');
+  assert.ok(/^[A-Za-z0-9_-]+$/.test(token), 'Sync token must be URL-safe for WhatsApp');
+  const decoded = decodeHoldingsSync(token);
+  assert.equal(decoded.length, 1);
+  assert.equal(decoded[0].symbol, 'AMZN');
+  assert.equal(decoded[0].entryPrice, 273.15);
+  assert.equal(decoded[0].shares, 0.7);
+  assert.equal(decoded[0].stopLoss, 254.03);
+  assert.equal(decoded[0].targetPrice, 314.12);
 });

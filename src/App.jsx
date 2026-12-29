@@ -14,6 +14,7 @@ import StrategySettings from './components/StrategySettings.jsx';
 import StockDetailModal from './components/StockDetailModal.jsx';
 import {
   calculateFutuFee,
+  decodeHoldingsSync,
   DEFAULT_SETTINGS,
   evaluatePositionStop,
   getUsMarketCountdownHkt,
@@ -58,16 +59,62 @@ class ModalErrorBoundary extends React.Component {
   }
 }
 
+function getInitialPositionsWithHashSync() {
+  const local = loadLocalJson(STORAGE_KEYS.POSITIONS, []);
+  try {
+    const hash = window.location.hash || '';
+    const match = hash.match(/[#&]sync=([^&]+)/);
+    if (!match) return { positions: local, syncedSymbols: [] };
+    const synced = decodeHoldingsSync(match[1]);
+    if (synced.length === 0) return { positions: local, syncedSymbols: [] };
+
+    // Merge synced holdings into local positions without losing higher peakPrice or updated stop
+    const realLocal = local.filter((p) => !p.isDemo);
+    const bySymbol = new Map(realLocal.map((p) => [p.symbol, p]));
+    for (const item of synced) {
+      const existing = bySymbol.get(item.symbol);
+      if (existing) {
+        bySymbol.set(item.symbol, {
+          ...existing,
+          entryPrice: item.entryPrice,
+          shares: item.shares,
+          buyFeeUsd: item.buyFeeUsd,
+          stopLoss: item.stopLoss,
+          currentStopLoss: Math.max(Number(existing.currentStopLoss || 0), item.stopLoss),
+          targetPrice: item.targetPrice || existing.targetPrice,
+        });
+      } else {
+        bySymbol.set(item.symbol, item);
+      }
+    }
+    const merged = Array.from(bySymbol.values());
+    saveLocalJson(STORAGE_KEYS.POSITIONS, merged);
+    // Clean URL hash so bookmarking stays neat
+    if (window.history?.replaceState) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+    return { positions: merged, syncedSymbols: synced.map((s) => s.symbol) };
+  } catch {
+    return { positions: local, syncedSymbols: [] };
+  }
+}
+
 export default function App() {
+  const [initialBoot] = useState(() => getInitialPositionsWithHashSync());
   const [activeTab, setActiveTab] = useState('scan'); // 'scan' | 'portfolio' | 'settings'
   const [scanData, setScanData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
+  const [syncNotice, setSyncNotice] = useState(() =>
+    initialBoot.syncedSymbols.length > 0
+      ? `已自動同步你嘅持倉：${initialBoot.syncedSymbols.join('、')}（轉去「持倉與止蝕」即睇最新盈虧）`
+      : ''
+  );
 
   const [settings, setSettings] = useState(() =>
     loadLocalJson(STORAGE_KEYS.SETTINGS, DEFAULT_SETTINGS)
   );
-  const [positions, setPositions] = useState(() => loadLocalJson(STORAGE_KEYS.POSITIONS, []));
+  const [positions, setPositions] = useState(() => initialBoot.positions);
   const [trades, setTrades] = useState(() => loadLocalJson(STORAGE_KEYS.TRADES, []));
 
   const [selectedStock, setSelectedStock] = useState(null);
@@ -366,6 +413,31 @@ export default function App() {
 
       {/* Main Content */}
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
+        {syncNotice && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-emerald-900">
+            <span>✅ {syncNotice}</span>
+            <div className="flex items-center gap-2">
+              {activeTab !== 'portfolio' && (
+                <button
+                  onClick={() => {
+                    setActiveTab('portfolio');
+                    setSyncNotice('');
+                  }}
+                  className="rounded-lg bg-emerald-600 px-2.5 py-1 text-white font-bold hover:bg-emerald-700"
+                >
+                  即睇持倉 →
+                </button>
+              )}
+              <button
+                onClick={() => setSyncNotice('')}
+                className="text-emerald-700 hover:underline"
+              >
+                關閉
+              </button>
+            </div>
+          </div>
+        )}
+
         {loadError && (
           <div className="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
             {loadError}

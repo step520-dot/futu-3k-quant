@@ -564,3 +564,81 @@ export function describeRsiPlain(rsi) {
   return '動力偏弱';
 }
 
+/**
+ * Parses a compact holdings string like "AMZN:273.15:0.7:254.03:314.12, META:732:0.26:695.10"
+ * into full position objects usable by both the web app and WhatsApp notifier.
+ */
+export function parseHoldingsString(rawStr) {
+  if (!rawStr || typeof rawStr !== 'string') return [];
+  const entries = rawStr
+    .split(/[\n,;]+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  const parsed = [];
+  for (const entry of entries) {
+    const parts = entry.split(':').map((p) => p.trim());
+    const symbol = (parts[0] || '').toUpperCase();
+    const entryPrice = Number(parts[1]);
+    const shares = Number(parts[2]);
+    if (!symbol || !entryPrice || !shares || entryPrice <= 0 || shares <= 0) continue;
+
+    const stopLoss =
+      parts[3] && Number(parts[3]) > 0 ? round2(Number(parts[3])) : round2(entryPrice * 0.93);
+    const targetPrice =
+      parts[4] && Number(parts[4]) > entryPrice ? round2(Number(parts[4])) : null;
+    const fee = calculateFutuFee(shares, entryPrice);
+
+    parsed.push({
+      id: `sync_${symbol}_${entryPrice}`,
+      symbol,
+      name: symbol,
+      entryPrice: round2(entryPrice),
+      shares,
+      buyFeeUsd: fee.totalFee,
+      orderType: fee.orderType,
+      stopLoss,
+      currentStopLoss: stopLoss,
+      targetPrice,
+      peakPrice: round2(entryPrice),
+      openedAt: new Date().toISOString(),
+    });
+  }
+  return parsed;
+}
+
+/**
+ * Encodes holdings string into URL-safe Base64 (only A-Za-z0-9-_) so WhatsApp always
+ * keeps the entire URL clickable without breaking on colons or commas.
+ */
+export function encodeHoldingsSync(rawStr) {
+  if (!rawStr || typeof rawStr !== 'string') return '';
+  const cleaned = rawStr.trim();
+  if (!cleaned) return '';
+  const b64 =
+    typeof btoa === 'function'
+      ? btoa(unescape(encodeURIComponent(cleaned)))
+      : Buffer.from(cleaned, 'utf8').toString('base64');
+  return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+
+export function decodeHoldingsSync(token) {
+  if (!token || typeof token !== 'string') return [];
+  const raw = token.trim();
+  if (!raw) return [];
+  // Support plain format directly (e.g. AMZN:273.15:0.7:254.03)
+  if (raw.includes(':')) {
+    return parseHoldingsString(decodeURIComponent(raw));
+  }
+  try {
+    const padded = raw.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((raw.length + 3) % 4);
+    const decoded =
+      typeof atob === 'function'
+        ? decodeURIComponent(escape(atob(padded)))
+        : Buffer.from(padded, 'base64').toString('utf8');
+    return parseHoldingsString(decoded);
+  } catch {
+    return [];
+  }
+}
+

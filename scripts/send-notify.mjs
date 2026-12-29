@@ -1,51 +1,20 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { evaluatePositionStop, round2 } from '../src/utils/futuMath.js';
+import {
+  encodeHoldingsSync,
+  evaluatePositionStop,
+  parseHoldingsString,
+  round2,
+} from '../src/utils/futuMath.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
 const SCAN_PATH = path.join(ROOT_DIR, 'public', 'data', 'scan.json');
 const SITE_URL = 'https://step520-dot.github.io/futu-3k-quant/';
 
-/**
- * Parses MY_HOLDINGS secret string into normalized position objects.
- * Format examples:
- *   "AMZN:273.15:0.7:254.03"
- *   "AMZN:273.15:0.7:254.03:314.12, META:732:0.26:695.10"
- */
 export function parseHoldingsEnv(rawStr) {
-  if (!rawStr || typeof rawStr !== 'string') return [];
-  const entries = rawStr
-    .split(/[\n,;]+/)
-    .map((s) => s.trim())
-    .filter(Boolean);
-
-  const parsed = [];
-  for (const entry of entries) {
-    const parts = entry.split(':').map((p) => p.trim());
-    const symbol = (parts[0] || '').toUpperCase();
-    const entryPrice = Number(parts[1]);
-    const shares = Number(parts[2]);
-    if (!symbol || !entryPrice || !shares || entryPrice <= 0 || shares <= 0) continue;
-
-    const stopLoss =
-      parts[3] && Number(parts[3]) > 0 ? round2(Number(parts[3])) : round2(entryPrice * 0.93);
-    const targetPrice =
-      parts[4] && Number(parts[4]) > entryPrice ? round2(Number(parts[4])) : null;
-
-    parsed.push({
-      symbol,
-      entryPrice: round2(entryPrice),
-      shares,
-      stopLoss,
-      currentStopLoss: stopLoss,
-      targetPrice,
-      peakPrice: round2(entryPrice),
-      openedAt: new Date().toISOString(),
-    });
-  }
-  return parsed;
+  return parseHoldingsString(rawStr);
 }
 
 /**
@@ -92,9 +61,9 @@ export function shouldSendNotification(eventName, now = new Date()) {
 
 /**
  * Formats a concise, beginner-friendly Cantonese pre-market summary message,
- * including live tracking of user's held positions (when MY_HOLDINGS is configured).
+ * including live tracking of user's held positions and an auto-sync URL hash.
  */
-export function buildPreMarketMessage(scan, holdings = []) {
+export function buildPreMarketMessage(scan, holdings = [], rawHoldingsStr = '') {
   const regime = scan?.marketRegime || {};
   const usdHkd = Number(scan?.usdHkd) || 7.78;
   const timeStr = scan?.generatedAtHkt || '';
@@ -102,7 +71,6 @@ export function buildPreMarketMessage(scan, holdings = []) {
   const stockMap = new Map(stocks.map((s) => [s.symbol, s]));
   const buys = stocks.filter((s) => s.verdict === 'BUY');
   const heldSet = new Set(holdings.map((h) => h.symbol));
-  // Recommend top BUY stock the user doesn't already hold (fall back to overall top1 if all held)
   const top1 = buys.find((s) => !heldSet.has(s.symbol)) || buys[0];
   const backups = buys.filter((s) => s.symbol !== top1?.symbol && !heldSet.has(s.symbol)).slice(0, 2);
 
@@ -115,7 +83,7 @@ export function buildPreMarketMessage(scan, holdings = []) {
     `大市：${emoji} ${regime.label || '未知'}`,
   ];
 
-  // Section 1: User's Active Holdings Tracking (Right at the top!)
+  // Section 1: User's Active Holdings Tracking
   if (Array.isArray(holdings) && holdings.length > 0) {
     lines.push('');
     lines.push('💼【我的持倉盯盤】');
@@ -178,8 +146,25 @@ export function buildPreMarketMessage(scan, holdings = []) {
     }
   }
 
+  // Build auto-sync URL so opening from WhatsApp's in-app browser ALWAYS restores holdings!
+  let targetUrl = SITE_URL;
+  const syncSource =
+    rawHoldingsStr.trim() ||
+    holdings
+      .map((p) => {
+        const base = `${p.symbol}:${p.entryPrice}:${p.shares}:${p.stopLoss}`;
+        return p.targetPrice ? `${base}:${p.targetPrice}` : base;
+      })
+      .join(',');
+  if (syncSource) {
+    const token = encodeHoldingsSync(syncSource);
+    if (token) {
+      targetUrl = `${SITE_URL}#sync=${token}`;
+    }
+  }
+
   lines.push('');
-  lines.push(`🔗 打開睇詳情：${SITE_URL}`);
+  lines.push(`🔗 打開睇詳情（自動帶入持倉）：${targetUrl}`);
   return lines.join('\n');
 }
 
@@ -252,8 +237,9 @@ async function main() {
 
   const raw = await fs.readFile(SCAN_PATH, 'utf8');
   const scan = JSON.parse(raw);
-  const holdings = parseHoldingsEnv(process.env.MY_HOLDINGS || '');
-  const message = buildPreMarketMessage(scan, holdings);
+  const rawHoldings = process.env.MY_HOLDINGS || '';
+  const holdings = parseHoldingsEnv(rawHoldings);
+  const message = buildPreMarketMessage(scan, holdings, rawHoldings);
 
   console.log(
     `📣 觸發每日盤前通知（原因：${decision.reason}，追蹤持倉數：${holdings.length}）`
