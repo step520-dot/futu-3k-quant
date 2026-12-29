@@ -711,7 +711,7 @@ export default function PortfolioTracker({
                     className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition"
                   >
                     <ClipboardCheck className="h-3.5 w-3.5" />
-                    富途止蝕單照抄卡
+                    富途止蝕照抄卡
                   </button>
 
                   <div className="flex items-center gap-2">
@@ -741,6 +741,50 @@ export default function PortfolioTracker({
           })}
         </div>
       )}
+
+      {/* 1-Click Sync Holdings to Daily WhatsApp Watch */}
+      {positions.some((p) => !p.isDemo) && (() => {
+        const realPositions = positions.filter((p) => !p.isDemo);
+        const syncCode = realPositions
+          .map((p) => {
+            const stop = Number(p.currentStopLoss || p.stopLoss || round2(p.entryPrice * 0.93));
+            const base = `${p.symbol}:${p.entryPrice}:${p.shares}:${stop}`;
+            return p.targetPrice ? `${base}:${p.targetPrice}` : base;
+          })
+          .join(', ');
+
+        return (
+          <section className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-1">
+              <div className="text-xs font-bold text-emerald-950">
+                📱 同步持倉到每晚 WhatsApp 自動盯盤（更新 GitHub Secret：`MY_HOLDINGS`）
+              </div>
+              <div className="font-mono text-xs text-emerald-900 bg-white/90 border border-emerald-200 rounded-lg px-2.5 py-1.5 break-all">
+                {syncCode}
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                onClick={() => {
+                  navigator.clipboard?.writeText(syncCode);
+                  alert('已複製持倉同步碼！貼落 GitHub Secret 的 MY_HOLDINGS 就完成同步。');
+                }}
+                className="rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700 transition"
+              >
+                一鍵複製同步碼
+              </button>
+              <a
+                href={`https://github.com/${settings.repoSlug}/settings/secrets/actions`}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-xl border border-emerald-300 bg-white px-3 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-50 transition"
+              >
+                去 GitHub 貼上
+              </a>
+            </div>
+          </section>
+        );
+      })()}
 
       {/* Closed Trade History */}
       {trades.length > 0 && (

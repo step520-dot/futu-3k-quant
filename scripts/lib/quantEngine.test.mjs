@@ -263,4 +263,48 @@ test('Pre-market notification formats clean Cantonese WhatsApp message and enfor
   assert.ok(msg.includes('META'));
   assert.ok(msg.includes('碎股免佣'));
   assert.ok(msg.includes('https://step520-dot.github.io/futu-3k-quant/'));
+
+  // Test MY_HOLDINGS parsing & holdings section in WhatsApp message
+  const { parseHoldingsEnv } = await import('../send-notify.mjs');
+  const holdings = parseHoldingsEnv('AMZN:273.15:0.7:254.03:314.12');
+  assert.equal(holdings.length, 1);
+  assert.equal(holdings[0].symbol, 'AMZN');
+  assert.equal(holdings[0].stopLoss, 254.03);
+  assert.equal(holdings[0].targetPrice, 314.12);
+
+  const msgWithHoldings = buildPreMarketMessage(
+    {
+      generatedAtHkt: '29/12/2026 22:15 HKT',
+      usdHkd: 7.78,
+      marketRegime: { status: 'GREEN', label: '綠燈・順勢進攻', allowNewEntries: true },
+      stocks: [
+        {
+          symbol: 'AMZN',
+          name: '亞馬遜',
+          score: 90,
+          price: 274.04,
+          dayChangePct: 0.3,
+          verdict: 'BUY',
+          indicators: { ema20: 262.85, ema50: 259.1, rsi14: 63.4 },
+          tradePlan: { stopLoss: 261.25, stopLossPct: 4.7, target1: 302.72, target1Pct: 10.5 },
+          futuPlanHalf: { orderType: 'fractional', investAmountUsd: 190, estimatedBuyFeeUsd: 0.99, estimatedRoundTripFeeUsd: 1.98 },
+        },
+        {
+          symbol: 'META',
+          name: 'Meta Platforms',
+          score: 94,
+          price: 736.89,
+          dayChangePct: 0.91,
+          verdict: 'BUY',
+          indicators: { ema20: 700, ema50: 680, rsi14: 61 },
+          tradePlan: { stopLoss: 695.1, stopLossPct: 5.67, target1: 828.83, target1Pct: 12.48 },
+          futuPlanHalf: { orderType: 'fractional', investAmountUsd: 190, estimatedBuyFeeUsd: 0.99, estimatedRoundTripFeeUsd: 1.98 },
+        },
+      ],
+    },
+    holdings
+  );
+  assert.ok(msgWithHoldings.includes('我的持倉盯盤'));
+  assert.ok(msgWithHoldings.includes('AMZN'));
+  assert.ok(msgWithHoldings.includes('今日新倉推介：META'));
 });

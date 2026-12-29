@@ -1,11 +1,52 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { evaluatePositionStop, round2 } from '../src/utils/futuMath.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
 const SCAN_PATH = path.join(ROOT_DIR, 'public', 'data', 'scan.json');
 const SITE_URL = 'https://step520-dot.github.io/futu-3k-quant/';
+
+/**
+ * Parses MY_HOLDINGS secret string into normalized position objects.
+ * Format examples:
+ *   "AMZN:273.15:0.7:254.03"
+ *   "AMZN:273.15:0.7:254.03:314.12, META:732:0.26:695.10"
+ */
+export function parseHoldingsEnv(rawStr) {
+  if (!rawStr || typeof rawStr !== 'string') return [];
+  const entries = rawStr
+    .split(/[\n,;]+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  const parsed = [];
+  for (const entry of entries) {
+    const parts = entry.split(':').map((p) => p.trim());
+    const symbol = (parts[0] || '').toUpperCase();
+    const entryPrice = Number(parts[1]);
+    const shares = Number(parts[2]);
+    if (!symbol || !entryPrice || !shares || entryPrice <= 0 || shares <= 0) continue;
+
+    const stopLoss =
+      parts[3] && Number(parts[3]) > 0 ? round2(Number(parts[3])) : round2(entryPrice * 0.93);
+    const targetPrice =
+      parts[4] && Number(parts[4]) > entryPrice ? round2(Number(parts[4])) : null;
+
+    parsed.push({
+      symbol,
+      entryPrice: round2(entryPrice),
+      shares,
+      stopLoss,
+      currentStopLoss: stopLoss,
+      targetPrice,
+      peakPrice: round2(entryPrice),
+      openedAt: new Date().toISOString(),
+    });
+  }
+  return parsed;
+}
 
 /**
  * Decides whether a notification should be sent right now:
@@ -50,16 +91,20 @@ export function shouldSendNotification(eventName, now = new Date()) {
 }
 
 /**
- * Formats a concise, beginner-friendly Cantonese pre-market summary message.
+ * Formats a concise, beginner-friendly Cantonese pre-market summary message,
+ * including live tracking of user's held positions (when MY_HOLDINGS is configured).
  */
-export function buildPreMarketMessage(scan) {
+export function buildPreMarketMessage(scan, holdings = []) {
   const regime = scan?.marketRegime || {};
   const usdHkd = Number(scan?.usdHkd) || 7.78;
   const timeStr = scan?.generatedAtHkt || '';
   const stocks = Array.isArray(scan?.stocks) ? scan.stocks : [];
+  const stockMap = new Map(stocks.map((s) => [s.symbol, s]));
   const buys = stocks.filter((s) => s.verdict === 'BUY');
-  const top1 = buys[0];
-  const backups = buys.slice(1, 3);
+  const heldSet = new Set(holdings.map((h) => h.symbol));
+  // Recommend top BUY stock the user doesn't already hold (fall back to overall top1 if all held)
+  const top1 = buys.find((s) => !heldSet.has(s.symbol)) || buys[0];
+  const backups = buys.filter((s) => s.symbol !== top1?.symbol && !heldSet.has(s.symbol)).slice(0, 2);
 
   const emoji =
     regime.status === 'GREEN' ? '🟢' : regime.status === 'YELLOW' ? '🟡' : '🔴';
@@ -68,12 +113,44 @@ export function buildPreMarketMessage(scan) {
     '📊【3K 富途美股盤前雷達】',
     `🕒 ${timeStr}`,
     `大市：${emoji} ${regime.label || '未知'}`,
-    '',
   ];
 
+  // Section 1: User's Active Holdings Tracking (Right at the top!)
+  if (Array.isArray(holdings) && holdings.length > 0) {
+    lines.push('');
+    lines.push('💼【我的持倉盯盤】');
+    for (const pos of holdings) {
+      const scanStock = stockMap.get(pos.symbol) || null;
+      const latestPrice = scanStock?.price ?? pos.entryPrice;
+      const ev = evaluatePositionStop(pos, latestPrice, {
+        stockScan: scanStock,
+        marketRegime: regime,
+        profitMode: 'both',
+        targetProfitPct: 15,
+      });
+      const pnlHkd = Math.round(ev.netPnlUsd * usdHkd);
+      const sign = pnlHkd >= 0 ? '+' : '';
+      lines.push(`• ${pos.symbol}（${pos.shares}股 @ $${pos.entryPrice}）`);
+      lines.push(
+        `  現價：US$${ev.price.toFixed(2)}｜淨盈虧 ${sign}HK$${pnlHkd} (${ev.netPnlPct >= 0 ? '+' : ''}${ev.netPnlPct}%)`
+      );
+      lines.push(`  判定：${ev.sellDecision.badge}`);
+      if (ev.sellDecision.action === 'TARGET_DUAL') {
+        const floorHkd = Math.max(0, Math.round(ev.guaranteedFloorPnlUsd * usdHkd));
+        lines.push(`  👉 可即沽袋 +HK$${pnlHkd}，或將止蝕改高至 $${ev.recommendedStop}（保底 +HK$${floorHkd}）`);
+      } else if (ev.sellDecision.action === 'UPDATE_STOP') {
+        lines.push(`  👉 建議將富途止蝕／提醒改高至 US$${ev.recommendedStop}`);
+      } else {
+        lines.push(`  止蝕：$${ev.activeStop}｜目標：$${ev.targetPrice}`);
+      }
+    }
+  }
+
+  lines.push('');
+
+  // Section 2: Today's New Opportunity
   if (!regime.allowNewEntries || !top1) {
-    lines.push('🛡️ 今日建議：唔好開新倉，留住 HK$3,000 現金最安全！');
-    lines.push('請打開網頁檢查現有持倉有冇觸及止蝕位。');
+    lines.push('🛡️ 今日新倉建議：唔好開新倉，留住現金最安全！');
   } else {
     const plan = top1.futuPlanHalf;
     const investUsd = plan?.investAmountUsd ?? 190;
@@ -87,7 +164,8 @@ export function buildPreMarketMessage(scan) {
         usdHkd
     );
 
-    lines.push(`🔥 今日首選 No.1：${top1.symbol}（${top1.name}・${top1.score}分）`);
+    const heading = holdings.length > 0 ? '🔥 今日新倉推介' : '🔥 今日首選 No.1';
+    lines.push(`${heading}：${top1.symbol}（${top1.name}・${top1.score}分）`);
     lines.push(
       `現價：US$${top1.price.toFixed(2)} (${top1.dayChangePct >= 0 ? '+' : ''}${top1.dayChangePct.toFixed(2)}%)`
     );
@@ -96,15 +174,12 @@ export function buildPreMarketMessage(scan) {
     lines.push(`目標價：US$${top1.tradePlan.target1.toFixed(2)} (+${top1.tradePlan.target1Pct}%)`);
 
     if (backups.length > 0) {
-      lines.push('');
-      lines.push(
-        `📌 後備：${backups.map((b) => `${b.symbol}(${b.score}分)`).join('、')}`
-      );
+      lines.push(`📌 後備：${backups.map((b) => `${b.symbol}(${b.score}分)`).join('、')}`);
     }
   }
 
   lines.push('');
-  lines.push(`🔗 打開睇圖表＆富途照抄步驟：${SITE_URL}`);
+  lines.push(`🔗 打開睇詳情：${SITE_URL}`);
   return lines.join('\n');
 }
 
@@ -177,9 +252,12 @@ async function main() {
 
   const raw = await fs.readFile(SCAN_PATH, 'utf8');
   const scan = JSON.parse(raw);
-  const message = buildPreMarketMessage(scan);
+  const holdings = parseHoldingsEnv(process.env.MY_HOLDINGS || '');
+  const message = buildPreMarketMessage(scan, holdings);
 
-  console.log(`📣 觸發每日盤前通知（原因：${decision.reason}）`);
+  console.log(
+    `📣 觸發每日盤前通知（原因：${decision.reason}，追蹤持倉數：${holdings.length}）`
+  );
 
   const tasks = [];
   if (waPhone && waKey) {
