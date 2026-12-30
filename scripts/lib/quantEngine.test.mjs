@@ -304,9 +304,13 @@ test('Pre-market notification formats clean Cantonese WhatsApp message and enfor
     },
     holdings
   );
+  assert.ok(msgWithHoldings.includes('持倉專注盯盤'));
   assert.ok(msgWithHoldings.includes('我的持倉盯盤'));
   assert.ok(msgWithHoldings.includes('AMZN'));
-  assert.ok(msgWithHoldings.includes('今日新倉推介：META'));
+  assert.ok(msgWithHoldings.includes('暫停推介新股'));
+  assert.equal(msgWithHoldings.includes('今日首選'), false);
+  assert.equal(msgWithHoldings.includes('今日新倉推介'), false);
+  assert.equal(msgWithHoldings.includes('META'), false);
   assert.ok(msgWithHoldings.includes('#sync='));
 
   const { encodeHoldingsSync, decodeHoldingsSync } = await import('../../src/utils/futuMath.js');

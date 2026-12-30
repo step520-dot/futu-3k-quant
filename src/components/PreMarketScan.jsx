@@ -11,35 +11,66 @@ import {
   ShieldCheck,
   Sparkles,
   AlertTriangle,
+  Wallet,
 } from 'lucide-react';
 import {
   calculateOptimalOrderForBudget,
   describeRsiPlain,
+  evaluatePositionStop,
   getPlainMarketSummary,
   getPlainStockBullets,
   getTrendBg,
   getTrendColor,
+  resolvePositionPrice,
   round2,
 } from '../utils/futuMath.js';
 
 export default function PreMarketScan({
   scanData,
   loading,
+  positions = [],
+  scanMap = {},
+  liveQuotes = {},
   availableCashUsd,
   openPositionsCount,
   settings,
   onRefresh,
   onSelectStock,
   onQuickLogBuy,
+  onGoToPortfolio,
 }) {
   const [showMarketDetail, setShowMarketDetail] = useState(false);
   const [showAllTable, setShowAllTable] = useState(false);
+  const [showPausedPicks, setShowPausedPicks] = useState(false);
   const [filterMode, setFilterMode] = useState('ALL');
 
   const stocks = scanData?.stocks || [];
   const regime = scanData?.marketRegime;
   const plainMarket = getPlainMarketSummary(regime);
   const usdHkd = settings.usdHkd || scanData?.usdHkd || 7.78;
+
+  // Real (non-demo) holdings trigger Holdings Focus Mode
+  const realPositions = useMemo(() => (positions || []).filter((p) => !p.isDemo), [positions]);
+  const isHoldingFocusMode = realPositions.length > 0;
+
+  const heldEvaluations = useMemo(
+    () =>
+      realPositions.map((pos) => {
+        const priceInfo = resolvePositionPrice(pos, {
+          liveQuotes,
+          scanMap,
+          scanGeneratedAt: scanData?.generatedAt,
+        });
+        const ev = evaluatePositionStop(pos, priceInfo.price, {
+          stockScan: scanMap[pos.symbol] || null,
+          marketRegime: regime || null,
+          profitMode: settings.profitMode || 'both',
+          targetProfitPct: settings.targetProfitPct || 15,
+        });
+        return { pos, ev, priceInfo, scanStock: scanMap[pos.symbol] || null };
+      }),
+    [realPositions, liveQuotes, scanMap, scanData?.generatedAt, regime, settings.profitMode, settings.targetProfitPct]
+  );
 
   const buyPicks = useMemo(() => stocks.filter((s) => s.verdict === 'BUY'), [stocks]);
   const primaryPick = buyPicks[0] || null;
@@ -98,86 +129,8 @@ export default function PreMarketScan({
     : null;
   const primaryMoney = primaryPick ? calcHkdRiskReward(primaryPick, primaryOrderPlan) : null;
 
-  return (
-    <div className="space-y-6">
-      {/* STEP 1: Is Today Safe to Invest? */}
-      {regime && plainMarket && (
-        <section className={`rounded-2xl border p-5 shadow-sm space-y-3 ${regimeTheme.card}`}>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-md bg-white/80 px-2 py-0.5 text-[11px] font-bold text-slate-600">
-                第 1 步｜睇大市
-              </span>
-              <span className={`rounded-full px-3 py-1 text-xs font-bold shadow-sm ${regimeTheme.badge}`}>
-                {plainMarket.badge}
-              </span>
-            </div>
-            <div className="flex items-center gap-2 text-xs text-slate-600">
-              <span>自動更新：{scanData?.generatedAtHkt || '載入中'}</span>
-              <button
-                onClick={onRefresh}
-                disabled={loading}
-                className="inline-flex items-center gap-1 rounded-lg bg-white/90 px-2.5 py-1 text-xs font-semibold text-slate-700 border border-slate-200/80 hover:bg-white transition"
-              >
-                <RefreshCw className={`h-3 w-3 ${loading ? 'animate-spin' : ''}`} />
-                刷新
-              </button>
-            </div>
-          </div>
-
-          <div>
-            <h2 className={`text-lg sm:text-xl font-bold leading-snug ${regimeTheme.title}`}>
-              {plainMarket.title}
-            </h2>
-            <p className={`mt-1 text-sm leading-relaxed ${regimeTheme.sub}`}>{plainMarket.subtitle}</p>
-          </div>
-
-          {/* Collapsible Technical Market Details */}
-          <div>
-            <button
-              onClick={() => setShowMarketDetail((v) => !v)}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-slate-900"
-            >
-              {showMarketDetail ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-              {showMarketDetail ? '收起大市指數詳情' : '想知點解？展開睇美股指數細節'}
-            </button>
-
-            {showMarketDetail && (
-              <div className="mt-3 grid grid-cols-3 gap-2 sm:max-w-md">
-                {[
-                  {
-                    name: '納指 QQQ',
-                    price: `$${regime.indicators.qqq.price}`,
-                    desc: regime.indicators.qqq.aboveEma20 ? '企穩上升線' : '短線偏弱',
-                    ok: regime.indicators.qqq.aboveEma20,
-                  },
-                  {
-                    name: '標普 SPY',
-                    price: `$${regime.indicators.spy.price}`,
-                    desc: regime.indicators.spy.aboveEma50 ? '中期健康' : '跌穿支撐',
-                    ok: regime.indicators.spy.aboveEma50,
-                  },
-                  {
-                    name: '恐慌指數 VIX',
-                    price: `${regime.indicators.vix.price}`,
-                    desc: regime.indicators.vix.level,
-                    ok: regime.indicators.vix.price < 22,
-                  },
-                ].map((m) => (
-                  <div key={m.name} className="rounded-xl bg-white/90 p-2.5 text-center border border-white">
-                    <div className="text-[11px] font-medium text-slate-500">{m.name}</div>
-                    <div className="font-mono text-sm font-bold text-slate-900">{m.price}</div>
-                    <div className={`text-[10px] font-semibold ${m.ok ? 'text-emerald-700' : 'text-rose-600'}`}>
-                      {m.desc}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </section>
-      )}
-
+  const newStockRecommendationsSection = (
+    <>
       {/* STEP 2: #1 Top Pick Hero Card */}
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -478,6 +431,247 @@ export default function PreMarketScan({
           </div>
         )}
       </section>
+    </>
+  );
+
+  return (
+    <div className="space-y-6">
+      {/* STEP 1: Is Today Safe to Invest? */}
+      {regime && plainMarket && (
+        <section className={`rounded-2xl border p-5 shadow-sm space-y-3 ${regimeTheme.card}`}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-md bg-white/80 px-2 py-0.5 text-[11px] font-bold text-slate-600">
+                第 1 步｜睇大市
+              </span>
+              <span className={`rounded-full px-3 py-1 text-xs font-bold shadow-sm ${regimeTheme.badge}`}>
+                {plainMarket.badge}
+              </span>
+            </div>
+            <div className="flex items-center gap-2 text-xs text-slate-600">
+              <span>自動更新：{scanData?.generatedAtHkt || '載入中'}</span>
+              <button
+                onClick={onRefresh}
+                disabled={loading}
+                className="inline-flex items-center gap-1 rounded-lg bg-white/90 px-2.5 py-1 text-xs font-semibold text-slate-700 border border-slate-200/80 hover:bg-white transition"
+              >
+                <RefreshCw className={`h-3 w-3 ${loading ? 'animate-spin' : ''}`} />
+                刷新
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <h2 className={`text-lg sm:text-xl font-bold leading-snug ${regimeTheme.title}`}>
+              {plainMarket.title}
+            </h2>
+            <p className={`mt-1 text-sm leading-relaxed ${regimeTheme.sub}`}>{plainMarket.subtitle}</p>
+          </div>
+
+          {/* Collapsible Technical Market Details */}
+          <div>
+            <button
+              onClick={() => setShowMarketDetail((v) => !v)}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-slate-900"
+            >
+              {showMarketDetail ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+              {showMarketDetail ? '收起大市指數詳情' : '想知點解？展開睇美股指數細節'}
+            </button>
+
+            {showMarketDetail && (
+              <div className="mt-3 grid grid-cols-3 gap-2 sm:max-w-md">
+                {[
+                  {
+                    name: '納指 QQQ',
+                    price: `$${regime.indicators.qqq.price}`,
+                    desc: regime.indicators.qqq.aboveEma20 ? '企穩上升線' : '短線偏弱',
+                    ok: regime.indicators.qqq.aboveEma20,
+                  },
+                  {
+                    name: '標普 SPY',
+                    price: `$${regime.indicators.spy.price}`,
+                    desc: regime.indicators.spy.aboveEma50 ? '中期健康' : '跌穿支撐',
+                    ok: regime.indicators.spy.aboveEma50,
+                  },
+                  {
+                    name: '恐慌指數 VIX',
+                    price: `${regime.indicators.vix.price}`,
+                    desc: regime.indicators.vix.level,
+                    ok: regime.indicators.vix.price < 22,
+                  },
+                ].map((m) => (
+                  <div key={m.name} className="rounded-xl bg-white/90 p-2.5 text-center border border-white">
+                    <div className="text-[11px] font-medium text-slate-500">{m.name}</div>
+                    <div className="font-mono text-sm font-bold text-slate-900">{m.price}</div>
+                    <div className={`text-[10px] font-semibold ${m.ok ? 'text-emerald-700' : 'text-rose-600'}`}>
+                      {m.desc}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* HOLDINGS FOCUS MODE vs NEW PICKS MODE */}
+      {isHoldingFocusMode ? (
+        <>
+          <section className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-md bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800">
+                  🎯 專注盯倉模式
+                </span>
+                <h3 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-1.5">
+                  <Wallet className="h-5 w-5 text-emerald-600" />
+                  只集中睇實你手持嘅 {realPositions.length} 隻股票
+                </h3>
+              </div>
+              <button
+                onClick={onGoToPortfolio}
+                className="inline-flex items-center gap-1 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-indigo-700 transition shadow-sm"
+              >
+                管理止蝕與賣出
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
+            <div className="rounded-xl border border-indigo-100 bg-indigo-50/70 px-4 py-2.5 text-xs text-indigo-900 leading-relaxed">
+              💡 <strong>已暫停推介其他新股</strong>，避免分心亂換股。等你日後賣晒手上股票（空倉）之後，首頁同每晚 WhatsApp 就會自動恢復推介新股！
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {heldEvaluations.map(({ pos, ev, priceInfo, scanStock }) => {
+                const pnlHkd = Math.round(ev.netPnlUsd * usdHkd);
+                const dec = ev.sellDecision;
+                const badgeStyle =
+                  dec?.action === 'SELL_NOW'
+                    ? 'bg-rose-600 text-white'
+                    : dec?.action === 'TARGET_DUAL'
+                      ? 'bg-emerald-600 text-white'
+                      : dec?.action === 'UPDATE_STOP'
+                        ? 'bg-amber-500 text-white'
+                        : dec?.action === 'WATCH_CLOSELY'
+                          ? 'bg-orange-500 text-white'
+                          : 'bg-emerald-100 text-emerald-800';
+                const cardBorder =
+                  dec?.action === 'SELL_NOW'
+                    ? 'border-rose-400 bg-rose-50/40 ring-2 ring-rose-200'
+                    : dec?.action === 'TARGET_DUAL' || dec?.action === 'UPDATE_STOP'
+                      ? 'border-emerald-300 bg-emerald-50/30'
+                      : 'border-slate-200 bg-white';
+
+                return (
+                  <div
+                    key={pos.id}
+                    className={`rounded-2xl border p-5 shadow-sm space-y-3.5 ${cardBorder}`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-xl font-extrabold text-slate-900">{pos.symbol}</span>
+                          <span className="text-xs text-slate-500">{pos.name}</span>
+                        </div>
+                        <div className="mt-1 text-xs font-mono text-slate-500">
+                          成本 ${pos.entryPrice.toFixed(2)} × {pos.shares} 股｜現價{' '}
+                          <strong className="text-slate-800">${ev.price.toFixed(2)}</strong>
+                          {priceInfo.source === 'scan' && (
+                            <span className="ml-1 text-[10px] text-indigo-600">（自動更新）</span>
+                          )}
+                        </div>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <div
+                          className={`font-mono text-lg font-extrabold tabular-nums ${getTrendColor(
+                            ev.netPnlUsd,
+                            settings.colorMode
+                          )}`}
+                        >
+                          {pnlHkd >= 0 ? '+' : ''}HK${pnlHkd.toLocaleString()}
+                        </div>
+                        <div
+                          className={`font-mono text-xs font-semibold tabular-nums ${getTrendColor(
+                            ev.netPnlPct,
+                            settings.colorMode
+                          )}`}
+                        >
+                          {ev.netPnlPct >= 0 ? '+' : ''}
+                          {ev.netPnlPct.toFixed(2)}%
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="rounded-xl bg-white/90 border border-slate-200/80 p-3 space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-bold text-slate-500">今日放唔放？</span>
+                        <span className={`rounded-full px-2.5 py-0.5 text-xs font-extrabold ${badgeStyle}`}>
+                          {dec?.badge}
+                        </span>
+                      </div>
+                      <div className="text-xs font-bold text-slate-900">{dec?.headline}</div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] font-mono text-slate-600">
+                        <span>
+                          止蝕：<strong className="text-rose-600">${ev.activeStop.toFixed(2)}</strong>
+                        </span>
+                        <span>
+                          +8%保本：<strong className="text-emerald-700">${ev.breakevenTrigger.toFixed(2)}</strong>
+                        </span>
+                        <span>
+                          目標：<strong className="text-indigo-700">${ev.targetPrice.toFixed(2)}</strong>
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                      {scanStock ? (
+                        <button
+                          onClick={() => onSelectStock(scanStock)}
+                          className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
+                        >
+                          睇圖表與技術分析
+                        </button>
+                      ) : (
+                        <span className="text-[11px] text-slate-400">非預設20隻名單</span>
+                      )}
+                      <button
+                        onClick={onGoToPortfolio}
+                        className="inline-flex items-center gap-1 rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 transition"
+                      >
+                        止蝕照抄卡／平倉 →
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* Discreet Optional Expander for Paused New Stock Recommendations */}
+          <section className="rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 overflow-hidden">
+            <button
+              onClick={() => setShowPausedPicks((v) => !v)}
+              className="flex w-full items-center justify-between px-4 py-3 text-left hover:bg-slate-100/70 transition"
+            >
+              <span className="text-xs font-semibold text-slate-500">
+                ⏸️ 已暫停推介新股（等你放晒持倉後自動恢復）｜如需純參考其他股票可按此展開
+              </span>
+              {showPausedPicks ? (
+                <ChevronUp className="h-4 w-4 text-slate-400 shrink-0" />
+              ) : (
+                <ChevronDown className="h-4 w-4 text-slate-400 shrink-0" />
+              )}
+            </button>
+            {showPausedPicks && (
+              <div className="border-t border-slate-200 bg-slate-50 p-4 space-y-6">
+                {newStockRecommendationsSection}
+              </div>
+            )}
+          </section>
+        </>
+      ) : (
+        newStockRecommendationsSection
+      )}
     </div>
   );
 }

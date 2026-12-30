@@ -70,23 +70,23 @@ export function buildPreMarketMessage(scan, holdings = [], rawHoldingsStr = '') 
   const stocks = Array.isArray(scan?.stocks) ? scan.stocks : [];
   const stockMap = new Map(stocks.map((s) => [s.symbol, s]));
   const buys = stocks.filter((s) => s.verdict === 'BUY');
-  const heldSet = new Set(holdings.map((h) => h.symbol));
-  const top1 = buys.find((s) => !heldSet.has(s.symbol)) || buys[0];
-  const backups = buys.filter((s) => s.symbol !== top1?.symbol && !heldSet.has(s.symbol)).slice(0, 2);
+  const top1 = buys[0] || null;
+  const backups = buys.slice(1, 3);
+  const hasHoldings = Array.isArray(holdings) && holdings.length > 0;
 
   const emoji =
     regime.status === 'GREEN' ? '🟢' : regime.status === 'YELLOW' ? '🟡' : '🔴';
 
   const lines = [
-    '📊【3K 富途美股盤前雷達】',
+    hasHoldings ? '💼【3K 富途持倉專注盯盤】' : '📊【3K 富途美股盤前雷達】',
     `🕒 ${timeStr}`,
     `大市：${emoji} ${regime.label || '未知'}`,
   ];
 
-  // Section 1: User's Active Holdings Tracking
-  if (Array.isArray(holdings) && holdings.length > 0) {
+  if (hasHoldings) {
+    // Focus Mode: Only track user's held stocks; pause new stock picks until sold out
     lines.push('');
-    lines.push('💼【我的持倉盯盤】');
+    lines.push(`🎯【我的持倉盯盤（${holdings.length} 隻）】`);
     for (const pos of holdings) {
       const scanStock = stockMap.get(pos.symbol) || null;
       const latestPrice = scanStock?.price ?? pos.entryPrice;
@@ -108,41 +108,43 @@ export function buildPreMarketMessage(scan, holdings = [], rawHoldingsStr = '') 
         lines.push(`  👉 可即沽袋 +HK$${pnlHkd}，或將止蝕改高至 $${ev.recommendedStop}（保底 +HK$${floorHkd}）`);
       } else if (ev.sellDecision.action === 'UPDATE_STOP') {
         lines.push(`  👉 建議將富途止蝕／提醒改高至 US$${ev.recommendedStop}`);
+      } else if (ev.sellDecision.action === 'SELL_NOW') {
+        lines.push(`  🚨 ${ev.sellDecision.headline}`);
       } else {
         lines.push(`  止蝕：$${ev.activeStop}｜目標：$${ev.targetPrice}`);
       }
     }
-  }
-
-  lines.push('');
-
-  // Section 2: Today's New Opportunity
-  if (!regime.allowNewEntries || !top1) {
-    lines.push('🛡️ 今日新倉建議：唔好開新倉，留住現金最安全！');
+    lines.push('');
+    lines.push('⏸️ 持股期間專心盯實手中股票，已暫停推介新股；等你放晒清空持倉後就會自動恢復推新股！');
   } else {
-    const plan = top1.futuPlanHalf;
-    const investUsd = plan?.investAmountUsd ?? 190;
-    const investHkd = Math.round(investUsd * usdHkd);
-    const feeLabel =
-      plan?.orderType === 'fractional'
-        ? `碎股免佣 US$${plan.estimatedBuyFeeUsd}`
-        : `整股 US$${plan?.estimatedBuyFeeUsd ?? 1.99}`;
-    const maxLossHkd = Math.round(
-      (investUsd * ((top1.tradePlan?.stopLossPct || 7) / 100) + (plan?.estimatedRoundTripFeeUsd || 1.98)) *
-        usdHkd
-    );
+    // Empty Portfolio Mode: Recommend today's best new stock entry
+    lines.push('');
+    if (!regime.allowNewEntries || !top1) {
+      lines.push('🛡️ 今日建議：唔好開新倉，留住現金最安全！');
+    } else {
+      const plan = top1.futuPlanHalf;
+      const investUsd = plan?.investAmountUsd ?? 190;
+      const investHkd = Math.round(investUsd * usdHkd);
+      const feeLabel =
+        plan?.orderType === 'fractional'
+          ? `碎股免佣 US$${plan.estimatedBuyFeeUsd}`
+          : `整股 US$${plan?.estimatedBuyFeeUsd ?? 1.99}`;
+      const maxLossHkd = Math.round(
+        (investUsd * ((top1.tradePlan?.stopLossPct || 7) / 100) + (plan?.estimatedRoundTripFeeUsd || 1.98)) *
+          usdHkd
+      );
 
-    const heading = holdings.length > 0 ? '🔥 今日新倉推介' : '🔥 今日首選 No.1';
-    lines.push(`${heading}：${top1.symbol}（${top1.name}・${top1.score}分）`);
-    lines.push(
-      `現價：US$${top1.price.toFixed(2)} (${top1.dayChangePct >= 0 ? '+' : ''}${top1.dayChangePct.toFixed(2)}%)`
-    );
-    lines.push(`建議落單：約 US$${investUsd}（HK$${investHkd}・${feeLabel}）`);
-    lines.push(`止蝕價：US$${top1.tradePlan.stopLoss.toFixed(2)}（最多蝕約 HK$${maxLossHkd}）`);
-    lines.push(`目標價：US$${top1.tradePlan.target1.toFixed(2)} (+${top1.tradePlan.target1Pct}%)`);
+      lines.push(`🔥 今日首選 No.1：${top1.symbol}（${top1.name}・${top1.score}分）`);
+      lines.push(
+        `現價：US$${top1.price.toFixed(2)} (${top1.dayChangePct >= 0 ? '+' : ''}${top1.dayChangePct.toFixed(2)}%)`
+      );
+      lines.push(`建議落單：約 US$${investUsd}（HK$${investHkd}・${feeLabel}）`);
+      lines.push(`止蝕價：US$${top1.tradePlan.stopLoss.toFixed(2)}（最多蝕約 HK$${maxLossHkd}）`);
+      lines.push(`目標價：US$${top1.tradePlan.target1.toFixed(2)} (+${top1.tradePlan.target1Pct}%)`);
 
-    if (backups.length > 0) {
-      lines.push(`📌 後備：${backups.map((b) => `${b.symbol}(${b.score}分)`).join('、')}`);
+      if (backups.length > 0) {
+        lines.push(`📌 後備：${backups.map((b) => `${b.symbol}(${b.score}分)`).join('、')}`);
+      }
     }
   }
 
@@ -164,7 +166,11 @@ export function buildPreMarketMessage(scan, holdings = [], rawHoldingsStr = '') 
   }
 
   lines.push('');
-  lines.push(`🔗 打開睇詳情（自動帶入持倉）：${targetUrl}`);
+  lines.push(
+    hasHoldings
+      ? `🔗 打開睇持倉詳情：${targetUrl}`
+      : `🔗 打開睇完整掃描與落單步驟：${targetUrl}`
+  );
   return lines.join('\n');
 }
 

@@ -819,8 +819,32 @@ export default function PortfolioTracker({
       )}
 
       {/* 1-Click Sync Holdings to Daily WhatsApp Watch */}
-      {positions.some((p) => !p.isDemo) && (() => {
+      {(() => {
         const realPositions = positions.filter((p) => !p.isDemo);
+        if (realPositions.length === 0) {
+          if (trades.length === 0) return null;
+          return (
+            <section className="rounded-2xl border border-indigo-200 bg-indigo-50/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="space-y-0.5">
+                <div className="text-xs font-bold text-indigo-950">
+                  📱 你已放晒所有持倉！記得更新 WhatsApp 通知切換返「推新股模式」
+                </div>
+                <div className="text-[11px] text-indigo-800">
+                  去 GitHub Secrets 刪除 <code className="font-mono font-bold">MY_HOLDINGS</code>（或改做 <code className="font-mono font-bold">NONE</code>），每晚 WhatsApp 就會自動恢復推介新股。
+                </div>
+              </div>
+              <a
+                href={`https://github.com/${settings.repoSlug}/settings/secrets/actions`}
+                target="_blank"
+                rel="noreferrer"
+                className="shrink-0 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-indigo-700 transition text-center"
+              >
+                去 GitHub 清空
+              </a>
+            </section>
+          );
+        }
+
         const syncCode = realPositions
           .map((p) => {
             const stop = Number(p.currentStopLoss || p.stopLoss || round2(p.entryPrice * 0.93));
@@ -833,7 +857,7 @@ export default function PortfolioTracker({
           <section className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-1">
               <div className="text-xs font-bold text-emerald-950">
-                📱 同步持倉到每晚 WhatsApp 自動盯盤（更新 GitHub Secret：`MY_HOLDINGS`）
+                📱 同步你呢 {realPositions.length} 隻持倉到每晚 WhatsApp 專注盯盤（更新 GitHub Secret：`MY_HOLDINGS`）
               </div>
               <div className="font-mono text-xs text-emerald-900 bg-white/90 border border-emerald-200 rounded-lg px-2.5 py-1.5 break-all">
                 {syncCode}

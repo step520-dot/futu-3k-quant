@@ -500,12 +500,16 @@ export default function App() {
           <PreMarketScan
             scanData={scanData}
             loading={loading}
+            positions={positions}
+            scanMap={scanMap}
+            liveQuotes={liveQuotes}
             availableCashUsd={availableCashUsd}
             openPositionsCount={positions.length}
             settings={settings}
             onRefresh={fetchScanJson}
             onSelectStock={setSelectedStock}
             onQuickLogBuy={handleQuickLogBuy}
+            onGoToPortfolio={() => setActiveTab('portfolio')}
           />
         )}
 
