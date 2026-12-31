@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-31T05:15:11.409Z",
-  "generatedAtHkt": "31/12/2026 13:15 HKT",
-  "usdHkd": 7.842,
+  "generatedAt": "2026-12-31T14:02:21.139Z",
+  "generatedAtHkt": "31/12/2026 22:02 HKT",
+  "usdHkd": 7.843,
   "defaultCapitalHkd": 3000,
-  "defaultCapitalUsd": 382.56,
+  "defaultCapitalUsd": 382.51,
   "marketRegime": {
     "status": "RED",
     "label": "紅燈・現金為王",
@@ -14,24 +14,24 @@
     "actionAdvice": "HK$3,000 本金無補充資金，保本最重要。今日暫停開新倉，只檢查現有持倉有否觸及止蝕線。",
     "indicators": {
       "qqq": {
-        "price": 669.63,
-        "changePct": -0.75,
+        "price": 667.54,
+        "changePct": -1.06,
         "ema20": 664.77,
         "ema50": 672.88,
         "aboveEma20": true,
         "aboveEma50": false
       },
       "spy": {
-        "price": 729.61,
-        "changePct": -0.9,
+        "price": 728.01,
+        "changePct": -1.12,
         "ema20": 727.01,
         "ema50": 734.6,
         "aboveEma20": true,
         "aboveEma50": false
       },
       "vix": {
-        "price": 16.82,
-        "changePct": 8.17,
+        "price": 17.82,
+        "changePct": 5.95,
         "level": "低波動"
       }
     }
@@ -51,12 +51,12 @@
       "name": "CrowdStrike",
       "sector": "高彈性動能",
       "fractionalEligible": true,
-      "price": 272.1,
+      "price": 274.49,
       "regularClose": 272.1,
       "prevClose": 263.13,
-      "dayChangePct": 3.41,
-      "preMarketPrice": null,
-      "preMarketChangePct": null,
+      "dayChangePct": 4.32,
+      "preMarketPrice": 274.49,
+      "preMarketChangePct": 0.88,
       "score": 97,
       "subscores": {
         "trend": 30,
@@ -74,35 +74,35 @@
         "macdSignal": 4.5479,
         "macdHistogram": 2.6996,
         "atr14": 13.05,
-        "atrPct": 4.8,
+        "atrPct": 4.75,
         "rvol": 1.03,
         "return20d": 16.8,
         "relativeStrength20d": 18.08,
         "high20d": 280.66,
-        "distToHigh20dPct": 3.05,
+        "distToHigh20dPct": 2.2,
         "earningsDaysAway": null
       },
       "tradePlan": {
-        "entryLow": 269.92,
-        "entryHigh": 274.28,
-        "stopLoss": 253.05,
+        "entryLow": 272.29,
+        "entryHigh": 276.69,
+        "stopLoss": 255.28,
         "stopLossPct": 7,
-        "stopLimitPrice": 251.78,
-        "stopLimitBuffer": 251.78,
-        "breakevenTrigger": 293.87,
-        "breakevenStop": 276.18,
-        "trailingTrigger": 312.92,
+        "stopLimitPrice": 254,
+        "stopLimitBuffer": 254,
+        "breakevenTrigger": 296.45,
+        "breakevenStop": 278.61,
+        "trailingTrigger": 315.66,
         "trailingDropPct": 6,
-        "target1": 314.01,
+        "target1": 316.75,
         "target1Pct": 15.4,
-        "target2": 333.06,
+        "target2": 335.96,
         "riskReward": 2.2
       },
       "futuPlanHalf": {
         "orderType": "fractional",
         "orderTypeLabel": "碎股 (<1股)",
-        "shares": 0.6956,
-        "investAmountUsd": 189.27,
+        "shares": 0.6895,
+        "investAmountUsd": 189.26,
         "estimatedBuyFeeUsd": 0.99,
         "estimatedRoundTripFeeUsd": 1.98,
         "roundTripFeePct": 1.05,
@@ -112,17 +112,17 @@
         "orderType": "whole",
         "orderTypeLabel": "整股 (≥1股)",
         "shares": 1,
-        "investAmountUsd": 272.1,
+        "investAmountUsd": 274.49,
         "estimatedBuyFeeUsd": 2,
         "estimatedRoundTripFeeUsd": 4,
-        "roundTripFeePct": 1.47,
+        "roundTripFeePct": 1.46,
         "feeAdvantageNote": "整股買入單邊約 US$1.99，建議保持中線波段持倉，避免頻繁換股。"
       },
       "reasons": [
         "現價企穩 20 日均線 ($250.2) 及 50 日均線 ($243.03) 上方，多頭排列清晰",
         "RSI(14) 報 64.12，處於健康強勢區間，動能足而未過熱",
         "近 20 日跑贏標普 500 約 +18.08%，屬於資金主攻強勢股",
-        "股價貼近 20 日高位 ($280.66)，具備向上突破勢頭"
+        "盤前溫和造好 (+0.88%)，買盤承接理想"
       ],
       "warnings": [],
       "chartData": [
@@ -549,1527 +549,21 @@
       ]
     },
     {
-      "symbol": "PLTR",
-      "name": "Palantir",
-      "sector": "高彈性動能",
-      "fractionalEligible": true,
-      "price": 212.92,
-      "regularClose": 212.92,
-      "prevClose": 208.53,
-      "dayChangePct": 2.11,
-      "preMarketPrice": null,
-      "preMarketChangePct": null,
-      "score": 93,
-      "subscores": {
-        "trend": 30,
-        "momentum": 21,
-        "catalyst": 22,
-        "riskFee": 20
-      },
-      "verdict": "AVOID",
-      "verdictLabel": "大市紅燈・忍手",
-      "indicators": {
-        "ema20": 194.8,
-        "ema50": 185.11,
-        "rsi14": 70.64,
-        "macd": 9.548,
-        "macdSignal": 7.285,
-        "macdHistogram": 2.263,
-        "atr14": 7.45,
-        "atrPct": 3.5,
-        "rvol": 1.2,
-        "return20d": 17.93,
-        "relativeStrength20d": 19.21,
-        "high20d": 216.19,
-        "distToHigh20dPct": 1.51,
-        "earningsDaysAway": null
-      },
-      "tradePlan": {
-        "entryLow": 211.22,
-        "entryHigh": 214.62,
-        "stopLoss": 199.51,
-        "stopLossPct": 6.3,
-        "stopLimitPrice": 198.51,
-        "stopLimitBuffer": 198.51,
-        "breakevenTrigger": 229.95,
-        "breakevenStop": 216.11,
-        "trailingTrigger": 244.86,
-        "trailingDropPct": 6,
-        "target1": 242.42,
-        "target1Pct": 13.85,
-        "target2": 255.83,
-        "riskReward": 2.2
-      },
-      "futuPlanHalf": {
-        "orderType": "fractional",
-        "orderTypeLabel": "碎股 (<1股)",
-        "shares": 0.889,
-        "investAmountUsd": 189.29,
-        "estimatedBuyFeeUsd": 0.99,
-        "estimatedRoundTripFeeUsd": 1.98,
-        "roundTripFeePct": 1.05,
-        "feeAdvantageNote": "碎股 (<1 股) 享 $0 佣金，平台費封頂 US$0.99，比整股平一半！"
-      },
-      "futuPlanFull": {
-        "orderType": "whole",
-        "orderTypeLabel": "整股 (≥1股)",
-        "shares": 1,
-        "investAmountUsd": 212.92,
-        "estimatedBuyFeeUsd": 2,
-        "estimatedRoundTripFeeUsd": 4,
-        "roundTripFeePct": 1.88,
-        "feeAdvantageNote": "整股買入單邊約 US$1.99，建議保持中線波段持倉，避免頻繁換股。"
-      },
-      "reasons": [
-        "現價企穩 20 日均線 ($194.8) 及 50 日均線 ($185.11) 上方，多頭排列清晰",
-        "近 20 日跑贏標普 500 約 +19.21%，屬於資金主攻強勢股",
-        "股價貼近 20 日高位 ($216.19)，具備向上突破勢頭",
-        "支援富途碎股 (<1 股) 免佣優惠，來回手續費僅約 US$1.98"
-      ],
-      "warnings": [],
-      "chartData": [
-        {
-          "date": "2026-10-06",
-          "close": 192.07,
-          "ema20": 184.11,
-          "ema50": 169.23,
-          "volume": 17651200
-        },
-        {
-          "date": "2026-10-07",
-          "close": 194.12,
-          "ema20": 185.07,
-          "ema50": 170.2,
-          "volume": 15729200
-        },
-        {
-          "date": "2026-10-08",
-          "close": 198.78,
-          "ema20": 186.37,
-          "ema50": 171.32,
-          "volume": 41865400
-        },
-        {
-          "date": "2026-10-09",
-          "close": 209.05,
-          "ema20": 188.53,
-          "ema50": 172.8,
-          "volume": 37622500
-        },
-        {
-          "date": "2026-10-12",
-          "close": 209,
-          "ema20": 190.48,
-          "ema50": 174.22,
-          "volume": 24308800
-        },
-        {
-          "date": "2026-10-13",
-          "close": 208.67,
-          "ema20": 192.21,
-          "ema50": 175.57,
-          "volume": 18535900
-        },
-        {
-          "date": "2026-10-14",
-          "close": 200.97,
-          "ema20": 193.05,
-          "ema50": 176.57,
-          "volume": 24263800
-        },
-        {
-          "date": "2026-10-15",
-          "close": 200.5,
-          "ema20": 193.76,
-          "ema50": 177.51,
-          "volume": 24781500
-        },
-        {
-          "date": "2026-10-16",
-          "close": 186.03,
-          "ema20": 193.02,
-          "ema50": 177.84,
-          "volume": 33354900
-        },
-        {
-          "date": "2026-10-19",
-          "close": 194.15,
-          "ema20": 193.13,
-          "ema50": 178.48,
-          "volume": 23934800
-        },
-        {
-          "date": "2026-10-20",
-          "close": 192.6,
-          "ema20": 193.08,
-          "ema50": 179.03,
-          "volume": 15095200
-        },
-        {
-          "date": "2026-10-21",
-          "close": 201.72,
-          "ema20": 193.9,
-          "ema50": 179.92,
-          "volume": 21398400
-        },
-        {
-          "date": "2026-10-22",
-          "close": 196.19,
-          "ema20": 194.12,
-          "ema50": 180.56,
-          "volume": 22933600
-        },
-        {
-          "date": "2026-10-23",
-          "close": 196.75,
-          "ema20": 194.37,
-          "ema50": 181.2,
-          "volume": 17668400
-        },
-        {
-          "date": "2026-10-26",
-          "close": 198.84,
-          "ema20": 194.8,
-          "ema50": 181.89,
-          "volume": 16380400
-        },
-        {
-          "date": "2026-10-27",
-          "close": 198.73,
-          "ema20": 195.17,
-          "ema50": 182.55,
-          "volume": 19907300
-        },
-        {
-          "date": "2026-10-28",
-          "close": 196.81,
-          "ema20": 195.33,
-          "ema50": 183.11,
-          "volume": 20821300
-        },
-        {
-          "date": "2026-10-29",
-          "close": 196.42,
-          "ema20": 195.43,
-          "ema50": 183.63,
-          "volume": 20102900
-        },
-        {
-          "date": "2026-10-30",
-          "close": 184.11,
-          "ema20": 194.35,
-          "ema50": 183.65,
-          "volume": 27070000
-        },
-        {
-          "date": "2026-11-02",
-          "close": 178.34,
-          "ema20": 192.83,
-          "ema50": 183.44,
-          "volume": 37183900
-        },
-        {
-          "date": "2026-11-03",
-          "close": 175.4,
-          "ema20": 191.17,
-          "ema50": 183.13,
-          "volume": 53062500
-        },
-        {
-          "date": "2026-11-04",
-          "close": 171.7,
-          "ema20": 189.31,
-          "ema50": 182.68,
-          "volume": 35044600
-        },
-        {
-          "date": "2026-11-05",
-          "close": 154.99,
-          "ema20": 186.04,
-          "ema50": 181.59,
-          "volume": 50014300
-        },
-        {
-          "date": "2026-11-06",
-          "close": 160.38,
-          "ema20": 183.6,
-          "ema50": 180.76,
-          "volume": 24335100
-        },
-        {
-          "date": "2026-11-09",
-          "close": 169.2,
-          "ema20": 182.23,
-          "ema50": 180.31,
-          "volume": 23856900
-        },
-        {
-          "date": "2026-11-10",
-          "close": 168.82,
-          "ema20": 180.95,
-          "ema50": 179.86,
-          "volume": 19588000
-        },
-        {
-          "date": "2026-11-11",
-          "close": 172.4,
-          "ema20": 180.14,
-          "ema50": 179.56,
-          "volume": 16119500
-        },
-        {
-          "date": "2026-11-12",
-          "close": 171.58,
-          "ema20": 179.32,
-          "ema50": 179.25,
-          "volume": 12458600
-        },
-        {
-          "date": "2026-11-13",
-          "close": 167.99,
-          "ema20": 178.24,
-          "ema50": 178.81,
-          "volume": 15233400
-        },
-        {
-          "date": "2026-11-16",
-          "close": 160.39,
-          "ema20": 176.54,
-          "ema50": 178.09,
-          "volume": 17766800
-        },
-        {
-          "date": "2026-11-17",
-          "close": 156.56,
-          "ema20": 174.64,
-          "ema50": 177.24,
-          "volume": 17552400
-        },
-        {
-          "date": "2026-11-18",
-          "close": 156.67,
-          "ema20": 172.93,
-          "ema50": 176.44,
-          "volume": 14922400
-        },
-        {
-          "date": "2026-11-19",
-          "close": 153.68,
-          "ema20": 171.1,
-          "ema50": 175.54,
-          "volume": 21382600
-        },
-        {
-          "date": "2026-11-20",
-          "close": 143.49,
-          "ema20": 168.47,
-          "ema50": 174.29,
-          "volume": 36629800
-        },
-        {
-          "date": "2026-11-23",
-          "close": 159.36,
-          "ema20": 167.6,
-          "ema50": 173.7,
-          "volume": 32072100
-        },
-        {
-          "date": "2026-11-24",
-          "close": 161.18,
-          "ema20": 166.99,
-          "ema50": 173.21,
-          "volume": 20703300
-        },
-        {
-          "date": "2026-11-25",
-          "close": 163.59,
-          "ema20": 166.66,
-          "ema50": 172.83,
-          "volume": 21486000
-        },
-        {
-          "date": "2026-11-27",
-          "close": 172.17,
-          "ema20": 167.19,
-          "ema50": 172.81,
-          "volume": 15054500
-        },
-        {
-          "date": "2026-11-30",
-          "close": 168.39,
-          "ema20": 167.3,
-          "ema50": 172.63,
-          "volume": 30043300
-        },
-        {
-          "date": "2026-12-01",
-          "close": 180.55,
-          "ema20": 168.56,
-          "ema50": 172.94,
-          "volume": 27195900
-        },
-        {
-          "date": "2026-12-02",
-          "close": 183.84,
-          "ema20": 170.02,
-          "ema50": 173.37,
-          "volume": 18289200
-        },
-        {
-          "date": "2026-12-03",
-          "close": 181.77,
-          "ema20": 171.14,
-          "ema50": 173.7,
-          "volume": 15447400
-        },
-        {
-          "date": "2026-12-04",
-          "close": 177.92,
-          "ema20": 171.78,
-          "ema50": 173.87,
-          "volume": 14798300
-        },
-        {
-          "date": "2026-12-07",
-          "close": 177.56,
-          "ema20": 172.33,
-          "ema50": 174.01,
-          "volume": 14255800
-        },
-        {
-          "date": "2026-12-08",
-          "close": 184.42,
-          "ema20": 173.49,
-          "ema50": 174.42,
-          "volume": 16700500
-        },
-        {
-          "date": "2026-12-09",
-          "close": 188.41,
-          "ema20": 174.91,
-          "ema50": 174.97,
-          "volume": 17085500
-        },
-        {
-          "date": "2026-12-10",
-          "close": 180.87,
-          "ema20": 175.47,
-          "ema50": 175.2,
-          "volume": 17903100
-        },
-        {
-          "date": "2026-12-11",
-          "close": 179.83,
-          "ema20": 175.89,
-          "ema50": 175.38,
-          "volume": 18631400
-        },
-        {
-          "date": "2026-12-14",
-          "close": 175.89,
-          "ema20": 175.89,
-          "ema50": 175.4,
-          "volume": 16933300
-        },
-        {
-          "date": "2026-12-15",
-          "close": 177.96,
-          "ema20": 176.09,
-          "ema50": 175.5,
-          "volume": 12795800
-        },
-        {
-          "date": "2026-12-16",
-          "close": 182.96,
-          "ema20": 176.74,
-          "ema50": 175.79,
-          "volume": 17660500
-        },
-        {
-          "date": "2026-12-17",
-          "close": 194.8,
-          "ema20": 178.46,
-          "ema50": 176.54,
-          "volume": 20325200
-        },
-        {
-          "date": "2026-12-18",
-          "close": 204.26,
-          "ema20": 180.92,
-          "ema50": 177.63,
-          "volume": 42226300
-        },
-        {
-          "date": "2026-12-21",
-          "close": 207.04,
-          "ema20": 183.41,
-          "ema50": 178.78,
-          "volume": 21479900
-        },
-        {
-          "date": "2026-12-22",
-          "close": 205.75,
-          "ema20": 185.53,
-          "ema50": 179.84,
-          "volume": 18902500
-        },
-        {
-          "date": "2026-12-23",
-          "close": 207.83,
-          "ema20": 187.66,
-          "ema50": 180.94,
-          "volume": 18211400
-        },
-        {
-          "date": "2026-12-24",
-          "close": 208.16,
-          "ema20": 189.61,
-          "ema50": 182,
-          "volume": 7639900
-        },
-        {
-          "date": "2026-12-28",
-          "close": 206.82,
-          "ema20": 191.25,
-          "ema50": 182.98,
-          "volume": 13038200
-        },
-        {
-          "date": "2026-12-29",
-          "close": 208.53,
-          "ema20": 192.89,
-          "ema50": 183.98,
-          "volume": 11413500
-        },
-        {
-          "date": "2026-12-30",
-          "close": 212.92,
-          "ema20": 194.8,
-          "ema50": 185.11,
-          "volume": 21601500
-        }
-      ]
-    },
-    {
-      "symbol": "AMZN",
-      "name": "亞馬遜",
-      "sector": "科技巨頭",
-      "fractionalEligible": true,
-      "price": 271.84,
-      "regularClose": 271.84,
-      "prevClose": 273.99,
-      "dayChangePct": -0.78,
-      "preMarketPrice": null,
-      "preMarketChangePct": null,
-      "score": 90,
-      "subscores": {
-        "trend": 30,
-        "momentum": 25,
-        "catalyst": 15,
-        "riskFee": 20
-      },
-      "verdict": "AVOID",
-      "verdictLabel": "大市紅燈・忍手",
-      "indicators": {
-        "ema20": 264.66,
-        "ema50": 260.17,
-        "rsi14": 60.42,
-        "macd": 4.5745,
-        "macdSignal": 2.874,
-        "macdHistogram": 1.7004,
-        "atr14": 6.49,
-        "atrPct": 2.39,
-        "rvol": 0.66,
-        "return20d": 3.57,
-        "relativeStrength20d": 4.85,
-        "high20d": 275.6,
-        "distToHigh20dPct": 1.36,
-        "earningsDaysAway": null
-      },
-      "tradePlan": {
-        "entryLow": 269.67,
-        "entryHigh": 274.01,
-        "stopLoss": 260.15,
-        "stopLossPct": 4.3,
-        "stopLimitPrice": 258.85,
-        "stopLimitBuffer": 258.85,
-        "breakevenTrigger": 293.59,
-        "breakevenStop": 275.92,
-        "trailingTrigger": 312.62,
-        "trailingDropPct": 6,
-        "target1": 297.56,
-        "target1Pct": 9.46,
-        "target2": 309.25,
-        "riskReward": 2.2
-      },
-      "futuPlanHalf": {
-        "orderType": "fractional",
-        "orderTypeLabel": "碎股 (<1股)",
-        "shares": 0.6963,
-        "investAmountUsd": 189.28,
-        "estimatedBuyFeeUsd": 0.99,
-        "estimatedRoundTripFeeUsd": 1.98,
-        "roundTripFeePct": 1.05,
-        "feeAdvantageNote": "碎股 (<1 股) 享 $0 佣金，平台費封頂 US$0.99，比整股平一半！"
-      },
-      "futuPlanFull": {
-        "orderType": "whole",
-        "orderTypeLabel": "整股 (≥1股)",
-        "shares": 1,
-        "investAmountUsd": 271.84,
-        "estimatedBuyFeeUsd": 2,
-        "estimatedRoundTripFeeUsd": 4,
-        "roundTripFeePct": 1.47,
-        "feeAdvantageNote": "整股買入單邊約 US$1.99，建議保持中線波段持倉，避免頻繁換股。"
-      },
-      "reasons": [
-        "現價企穩 20 日均線 ($264.66) 及 50 日均線 ($260.17) 上方，多頭排列清晰",
-        "RSI(14) 報 60.42，處於健康強勢區間，動能足而未過熱",
-        "近 20 日跑贏標普 500 約 +4.85%，屬於資金主攻強勢股",
-        "股價貼近 20 日高位 ($275.6)，具備向上突破勢頭"
-      ],
-      "warnings": [],
-      "chartData": [
-        {
-          "date": "2026-10-06",
-          "close": 256.29,
-          "ema20": 252.17,
-          "ema50": 252.76,
-          "volume": 34120800
-        },
-        {
-          "date": "2026-10-07",
-          "close": 259.92,
-          "ema20": 252.91,
-          "ema50": 253.04,
-          "volume": 36225800
-        },
-        {
-          "date": "2026-10-08",
-          "close": 254.06,
-          "ema20": 253.02,
-          "ema50": 253.08,
-          "volume": 38649900
-        },
-        {
-          "date": "2026-10-09",
-          "close": 262.43,
-          "ema20": 253.92,
-          "ema50": 253.45,
-          "volume": 34770000
-        },
-        {
-          "date": "2026-10-12",
-          "close": 259.53,
-          "ema20": 254.45,
-          "ema50": 253.69,
-          "volume": 26577900
-        },
-        {
-          "date": "2026-10-13",
-          "close": 258.58,
-          "ema20": 254.84,
-          "ema50": 253.88,
-          "volume": 25299500
-        },
-        {
-          "date": "2026-10-14",
-          "close": 254.08,
-          "ema20": 254.77,
-          "ema50": 253.89,
-          "volume": 34821000
-        },
-        {
-          "date": "2026-10-15",
-          "close": 254.76,
-          "ema20": 254.77,
-          "ema50": 253.92,
-          "volume": 34564200
-        },
-        {
-          "date": "2026-10-16",
-          "close": 250,
-          "ema20": 254.32,
-          "ema50": 253.77,
-          "volume": 40427300
-        },
-        {
-          "date": "2026-10-19",
-          "close": 262.45,
-          "ema20": 255.09,
-          "ema50": 254.11,
-          "volume": 56188800
-        },
-        {
-          "date": "2026-10-20",
-          "close": 262.63,
-          "ema20": 255.81,
-          "ema50": 254.44,
-          "volume": 34927200
-        },
-        {
-          "date": "2026-10-21",
-          "close": 262.37,
-          "ema20": 256.43,
-          "ema50": 254.75,
-          "volume": 31214700
-        },
-        {
-          "date": "2026-10-22",
-          "close": 250.38,
-          "ema20": 255.86,
-          "ema50": 254.58,
-          "volume": 48814000
-        },
-        {
-          "date": "2026-10-23",
-          "close": 248,
-          "ema20": 255.11,
-          "ema50": 254.32,
-          "volume": 25569000
-        },
-        {
-          "date": "2026-10-26",
-          "close": 249.09,
-          "ema20": 254.54,
-          "ema50": 254.12,
-          "volume": 32696400
-        },
-        {
-          "date": "2026-10-27",
-          "close": 253.1,
-          "ema20": 254.4,
-          "ema50": 254.08,
-          "volume": 34477800
-        },
-        {
-          "date": "2026-10-28",
-          "close": 254.6,
-          "ema20": 254.42,
-          "ema50": 254.1,
-          "volume": 34915900
-        },
-        {
-          "date": "2026-10-29",
-          "close": 243.79,
-          "ema20": 253.41,
-          "ema50": 253.69,
-          "volume": 85234400
-        },
-        {
-          "date": "2026-10-30",
-          "close": 240.35,
-          "ema20": 252.16,
-          "ema50": 253.17,
-          "volume": 104894700
-        },
-        {
-          "date": "2026-11-02",
-          "close": 245.63,
-          "ema20": 251.54,
-          "ema50": 252.88,
-          "volume": 58348000
-        },
-        {
-          "date": "2026-11-03",
-          "close": 250.69,
-          "ema20": 251.46,
-          "ema50": 252.79,
-          "volume": 37853500
-        },
-        {
-          "date": "2026-11-04",
-          "close": 266.03,
-          "ema20": 252.85,
-          "ema50": 253.31,
-          "volume": 93162200
-        },
-        {
-          "date": "2026-11-05",
-          "close": 260.21,
-          "ema20": 253.55,
-          "ema50": 253.58,
-          "volume": 85796800
-        },
-        {
-          "date": "2026-11-06",
-          "close": 259.3,
-          "ema20": 254.1,
-          "ema50": 253.8,
-          "volume": 42571500
-        },
-        {
-          "date": "2026-11-09",
-          "close": 266.93,
-          "ema20": 255.32,
-          "ema50": 254.32,
-          "volume": 51523200
-        },
-        {
-          "date": "2026-11-10",
-          "close": 270.87,
-          "ema20": 256.8,
-          "ema50": 254.97,
-          "volume": 38968300
-        },
-        {
-          "date": "2026-11-11",
-          "close": 266.17,
-          "ema20": 257.69,
-          "ema50": 255.41,
-          "volume": 37943300
-        },
-        {
-          "date": "2026-11-12",
-          "close": 267.44,
-          "ema20": 258.62,
-          "ema50": 255.88,
-          "volume": 34501500
-        },
-        {
-          "date": "2026-11-13",
-          "close": 266.66,
-          "ema20": 259.39,
-          "ema50": 256.3,
-          "volume": 31148500
-        },
-        {
-          "date": "2026-11-16",
-          "close": 257.75,
-          "ema20": 259.23,
-          "ema50": 256.36,
-          "volume": 48054200
-        },
-        {
-          "date": "2026-11-17",
-          "close": 257.89,
-          "ema20": 259.1,
-          "ema50": 256.42,
-          "volume": 38685200
-        },
-        {
-          "date": "2026-11-18",
-          "close": 267.74,
-          "ema20": 259.93,
-          "ema50": 256.86,
-          "volume": 41289500
-        },
-        {
-          "date": "2026-11-19",
-          "close": 257.37,
-          "ema20": 259.68,
-          "ema50": 256.88,
-          "volume": 53117900
-        },
-        {
-          "date": "2026-11-20",
-          "close": 246.82,
-          "ema20": 258.46,
-          "ema50": 256.49,
-          "volume": 74362600
-        },
-        {
-          "date": "2026-11-23",
-          "close": 255.39,
-          "ema20": 258.16,
-          "ema50": 256.44,
-          "volume": 53277400
-        },
-        {
-          "date": "2026-11-24",
-          "close": 252.29,
-          "ema20": 257.61,
-          "ema50": 256.28,
-          "volume": 33920700
-        },
-        {
-          "date": "2026-11-25",
-          "close": 244.43,
-          "ema20": 256.35,
-          "ema50": 255.82,
-          "volume": 62479500
-        },
-        {
-          "date": "2026-11-27",
-          "close": 254.12,
-          "ema20": 256.14,
-          "ema50": 255.75,
-          "volume": 27263100
-        },
-        {
-          "date": "2026-11-30",
-          "close": 258.74,
-          "ema20": 256.39,
-          "ema50": 255.87,
-          "volume": 45768400
-        },
-        {
-          "date": "2026-12-01",
-          "close": 262.48,
-          "ema20": 256.97,
-          "ema50": 256.13,
-          "volume": 56756400
-        },
-        {
-          "date": "2026-12-02",
-          "close": 262.47,
-          "ema20": 257.49,
-          "ema50": 256.38,
-          "volume": 56888500
-        },
-        {
-          "date": "2026-12-03",
-          "close": 258.78,
-          "ema20": 257.61,
-          "ema50": 256.47,
-          "volume": 34739100
-        },
-        {
-          "date": "2026-12-04",
-          "close": 254.52,
-          "ema20": 257.32,
-          "ema50": 256.39,
-          "volume": 37754900
-        },
-        {
-          "date": "2026-12-07",
-          "close": 255.26,
-          "ema20": 257.12,
-          "ema50": 256.35,
-          "volume": 30139500
-        },
-        {
-          "date": "2026-12-08",
-          "close": 259.43,
-          "ema20": 257.34,
-          "ema50": 256.47,
-          "volume": 30973200
-        },
-        {
-          "date": "2026-12-09",
-          "close": 257.55,
-          "ema20": 257.36,
-          "ema50": 256.51,
-          "volume": 28756900
-        },
-        {
-          "date": "2026-12-10",
-          "close": 249.89,
-          "ema20": 256.65,
-          "ema50": 256.25,
-          "volume": 35438600
-        },
-        {
-          "date": "2026-12-11",
-          "close": 252.39,
-          "ema20": 256.24,
-          "ema50": 256.1,
-          "volume": 36229300
-        },
-        {
-          "date": "2026-12-14",
-          "close": 253.28,
-          "ema20": 255.96,
-          "ema50": 255.99,
-          "volume": 38395900
-        },
-        {
-          "date": "2026-12-15",
-          "close": 250.87,
-          "ema20": 255.48,
-          "ema50": 255.79,
-          "volume": 37430000
-        },
-        {
-          "date": "2026-12-16",
-          "close": 250.29,
-          "ema20": 254.98,
-          "ema50": 255.57,
-          "volume": 49620500
-        },
-        {
-          "date": "2026-12-17",
-          "close": 259.43,
-          "ema20": 255.41,
-          "ema50": 255.73,
-          "volume": 47635400
-        },
-        {
-          "date": "2026-12-18",
-          "close": 264.38,
-          "ema20": 256.26,
-          "ema50": 256.06,
-          "volume": 89707700
-        },
-        {
-          "date": "2026-12-21",
-          "close": 269.62,
-          "ema20": 257.53,
-          "ema50": 256.6,
-          "volume": 42072900
-        },
-        {
-          "date": "2026-12-22",
-          "close": 272.83,
-          "ema20": 258.99,
-          "ema50": 257.23,
-          "volume": 40069000
-        },
-        {
-          "date": "2026-12-23",
-          "close": 273.24,
-          "ema20": 260.35,
-          "ema50": 257.86,
-          "volume": 22886800
-        },
-        {
-          "date": "2026-12-24",
-          "close": 274.21,
-          "ema20": 261.67,
-          "ema50": 258.5,
-          "volume": 13949800
-        },
-        {
-          "date": "2026-12-28",
-          "close": 274.04,
-          "ema20": 262.85,
-          "ema50": 259.11,
-          "volume": 21316400
-        },
-        {
-          "date": "2026-12-29",
-          "close": 273.99,
-          "ema20": 263.91,
-          "ema50": 259.69,
-          "volume": 18779100
-        },
-        {
-          "date": "2026-12-30",
-          "close": 271.84,
-          "ema20": 264.66,
-          "ema50": 260.17,
-          "volume": 25236700
-        }
-      ]
-    },
-    {
-      "symbol": "APP",
-      "name": "AppLovin",
-      "sector": "高彈性動能",
-      "fractionalEligible": true,
-      "price": 495.14,
-      "regularClose": 495.14,
-      "prevClose": 493.94,
-      "dayChangePct": 0.24,
-      "preMarketPrice": null,
-      "preMarketChangePct": null,
-      "score": 90,
-      "subscores": {
-        "trend": 30,
-        "momentum": 25,
-        "catalyst": 15,
-        "riskFee": 20
-      },
-      "verdict": "AVOID",
-      "verdictLabel": "大市紅燈・忍手",
-      "indicators": {
-        "ema20": 459.78,
-        "ema50": 410.29,
-        "rsi14": 68.97,
-        "macd": 32.5692,
-        "macdSignal": 31.6927,
-        "macdHistogram": 0.8766,
-        "atr14": 21.16,
-        "atrPct": 4.27,
-        "rvol": 0.49,
-        "return20d": 15.74,
-        "relativeStrength20d": 17.02,
-        "high20d": 509.68,
-        "distToHigh20dPct": 2.85,
-        "earningsDaysAway": null
-      },
-      "tradePlan": {
-        "entryLow": 491.18,
-        "entryHigh": 499.1,
-        "stopLoss": 460.48,
-        "stopLossPct": 7,
-        "stopLimitPrice": 458.18,
-        "stopLimitBuffer": 458.18,
-        "breakevenTrigger": 534.75,
-        "breakevenStop": 502.57,
-        "trailingTrigger": 569.41,
-        "trailingDropPct": 6,
-        "target1": 571.39,
-        "target1Pct": 15.4,
-        "target2": 606.05,
-        "riskReward": 2.2
-      },
-      "futuPlanHalf": {
-        "orderType": "fractional",
-        "orderTypeLabel": "碎股 (<1股)",
-        "shares": 0.3823,
-        "investAmountUsd": 189.29,
-        "estimatedBuyFeeUsd": 0.99,
-        "estimatedRoundTripFeeUsd": 1.98,
-        "roundTripFeePct": 1.05,
-        "feeAdvantageNote": "碎股 (<1 股) 享 $0 佣金，平台費封頂 US$0.99，比整股平一半！"
-      },
-      "futuPlanFull": {
-        "orderType": "fractional",
-        "orderTypeLabel": "碎股 (<1股)",
-        "shares": 0.7686,
-        "investAmountUsd": 380.56,
-        "estimatedBuyFeeUsd": 0.99,
-        "estimatedRoundTripFeeUsd": 1.98,
-        "roundTripFeePct": 0.52,
-        "feeAdvantageNote": "碎股 (<1 股) 享 $0 佣金，平台費封頂 US$0.99，比整股平一半！"
-      },
-      "reasons": [
-        "現價企穩 20 日均線 ($459.78) 及 50 日均線 ($410.29) 上方，多頭排列清晰",
-        "RSI(14) 報 68.97，處於健康強勢區間，動能足而未過熱",
-        "近 20 日跑贏標普 500 約 +17.02%，屬於資金主攻強勢股",
-        "股價貼近 20 日高位 ($509.68)，具備向上突破勢頭"
-      ],
-      "warnings": [],
-      "chartData": [
-        {
-          "date": "2026-10-06",
-          "close": 278.78,
-          "ema20": 303.39,
-          "ema50": 343.25,
-          "volume": 4363000
-        },
-        {
-          "date": "2026-10-07",
-          "close": 281.29,
-          "ema20": 301.29,
-          "ema50": 340.82,
-          "volume": 3528000
-        },
-        {
-          "date": "2026-10-08",
-          "close": 280.12,
-          "ema20": 299.27,
-          "ema50": 338.44,
-          "volume": 6124800
-        },
-        {
-          "date": "2026-10-09",
-          "close": 277.04,
-          "ema20": 297.15,
-          "ema50": 336.03,
-          "volume": 3310800
-        },
-        {
-          "date": "2026-10-12",
-          "close": 270.87,
-          "ema20": 294.65,
-          "ema50": 333.48,
-          "volume": 3712100
-        },
-        {
-          "date": "2026-10-13",
-          "close": 272.28,
-          "ema20": 292.52,
-          "ema50": 331.08,
-          "volume": 3830900
-        },
-        {
-          "date": "2026-10-14",
-          "close": 262.19,
-          "ema20": 289.63,
-          "ema50": 328.38,
-          "volume": 4348300
-        },
-        {
-          "date": "2026-10-15",
-          "close": 279.29,
-          "ema20": 288.65,
-          "ema50": 326.45,
-          "volume": 4371200
-        },
-        {
-          "date": "2026-10-16",
-          "close": 266.13,
-          "ema20": 286.5,
-          "ema50": 324.09,
-          "volume": 3509100
-        },
-        {
-          "date": "2026-10-19",
-          "close": 269.12,
-          "ema20": 284.85,
-          "ema50": 321.93,
-          "volume": 2908000
-        },
-        {
-          "date": "2026-10-20",
-          "close": 272.46,
-          "ema20": 283.67,
-          "ema50": 319.99,
-          "volume": 2448300
-        },
-        {
-          "date": "2026-10-21",
-          "close": 267.9,
-          "ema20": 282.17,
-          "ema50": 317.95,
-          "volume": 2722300
-        },
-        {
-          "date": "2026-10-22",
-          "close": 264.28,
-          "ema20": 280.46,
-          "ema50": 315.84,
-          "volume": 2853200
-        },
-        {
-          "date": "2026-10-23",
-          "close": 260.25,
-          "ema20": 278.54,
-          "ema50": 313.66,
-          "volume": 2348400
-        },
-        {
-          "date": "2026-10-26",
-          "close": 260.74,
-          "ema20": 276.84,
-          "ema50": 311.59,
-          "volume": 2197600
-        },
-        {
-          "date": "2026-10-27",
-          "close": 262.82,
-          "ema20": 275.51,
-          "ema50": 309.67,
-          "volume": 2261400
-        },
-        {
-          "date": "2026-10-28",
-          "close": 259.97,
-          "ema20": 274.03,
-          "ema50": 307.73,
-          "volume": 2257500
-        },
-        {
-          "date": "2026-10-29",
-          "close": 254.91,
-          "ema20": 272.21,
-          "ema50": 305.65,
-          "volume": 3914500
-        },
-        {
-          "date": "2026-10-30",
-          "close": 228.5,
-          "ema20": 268.04,
-          "ema50": 302.63,
-          "volume": 9141800
-        },
-        {
-          "date": "2026-11-02",
-          "close": 228.85,
-          "ema20": 264.31,
-          "ema50": 299.74,
-          "volume": 5216100
-        },
-        {
-          "date": "2026-11-03",
-          "close": 245.51,
-          "ema20": 262.52,
-          "ema50": 297.61,
-          "volume": 4798400
-        },
-        {
-          "date": "2026-11-04",
-          "close": 271.75,
-          "ema20": 263.4,
-          "ema50": 296.6,
-          "volume": 14528300
-        },
-        {
-          "date": "2026-11-05",
-          "close": 356.1,
-          "ema20": 272.23,
-          "ema50": 298.93,
-          "volume": 22224300
-        },
-        {
-          "date": "2026-11-06",
-          "close": 391.22,
-          "ema20": 283.56,
-          "ema50": 302.55,
-          "volume": 11710900
-        },
-        {
-          "date": "2026-11-09",
-          "close": 410,
-          "ema20": 295.6,
-          "ema50": 306.76,
-          "volume": 7516600
-        },
-        {
-          "date": "2026-11-10",
-          "close": 395.51,
-          "ema20": 305.12,
-          "ema50": 310.24,
-          "volume": 5445400
-        },
-        {
-          "date": "2026-11-11",
-          "close": 404.77,
-          "ema20": 314.61,
-          "ema50": 313.95,
-          "volume": 4675800
-        },
-        {
-          "date": "2026-11-12",
-          "close": 393.68,
-          "ema20": 322.14,
-          "ema50": 317.08,
-          "volume": 3061800
-        },
-        {
-          "date": "2026-11-13",
-          "close": 409.1,
-          "ema20": 330.42,
-          "ema50": 320.68,
-          "volume": 3429200
-        },
-        {
-          "date": "2026-11-16",
-          "close": 415.22,
-          "ema20": 338.5,
-          "ema50": 324.39,
-          "volume": 4548200
-        },
-        {
-          "date": "2026-11-17",
-          "close": 398.94,
-          "ema20": 344.25,
-          "ema50": 327.32,
-          "volume": 4577300
-        },
-        {
-          "date": "2026-11-18",
-          "close": 390.91,
-          "ema20": 348.7,
-          "ema50": 329.81,
-          "volume": 2946500
-        },
-        {
-          "date": "2026-11-19",
-          "close": 379.02,
-          "ema20": 351.58,
-          "ema50": 331.74,
-          "volume": 3398800
-        },
-        {
-          "date": "2026-11-20",
-          "close": 348.29,
-          "ema20": 351.27,
-          "ema50": 332.39,
-          "volume": 4666100
-        },
-        {
-          "date": "2026-11-23",
-          "close": 373.92,
-          "ema20": 353.43,
-          "ema50": 334.02,
-          "volume": 4301600
-        },
-        {
-          "date": "2026-11-24",
-          "close": 381.11,
-          "ema20": 356.06,
-          "ema50": 335.86,
-          "volume": 4207100
-        },
-        {
-          "date": "2026-11-25",
-          "close": 378.95,
-          "ema20": 358.24,
-          "ema50": 337.55,
-          "volume": 4528400
-        },
-        {
-          "date": "2026-11-27",
-          "close": 399.21,
-          "ema20": 362.15,
-          "ema50": 339.97,
-          "volume": 2417900
-        },
-        {
-          "date": "2026-11-30",
-          "close": 408.9,
-          "ema20": 366.6,
-          "ema50": 342.67,
-          "volume": 8080400
-        },
-        {
-          "date": "2026-12-01",
-          "close": 427.82,
-          "ema20": 372.43,
-          "ema50": 346.01,
-          "volume": 5287700
-        },
-        {
-          "date": "2026-12-02",
-          "close": 422.37,
-          "ema20": 377.19,
-          "ema50": 349.01,
-          "volume": 2678200
-        },
-        {
-          "date": "2026-12-03",
-          "close": 400.83,
-          "ema20": 379.44,
-          "ema50": 351.04,
-          "volume": 4193900
-        },
-        {
-          "date": "2026-12-04",
-          "close": 387.49,
-          "ema20": 380.2,
-          "ema50": 352.47,
-          "volume": 4650700
-        },
-        {
-          "date": "2026-12-07",
-          "close": 389.04,
-          "ema20": 381.05,
-          "ema50": 353.9,
-          "volume": 6985800
-        },
-        {
-          "date": "2026-12-08",
-          "close": 433.38,
-          "ema20": 386.03,
-          "ema50": 357.02,
-          "volume": 10710500
-        },
-        {
-          "date": "2026-12-09",
-          "close": 437,
-          "ema20": 390.88,
-          "ema50": 360.16,
-          "volume": 4826400
-        },
-        {
-          "date": "2026-12-10",
-          "close": 438.37,
-          "ema20": 395.41,
-          "ema50": 363.22,
-          "volume": 6124900
-        },
-        {
-          "date": "2026-12-11",
-          "close": 448.53,
-          "ema20": 400.47,
-          "ema50": 366.57,
-          "volume": 4812300
-        },
-        {
-          "date": "2026-12-14",
-          "close": 431.93,
-          "ema20": 403.46,
-          "ema50": 369.13,
-          "volume": 5830900
-        },
-        {
-          "date": "2026-12-15",
-          "close": 432.54,
-          "ema20": 406.23,
-          "ema50": 371.62,
-          "volume": 5171300
-        },
-        {
-          "date": "2026-12-16",
-          "close": 448.21,
-          "ema20": 410.23,
-          "ema50": 374.62,
-          "volume": 6657200
-        },
-        {
-          "date": "2026-12-17",
-          "close": 450.08,
-          "ema20": 414.03,
-          "ema50": 377.58,
-          "volume": 4198700
-        },
-        {
-          "date": "2026-12-18",
-          "close": 491.71,
-          "ema20": 421.42,
-          "ema50": 382.06,
-          "volume": 13330100
-        },
-        {
-          "date": "2026-12-21",
-          "close": 496.16,
-          "ema20": 428.54,
-          "ema50": 386.53,
-          "volume": 4928800
-        },
-        {
-          "date": "2026-12-22",
-          "close": 497.6,
-          "ema20": 435.12,
-          "ema50": 390.89,
-          "volume": 4748600
-        },
-        {
-          "date": "2026-12-23",
-          "close": 496.49,
-          "ema20": 440.96,
-          "ema50": 395.03,
-          "volume": 3941000
-        },
-        {
-          "date": "2026-12-24",
-          "close": 505.65,
-          "ema20": 447.12,
-          "ema50": 399.37,
-          "volume": 2168200
-        },
-        {
-          "date": "2026-12-28",
-          "close": 499.06,
-          "ema20": 452.07,
-          "ema50": 403.28,
-          "volume": 2316000
-        },
-        {
-          "date": "2026-12-29",
-          "close": 493.94,
-          "ema20": 456.06,
-          "ema50": 406.83,
-          "volume": 2858600
-        },
-        {
-          "date": "2026-12-30",
-          "close": 495.14,
-          "ema20": 459.78,
-          "ema50": 410.29,
-          "volume": 2597700
-        }
-      ]
-    },
-    {
       "symbol": "AVGO",
       "name": "博通",
       "sector": "AI晶片",
       "fractionalEligible": true,
-      "price": 393.69,
+      "price": 391,
       "regularClose": 393.69,
       "prevClose": 397.98,
-      "dayChangePct": -1.08,
-      "preMarketPrice": null,
-      "preMarketChangePct": null,
-      "score": 86,
+      "dayChangePct": -1.75,
+      "preMarketPrice": 391,
+      "preMarketChangePct": -0.68,
+      "score": 90,
       "subscores": {
         "trend": 30,
         "momentum": 25,
-        "catalyst": 11,
+        "catalyst": 15,
         "riskFee": 20
       },
       "verdict": "AVOID",
@@ -2082,35 +576,35 @@
         "macdSignal": 14.7922,
         "macdHistogram": 3.8931,
         "atr14": 16.1,
-        "atrPct": 4.09,
+        "atrPct": 4.12,
         "rvol": 0.5,
         "return20d": 15.16,
         "relativeStrength20d": 16.44,
         "high20d": 405.65,
-        "distToHigh20dPct": 2.95,
+        "distToHigh20dPct": 3.61,
         "earningsDaysAway": null
       },
       "tradePlan": {
-        "entryLow": 390.54,
-        "entryHigh": 396.84,
-        "stopLoss": 366.13,
+        "entryLow": 387.87,
+        "entryHigh": 394.13,
+        "stopLoss": 363.63,
         "stopLossPct": 7,
-        "stopLimitPrice": 364.3,
-        "stopLimitBuffer": 364.3,
-        "breakevenTrigger": 425.19,
-        "breakevenStop": 399.6,
-        "trailingTrigger": 452.74,
+        "stopLimitPrice": 361.81,
+        "stopLimitBuffer": 361.81,
+        "breakevenTrigger": 422.28,
+        "breakevenStop": 396.86,
+        "trailingTrigger": 449.65,
         "trailingDropPct": 6,
-        "target1": 454.32,
+        "target1": 451.21,
         "target1Pct": 15.4,
-        "target2": 481.88,
+        "target2": 478.58,
         "riskReward": 2.2
       },
       "futuPlanHalf": {
         "orderType": "fractional",
         "orderTypeLabel": "碎股 (<1股)",
-        "shares": 0.4808,
-        "investAmountUsd": 189.29,
+        "shares": 0.484,
+        "investAmountUsd": 189.24,
         "estimatedBuyFeeUsd": 0.99,
         "estimatedRoundTripFeeUsd": 1.98,
         "roundTripFeePct": 1.05,
@@ -2119,8 +613,8 @@
       "futuPlanFull": {
         "orderType": "fractional",
         "orderTypeLabel": "碎股 (<1股)",
-        "shares": 0.9666,
-        "investAmountUsd": 380.54,
+        "shares": 0.9732,
+        "investAmountUsd": 380.52,
         "estimatedBuyFeeUsd": 0.99,
         "estimatedRoundTripFeeUsd": 1.98,
         "roundTripFeePct": 0.52,
@@ -2557,21 +1051,1025 @@
       ]
     },
     {
+      "symbol": "AMZN",
+      "name": "亞馬遜",
+      "sector": "科技巨頭",
+      "fractionalEligible": true,
+      "price": 270.76,
+      "regularClose": 271.84,
+      "prevClose": 273.99,
+      "dayChangePct": -1.18,
+      "preMarketPrice": 270.76,
+      "preMarketChangePct": -0.4,
+      "score": 90,
+      "subscores": {
+        "trend": 30,
+        "momentum": 25,
+        "catalyst": 15,
+        "riskFee": 20
+      },
+      "verdict": "AVOID",
+      "verdictLabel": "大市紅燈・忍手",
+      "indicators": {
+        "ema20": 264.66,
+        "ema50": 260.17,
+        "rsi14": 60.42,
+        "macd": 4.5745,
+        "macdSignal": 2.874,
+        "macdHistogram": 1.7004,
+        "atr14": 6.49,
+        "atrPct": 2.4,
+        "rvol": 0.66,
+        "return20d": 3.57,
+        "relativeStrength20d": 4.85,
+        "high20d": 275.6,
+        "distToHigh20dPct": 1.76,
+        "earningsDaysAway": null
+      },
+      "tradePlan": {
+        "entryLow": 268.59,
+        "entryHigh": 272.93,
+        "stopLoss": 259.07,
+        "stopLossPct": 4.32,
+        "stopLimitPrice": 257.77,
+        "stopLimitBuffer": 257.77,
+        "breakevenTrigger": 292.42,
+        "breakevenStop": 274.82,
+        "trailingTrigger": 311.37,
+        "trailingDropPct": 6,
+        "target1": 296.48,
+        "target1Pct": 9.5,
+        "target2": 308.17,
+        "riskReward": 2.2
+      },
+      "futuPlanHalf": {
+        "orderType": "fractional",
+        "orderTypeLabel": "碎股 (<1股)",
+        "shares": 0.699,
+        "investAmountUsd": 189.26,
+        "estimatedBuyFeeUsd": 0.99,
+        "estimatedRoundTripFeeUsd": 1.98,
+        "roundTripFeePct": 1.05,
+        "feeAdvantageNote": "碎股 (<1 股) 享 $0 佣金，平台費封頂 US$0.99，比整股平一半！"
+      },
+      "futuPlanFull": {
+        "orderType": "whole",
+        "orderTypeLabel": "整股 (≥1股)",
+        "shares": 1,
+        "investAmountUsd": 270.76,
+        "estimatedBuyFeeUsd": 2,
+        "estimatedRoundTripFeeUsd": 4,
+        "roundTripFeePct": 1.48,
+        "feeAdvantageNote": "整股買入單邊約 US$1.99，建議保持中線波段持倉，避免頻繁換股。"
+      },
+      "reasons": [
+        "現價企穩 20 日均線 ($264.66) 及 50 日均線 ($260.17) 上方，多頭排列清晰",
+        "RSI(14) 報 60.42，處於健康強勢區間，動能足而未過熱",
+        "近 20 日跑贏標普 500 約 +4.85%，屬於資金主攻強勢股",
+        "股價貼近 20 日高位 ($275.6)，具備向上突破勢頭"
+      ],
+      "warnings": [],
+      "chartData": [
+        {
+          "date": "2026-10-06",
+          "close": 256.29,
+          "ema20": 252.17,
+          "ema50": 252.76,
+          "volume": 34120800
+        },
+        {
+          "date": "2026-10-07",
+          "close": 259.92,
+          "ema20": 252.91,
+          "ema50": 253.04,
+          "volume": 36225800
+        },
+        {
+          "date": "2026-10-08",
+          "close": 254.06,
+          "ema20": 253.02,
+          "ema50": 253.08,
+          "volume": 38649900
+        },
+        {
+          "date": "2026-10-09",
+          "close": 262.43,
+          "ema20": 253.92,
+          "ema50": 253.45,
+          "volume": 34770000
+        },
+        {
+          "date": "2026-10-12",
+          "close": 259.53,
+          "ema20": 254.45,
+          "ema50": 253.69,
+          "volume": 26577900
+        },
+        {
+          "date": "2026-10-13",
+          "close": 258.58,
+          "ema20": 254.84,
+          "ema50": 253.88,
+          "volume": 25299500
+        },
+        {
+          "date": "2026-10-14",
+          "close": 254.08,
+          "ema20": 254.77,
+          "ema50": 253.89,
+          "volume": 34821000
+        },
+        {
+          "date": "2026-10-15",
+          "close": 254.76,
+          "ema20": 254.77,
+          "ema50": 253.92,
+          "volume": 34564200
+        },
+        {
+          "date": "2026-10-16",
+          "close": 250,
+          "ema20": 254.32,
+          "ema50": 253.77,
+          "volume": 40427300
+        },
+        {
+          "date": "2026-10-19",
+          "close": 262.45,
+          "ema20": 255.09,
+          "ema50": 254.11,
+          "volume": 56188800
+        },
+        {
+          "date": "2026-10-20",
+          "close": 262.63,
+          "ema20": 255.81,
+          "ema50": 254.44,
+          "volume": 34927200
+        },
+        {
+          "date": "2026-10-21",
+          "close": 262.37,
+          "ema20": 256.43,
+          "ema50": 254.75,
+          "volume": 31214700
+        },
+        {
+          "date": "2026-10-22",
+          "close": 250.38,
+          "ema20": 255.86,
+          "ema50": 254.58,
+          "volume": 48814000
+        },
+        {
+          "date": "2026-10-23",
+          "close": 248,
+          "ema20": 255.11,
+          "ema50": 254.32,
+          "volume": 25569000
+        },
+        {
+          "date": "2026-10-26",
+          "close": 249.09,
+          "ema20": 254.54,
+          "ema50": 254.12,
+          "volume": 32696400
+        },
+        {
+          "date": "2026-10-27",
+          "close": 253.1,
+          "ema20": 254.4,
+          "ema50": 254.08,
+          "volume": 34477800
+        },
+        {
+          "date": "2026-10-28",
+          "close": 254.6,
+          "ema20": 254.42,
+          "ema50": 254.1,
+          "volume": 34915900
+        },
+        {
+          "date": "2026-10-29",
+          "close": 243.79,
+          "ema20": 253.41,
+          "ema50": 253.69,
+          "volume": 85234400
+        },
+        {
+          "date": "2026-10-30",
+          "close": 240.35,
+          "ema20": 252.16,
+          "ema50": 253.17,
+          "volume": 104894700
+        },
+        {
+          "date": "2026-11-02",
+          "close": 245.63,
+          "ema20": 251.54,
+          "ema50": 252.88,
+          "volume": 58348000
+        },
+        {
+          "date": "2026-11-03",
+          "close": 250.69,
+          "ema20": 251.46,
+          "ema50": 252.79,
+          "volume": 37853500
+        },
+        {
+          "date": "2026-11-04",
+          "close": 266.03,
+          "ema20": 252.85,
+          "ema50": 253.31,
+          "volume": 93162200
+        },
+        {
+          "date": "2026-11-05",
+          "close": 260.21,
+          "ema20": 253.55,
+          "ema50": 253.58,
+          "volume": 85796800
+        },
+        {
+          "date": "2026-11-06",
+          "close": 259.3,
+          "ema20": 254.1,
+          "ema50": 253.8,
+          "volume": 42571500
+        },
+        {
+          "date": "2026-11-09",
+          "close": 266.93,
+          "ema20": 255.32,
+          "ema50": 254.32,
+          "volume": 51523200
+        },
+        {
+          "date": "2026-11-10",
+          "close": 270.87,
+          "ema20": 256.8,
+          "ema50": 254.97,
+          "volume": 38968300
+        },
+        {
+          "date": "2026-11-11",
+          "close": 266.17,
+          "ema20": 257.69,
+          "ema50": 255.41,
+          "volume": 37943300
+        },
+        {
+          "date": "2026-11-12",
+          "close": 267.44,
+          "ema20": 258.62,
+          "ema50": 255.88,
+          "volume": 34501500
+        },
+        {
+          "date": "2026-11-13",
+          "close": 266.66,
+          "ema20": 259.39,
+          "ema50": 256.3,
+          "volume": 31148500
+        },
+        {
+          "date": "2026-11-16",
+          "close": 257.75,
+          "ema20": 259.23,
+          "ema50": 256.36,
+          "volume": 48054200
+        },
+        {
+          "date": "2026-11-17",
+          "close": 257.89,
+          "ema20": 259.1,
+          "ema50": 256.42,
+          "volume": 38685200
+        },
+        {
+          "date": "2026-11-18",
+          "close": 267.74,
+          "ema20": 259.93,
+          "ema50": 256.86,
+          "volume": 41289500
+        },
+        {
+          "date": "2026-11-19",
+          "close": 257.37,
+          "ema20": 259.68,
+          "ema50": 256.88,
+          "volume": 53117900
+        },
+        {
+          "date": "2026-11-20",
+          "close": 246.82,
+          "ema20": 258.46,
+          "ema50": 256.49,
+          "volume": 74362600
+        },
+        {
+          "date": "2026-11-23",
+          "close": 255.39,
+          "ema20": 258.16,
+          "ema50": 256.44,
+          "volume": 53277400
+        },
+        {
+          "date": "2026-11-24",
+          "close": 252.29,
+          "ema20": 257.61,
+          "ema50": 256.28,
+          "volume": 33920700
+        },
+        {
+          "date": "2026-11-25",
+          "close": 244.43,
+          "ema20": 256.35,
+          "ema50": 255.82,
+          "volume": 62479500
+        },
+        {
+          "date": "2026-11-27",
+          "close": 254.12,
+          "ema20": 256.14,
+          "ema50": 255.75,
+          "volume": 27263100
+        },
+        {
+          "date": "2026-11-30",
+          "close": 258.74,
+          "ema20": 256.39,
+          "ema50": 255.87,
+          "volume": 45768400
+        },
+        {
+          "date": "2026-12-01",
+          "close": 262.48,
+          "ema20": 256.97,
+          "ema50": 256.13,
+          "volume": 56756400
+        },
+        {
+          "date": "2026-12-02",
+          "close": 262.47,
+          "ema20": 257.49,
+          "ema50": 256.38,
+          "volume": 56888500
+        },
+        {
+          "date": "2026-12-03",
+          "close": 258.78,
+          "ema20": 257.61,
+          "ema50": 256.47,
+          "volume": 34739100
+        },
+        {
+          "date": "2026-12-04",
+          "close": 254.52,
+          "ema20": 257.32,
+          "ema50": 256.39,
+          "volume": 37754900
+        },
+        {
+          "date": "2026-12-07",
+          "close": 255.26,
+          "ema20": 257.12,
+          "ema50": 256.35,
+          "volume": 30139500
+        },
+        {
+          "date": "2026-12-08",
+          "close": 259.43,
+          "ema20": 257.34,
+          "ema50": 256.47,
+          "volume": 30973200
+        },
+        {
+          "date": "2026-12-09",
+          "close": 257.55,
+          "ema20": 257.36,
+          "ema50": 256.51,
+          "volume": 28756900
+        },
+        {
+          "date": "2026-12-10",
+          "close": 249.89,
+          "ema20": 256.65,
+          "ema50": 256.25,
+          "volume": 35438600
+        },
+        {
+          "date": "2026-12-11",
+          "close": 252.39,
+          "ema20": 256.24,
+          "ema50": 256.1,
+          "volume": 36229300
+        },
+        {
+          "date": "2026-12-14",
+          "close": 253.28,
+          "ema20": 255.96,
+          "ema50": 255.99,
+          "volume": 38395900
+        },
+        {
+          "date": "2026-12-15",
+          "close": 250.87,
+          "ema20": 255.48,
+          "ema50": 255.79,
+          "volume": 37430000
+        },
+        {
+          "date": "2026-12-16",
+          "close": 250.29,
+          "ema20": 254.98,
+          "ema50": 255.57,
+          "volume": 49620500
+        },
+        {
+          "date": "2026-12-17",
+          "close": 259.43,
+          "ema20": 255.41,
+          "ema50": 255.73,
+          "volume": 47635400
+        },
+        {
+          "date": "2026-12-18",
+          "close": 264.38,
+          "ema20": 256.26,
+          "ema50": 256.06,
+          "volume": 89707700
+        },
+        {
+          "date": "2026-12-21",
+          "close": 269.62,
+          "ema20": 257.53,
+          "ema50": 256.6,
+          "volume": 42072900
+        },
+        {
+          "date": "2026-12-22",
+          "close": 272.83,
+          "ema20": 258.99,
+          "ema50": 257.23,
+          "volume": 40069000
+        },
+        {
+          "date": "2026-12-23",
+          "close": 273.24,
+          "ema20": 260.35,
+          "ema50": 257.86,
+          "volume": 22886800
+        },
+        {
+          "date": "2026-12-24",
+          "close": 274.21,
+          "ema20": 261.67,
+          "ema50": 258.5,
+          "volume": 13949800
+        },
+        {
+          "date": "2026-12-28",
+          "close": 274.04,
+          "ema20": 262.85,
+          "ema50": 259.11,
+          "volume": 21316400
+        },
+        {
+          "date": "2026-12-29",
+          "close": 273.99,
+          "ema20": 263.91,
+          "ema50": 259.69,
+          "volume": 18779100
+        },
+        {
+          "date": "2026-12-30",
+          "close": 271.84,
+          "ema20": 264.66,
+          "ema50": 260.17,
+          "volume": 25236700
+        }
+      ]
+    },
+    {
+      "symbol": "PLTR",
+      "name": "Palantir",
+      "sector": "高彈性動能",
+      "fractionalEligible": true,
+      "price": 213.52,
+      "regularClose": 212.92,
+      "prevClose": 208.53,
+      "dayChangePct": 2.39,
+      "preMarketPrice": 213.52,
+      "preMarketChangePct": 0.28,
+      "score": 89,
+      "subscores": {
+        "trend": 30,
+        "momentum": 21,
+        "catalyst": 18,
+        "riskFee": 20
+      },
+      "verdict": "AVOID",
+      "verdictLabel": "大市紅燈・忍手",
+      "indicators": {
+        "ema20": 194.8,
+        "ema50": 185.11,
+        "rsi14": 70.64,
+        "macd": 9.548,
+        "macdSignal": 7.285,
+        "macdHistogram": 2.263,
+        "atr14": 7.45,
+        "atrPct": 3.49,
+        "rvol": 1.2,
+        "return20d": 17.93,
+        "relativeStrength20d": 19.21,
+        "high20d": 216.19,
+        "distToHigh20dPct": 1.23,
+        "earningsDaysAway": null
+      },
+      "tradePlan": {
+        "entryLow": 211.81,
+        "entryHigh": 215.23,
+        "stopLoss": 200.12,
+        "stopLossPct": 6.28,
+        "stopLimitPrice": 199.12,
+        "stopLimitBuffer": 199.12,
+        "breakevenTrigger": 230.6,
+        "breakevenStop": 216.72,
+        "trailingTrigger": 245.55,
+        "trailingDropPct": 6,
+        "target1": 243,
+        "target1Pct": 13.81,
+        "target2": 256.41,
+        "riskReward": 2.2
+      },
+      "futuPlanHalf": {
+        "orderType": "fractional",
+        "orderTypeLabel": "碎股 (<1股)",
+        "shares": 0.8864,
+        "investAmountUsd": 189.27,
+        "estimatedBuyFeeUsd": 0.99,
+        "estimatedRoundTripFeeUsd": 1.98,
+        "roundTripFeePct": 1.05,
+        "feeAdvantageNote": "碎股 (<1 股) 享 $0 佣金，平台費封頂 US$0.99，比整股平一半！"
+      },
+      "futuPlanFull": {
+        "orderType": "whole",
+        "orderTypeLabel": "整股 (≥1股)",
+        "shares": 1,
+        "investAmountUsd": 213.52,
+        "estimatedBuyFeeUsd": 2,
+        "estimatedRoundTripFeeUsd": 4,
+        "roundTripFeePct": 1.87,
+        "feeAdvantageNote": "整股買入單邊約 US$1.99，建議保持中線波段持倉，避免頻繁換股。"
+      },
+      "reasons": [
+        "現價企穩 20 日均線 ($194.8) 及 50 日均線 ($185.11) 上方，多頭排列清晰",
+        "近 20 日跑贏標普 500 約 +19.21%，屬於資金主攻強勢股",
+        "股價貼近 20 日高位 ($216.19)，具備向上突破勢頭",
+        "支援富途碎股 (<1 股) 免佣優惠，來回手續費僅約 US$1.98"
+      ],
+      "warnings": [],
+      "chartData": [
+        {
+          "date": "2026-10-06",
+          "close": 192.07,
+          "ema20": 184.11,
+          "ema50": 169.23,
+          "volume": 17651200
+        },
+        {
+          "date": "2026-10-07",
+          "close": 194.12,
+          "ema20": 185.07,
+          "ema50": 170.2,
+          "volume": 15729200
+        },
+        {
+          "date": "2026-10-08",
+          "close": 198.78,
+          "ema20": 186.37,
+          "ema50": 171.32,
+          "volume": 41865400
+        },
+        {
+          "date": "2026-10-09",
+          "close": 209.05,
+          "ema20": 188.53,
+          "ema50": 172.8,
+          "volume": 37622500
+        },
+        {
+          "date": "2026-10-12",
+          "close": 209,
+          "ema20": 190.48,
+          "ema50": 174.22,
+          "volume": 24308800
+        },
+        {
+          "date": "2026-10-13",
+          "close": 208.67,
+          "ema20": 192.21,
+          "ema50": 175.57,
+          "volume": 18535900
+        },
+        {
+          "date": "2026-10-14",
+          "close": 200.97,
+          "ema20": 193.05,
+          "ema50": 176.57,
+          "volume": 24263800
+        },
+        {
+          "date": "2026-10-15",
+          "close": 200.5,
+          "ema20": 193.76,
+          "ema50": 177.51,
+          "volume": 24781500
+        },
+        {
+          "date": "2026-10-16",
+          "close": 186.03,
+          "ema20": 193.02,
+          "ema50": 177.84,
+          "volume": 33354900
+        },
+        {
+          "date": "2026-10-19",
+          "close": 194.15,
+          "ema20": 193.13,
+          "ema50": 178.48,
+          "volume": 23934800
+        },
+        {
+          "date": "2026-10-20",
+          "close": 192.6,
+          "ema20": 193.08,
+          "ema50": 179.03,
+          "volume": 15095200
+        },
+        {
+          "date": "2026-10-21",
+          "close": 201.72,
+          "ema20": 193.9,
+          "ema50": 179.92,
+          "volume": 21398400
+        },
+        {
+          "date": "2026-10-22",
+          "close": 196.19,
+          "ema20": 194.12,
+          "ema50": 180.56,
+          "volume": 22933600
+        },
+        {
+          "date": "2026-10-23",
+          "close": 196.75,
+          "ema20": 194.37,
+          "ema50": 181.2,
+          "volume": 17668400
+        },
+        {
+          "date": "2026-10-26",
+          "close": 198.84,
+          "ema20": 194.8,
+          "ema50": 181.89,
+          "volume": 16380400
+        },
+        {
+          "date": "2026-10-27",
+          "close": 198.73,
+          "ema20": 195.17,
+          "ema50": 182.55,
+          "volume": 19907300
+        },
+        {
+          "date": "2026-10-28",
+          "close": 196.81,
+          "ema20": 195.33,
+          "ema50": 183.11,
+          "volume": 20821300
+        },
+        {
+          "date": "2026-10-29",
+          "close": 196.42,
+          "ema20": 195.43,
+          "ema50": 183.63,
+          "volume": 20102900
+        },
+        {
+          "date": "2026-10-30",
+          "close": 184.11,
+          "ema20": 194.35,
+          "ema50": 183.65,
+          "volume": 27070000
+        },
+        {
+          "date": "2026-11-02",
+          "close": 178.34,
+          "ema20": 192.83,
+          "ema50": 183.44,
+          "volume": 37183900
+        },
+        {
+          "date": "2026-11-03",
+          "close": 175.4,
+          "ema20": 191.17,
+          "ema50": 183.13,
+          "volume": 53062500
+        },
+        {
+          "date": "2026-11-04",
+          "close": 171.7,
+          "ema20": 189.31,
+          "ema50": 182.68,
+          "volume": 35044600
+        },
+        {
+          "date": "2026-11-05",
+          "close": 154.99,
+          "ema20": 186.04,
+          "ema50": 181.59,
+          "volume": 50014300
+        },
+        {
+          "date": "2026-11-06",
+          "close": 160.38,
+          "ema20": 183.6,
+          "ema50": 180.76,
+          "volume": 24335100
+        },
+        {
+          "date": "2026-11-09",
+          "close": 169.2,
+          "ema20": 182.23,
+          "ema50": 180.31,
+          "volume": 23856900
+        },
+        {
+          "date": "2026-11-10",
+          "close": 168.82,
+          "ema20": 180.95,
+          "ema50": 179.86,
+          "volume": 19588000
+        },
+        {
+          "date": "2026-11-11",
+          "close": 172.4,
+          "ema20": 180.14,
+          "ema50": 179.56,
+          "volume": 16119500
+        },
+        {
+          "date": "2026-11-12",
+          "close": 171.58,
+          "ema20": 179.32,
+          "ema50": 179.25,
+          "volume": 12458600
+        },
+        {
+          "date": "2026-11-13",
+          "close": 167.99,
+          "ema20": 178.24,
+          "ema50": 178.81,
+          "volume": 15233400
+        },
+        {
+          "date": "2026-11-16",
+          "close": 160.39,
+          "ema20": 176.54,
+          "ema50": 178.09,
+          "volume": 17766800
+        },
+        {
+          "date": "2026-11-17",
+          "close": 156.56,
+          "ema20": 174.64,
+          "ema50": 177.24,
+          "volume": 17552400
+        },
+        {
+          "date": "2026-11-18",
+          "close": 156.67,
+          "ema20": 172.93,
+          "ema50": 176.44,
+          "volume": 14922400
+        },
+        {
+          "date": "2026-11-19",
+          "close": 153.68,
+          "ema20": 171.1,
+          "ema50": 175.54,
+          "volume": 21382600
+        },
+        {
+          "date": "2026-11-20",
+          "close": 143.49,
+          "ema20": 168.47,
+          "ema50": 174.29,
+          "volume": 36629800
+        },
+        {
+          "date": "2026-11-23",
+          "close": 159.36,
+          "ema20": 167.6,
+          "ema50": 173.7,
+          "volume": 32072100
+        },
+        {
+          "date": "2026-11-24",
+          "close": 161.18,
+          "ema20": 166.99,
+          "ema50": 173.21,
+          "volume": 20703300
+        },
+        {
+          "date": "2026-11-25",
+          "close": 163.59,
+          "ema20": 166.66,
+          "ema50": 172.83,
+          "volume": 21486000
+        },
+        {
+          "date": "2026-11-27",
+          "close": 172.17,
+          "ema20": 167.19,
+          "ema50": 172.81,
+          "volume": 15054500
+        },
+        {
+          "date": "2026-11-30",
+          "close": 168.39,
+          "ema20": 167.3,
+          "ema50": 172.63,
+          "volume": 30043300
+        },
+        {
+          "date": "2026-12-01",
+          "close": 180.55,
+          "ema20": 168.56,
+          "ema50": 172.94,
+          "volume": 27195900
+        },
+        {
+          "date": "2026-12-02",
+          "close": 183.84,
+          "ema20": 170.02,
+          "ema50": 173.37,
+          "volume": 18289200
+        },
+        {
+          "date": "2026-12-03",
+          "close": 181.77,
+          "ema20": 171.14,
+          "ema50": 173.7,
+          "volume": 15447400
+        },
+        {
+          "date": "2026-12-04",
+          "close": 177.92,
+          "ema20": 171.78,
+          "ema50": 173.87,
+          "volume": 14798300
+        },
+        {
+          "date": "2026-12-07",
+          "close": 177.56,
+          "ema20": 172.33,
+          "ema50": 174.01,
+          "volume": 14255800
+        },
+        {
+          "date": "2026-12-08",
+          "close": 184.42,
+          "ema20": 173.49,
+          "ema50": 174.42,
+          "volume": 16700500
+        },
+        {
+          "date": "2026-12-09",
+          "close": 188.41,
+          "ema20": 174.91,
+          "ema50": 174.97,
+          "volume": 17085500
+        },
+        {
+          "date": "2026-12-10",
+          "close": 180.87,
+          "ema20": 175.47,
+          "ema50": 175.2,
+          "volume": 17903100
+        },
+        {
+          "date": "2026-12-11",
+          "close": 179.83,
+          "ema20": 175.89,
+          "ema50": 175.38,
+          "volume": 18631400
+        },
+        {
+          "date": "2026-12-14",
+          "close": 175.89,
+          "ema20": 175.89,
+          "ema50": 175.4,
+          "volume": 16933300
+        },
+        {
+          "date": "2026-12-15",
+          "close": 177.96,
+          "ema20": 176.09,
+          "ema50": 175.5,
+          "volume": 12795800
+        },
+        {
+          "date": "2026-12-16",
+          "close": 182.96,
+          "ema20": 176.74,
+          "ema50": 175.79,
+          "volume": 17660500
+        },
+        {
+          "date": "2026-12-17",
+          "close": 194.8,
+          "ema20": 178.46,
+          "ema50": 176.54,
+          "volume": 20325200
+        },
+        {
+          "date": "2026-12-18",
+          "close": 204.26,
+          "ema20": 180.92,
+          "ema50": 177.63,
+          "volume": 42226300
+        },
+        {
+          "date": "2026-12-21",
+          "close": 207.04,
+          "ema20": 183.41,
+          "ema50": 178.78,
+          "volume": 21479900
+        },
+        {
+          "date": "2026-12-22",
+          "close": 205.75,
+          "ema20": 185.53,
+          "ema50": 179.84,
+          "volume": 18902500
+        },
+        {
+          "date": "2026-12-23",
+          "close": 207.83,
+          "ema20": 187.66,
+          "ema50": 180.94,
+          "volume": 18211400
+        },
+        {
+          "date": "2026-12-24",
+          "close": 208.16,
+          "ema20": 189.61,
+          "ema50": 182,
+          "volume": 7639900
+        },
+        {
+          "date": "2026-12-28",
+          "close": 206.82,
+          "ema20": 191.25,
+          "ema50": 182.98,
+          "volume": 13038200
+        },
+        {
+          "date": "2026-12-29",
+          "close": 208.53,
+          "ema20": 192.89,
+          "ema50": 183.98,
+          "volume": 11413500
+        },
+        {
+          "date": "2026-12-30",
+          "close": 212.92,
+          "ema20": 194.8,
+          "ema50": 185.11,
+          "volume": 21601500
+        }
+      ]
+    },
+    {
       "symbol": "META",
       "name": "Meta Platforms",
       "sector": "科技巨頭",
       "fractionalEligible": true,
-      "price": 705.19,
+      "price": 701.45,
       "regularClose": 705.19,
       "prevClose": 722.07,
-      "dayChangePct": -2.34,
-      "preMarketPrice": null,
-      "preMarketChangePct": null,
-      "score": 83,
+      "dayChangePct": -2.86,
+      "preMarketPrice": 701.45,
+      "preMarketChangePct": -0.53,
+      "score": 87,
       "subscores": {
         "trend": 30,
         "momentum": 25,
-        "catalyst": 8,
+        "catalyst": 12,
         "riskFee": 20
       },
       "verdict": "AVOID",
@@ -2584,35 +2082,35 @@
         "macdSignal": 20.3299,
         "macdHistogram": 2.9242,
         "atr14": 21.77,
-        "atrPct": 3.09,
+        "atrPct": 3.1,
         "rvol": 0.87,
         "return20d": 8.83,
         "relativeStrength20d": 10.11,
         "high20d": 744.64,
-        "distToHigh20dPct": 5.3,
+        "distToHigh20dPct": 5.8,
         "earningsDaysAway": null
       },
       "tradePlan": {
-        "entryLow": 699.55,
-        "entryHigh": 710.83,
-        "stopLoss": 666,
-        "stopLossPct": 5.56,
-        "stopLimitPrice": 662.67,
-        "stopLimitBuffer": 662.67,
-        "breakevenTrigger": 761.61,
-        "breakevenStop": 715.77,
-        "trailingTrigger": 810.97,
+        "entryLow": 695.84,
+        "entryHigh": 707.06,
+        "stopLoss": 662.26,
+        "stopLossPct": 5.59,
+        "stopLimitPrice": 658.95,
+        "stopLimitBuffer": 658.95,
+        "breakevenTrigger": 757.57,
+        "breakevenStop": 711.97,
+        "trailingTrigger": 806.67,
         "trailingDropPct": 6,
-        "target1": 791.41,
-        "target1Pct": 12.23,
-        "target2": 830.6,
+        "target1": 787.67,
+        "target1Pct": 12.29,
+        "target2": 826.86,
         "riskReward": 2.2
       },
       "futuPlanHalf": {
         "orderType": "fractional",
         "orderTypeLabel": "碎股 (<1股)",
-        "shares": 0.2684,
-        "investAmountUsd": 189.27,
+        "shares": 0.2698,
+        "investAmountUsd": 189.25,
         "estimatedBuyFeeUsd": 0.99,
         "estimatedRoundTripFeeUsd": 1.98,
         "roundTripFeePct": 1.05,
@@ -2621,8 +2119,8 @@
       "futuPlanFull": {
         "orderType": "fractional",
         "orderTypeLabel": "碎股 (<1股)",
-        "shares": 0.5397,
-        "investAmountUsd": 380.59,
+        "shares": 0.5425,
+        "investAmountUsd": 380.54,
         "estimatedBuyFeeUsd": 0.99,
         "estimatedRoundTripFeeUsd": 1.98,
         "roundTripFeePct": 0.52,
@@ -3059,21 +2557,523 @@
       ]
     },
     {
+      "symbol": "APP",
+      "name": "AppLovin",
+      "sector": "高彈性動能",
+      "fractionalEligible": true,
+      "price": 488,
+      "regularClose": 495.14,
+      "prevClose": 493.94,
+      "dayChangePct": -1.2,
+      "preMarketPrice": 488,
+      "preMarketChangePct": -1.44,
+      "score": 83,
+      "subscores": {
+        "trend": 30,
+        "momentum": 25,
+        "catalyst": 8,
+        "riskFee": 20
+      },
+      "verdict": "AVOID",
+      "verdictLabel": "大市紅燈・忍手",
+      "indicators": {
+        "ema20": 459.78,
+        "ema50": 410.29,
+        "rsi14": 68.97,
+        "macd": 32.5692,
+        "macdSignal": 31.6927,
+        "macdHistogram": 0.8766,
+        "atr14": 21.16,
+        "atrPct": 4.34,
+        "rvol": 0.49,
+        "return20d": 15.74,
+        "relativeStrength20d": 17.02,
+        "high20d": 509.68,
+        "distToHigh20dPct": 4.25,
+        "earningsDaysAway": null
+      },
+      "tradePlan": {
+        "entryLow": 484.1,
+        "entryHigh": 491.9,
+        "stopLoss": 453.84,
+        "stopLossPct": 7,
+        "stopLimitPrice": 451.57,
+        "stopLimitBuffer": 451.57,
+        "breakevenTrigger": 527.04,
+        "breakevenStop": 495.32,
+        "trailingTrigger": 561.2,
+        "trailingDropPct": 6,
+        "target1": 563.15,
+        "target1Pct": 15.4,
+        "target2": 597.31,
+        "riskReward": 2.2
+      },
+      "futuPlanHalf": {
+        "orderType": "fractional",
+        "orderTypeLabel": "碎股 (<1股)",
+        "shares": 0.3878,
+        "investAmountUsd": 189.25,
+        "estimatedBuyFeeUsd": 0.99,
+        "estimatedRoundTripFeeUsd": 1.98,
+        "roundTripFeePct": 1.05,
+        "feeAdvantageNote": "碎股 (<1 股) 享 $0 佣金，平台費封頂 US$0.99，比整股平一半！"
+      },
+      "futuPlanFull": {
+        "orderType": "fractional",
+        "orderTypeLabel": "碎股 (<1股)",
+        "shares": 0.7798,
+        "investAmountUsd": 380.54,
+        "estimatedBuyFeeUsd": 0.99,
+        "estimatedRoundTripFeeUsd": 1.98,
+        "roundTripFeePct": 0.52,
+        "feeAdvantageNote": "碎股 (<1 股) 享 $0 佣金，平台費封頂 US$0.99，比整股平一半！"
+      },
+      "reasons": [
+        "現價企穩 20 日均線 ($459.78) 及 50 日均線 ($410.29) 上方，多頭排列清晰",
+        "RSI(14) 報 68.97，處於健康強勢區間，動能足而未過熱",
+        "近 20 日跑贏標普 500 約 +17.02%，屬於資金主攻強勢股",
+        "支援富途碎股 (<1 股) 免佣優惠，來回手續費僅約 US$1.98"
+      ],
+      "warnings": [],
+      "chartData": [
+        {
+          "date": "2026-10-06",
+          "close": 278.78,
+          "ema20": 303.39,
+          "ema50": 343.25,
+          "volume": 4363000
+        },
+        {
+          "date": "2026-10-07",
+          "close": 281.29,
+          "ema20": 301.29,
+          "ema50": 340.82,
+          "volume": 3528000
+        },
+        {
+          "date": "2026-10-08",
+          "close": 280.12,
+          "ema20": 299.27,
+          "ema50": 338.44,
+          "volume": 6124800
+        },
+        {
+          "date": "2026-10-09",
+          "close": 277.04,
+          "ema20": 297.15,
+          "ema50": 336.03,
+          "volume": 3310800
+        },
+        {
+          "date": "2026-10-12",
+          "close": 270.87,
+          "ema20": 294.65,
+          "ema50": 333.48,
+          "volume": 3712100
+        },
+        {
+          "date": "2026-10-13",
+          "close": 272.28,
+          "ema20": 292.52,
+          "ema50": 331.08,
+          "volume": 3830900
+        },
+        {
+          "date": "2026-10-14",
+          "close": 262.19,
+          "ema20": 289.63,
+          "ema50": 328.38,
+          "volume": 4348300
+        },
+        {
+          "date": "2026-10-15",
+          "close": 279.29,
+          "ema20": 288.65,
+          "ema50": 326.45,
+          "volume": 4371200
+        },
+        {
+          "date": "2026-10-16",
+          "close": 266.13,
+          "ema20": 286.5,
+          "ema50": 324.09,
+          "volume": 3509100
+        },
+        {
+          "date": "2026-10-19",
+          "close": 269.12,
+          "ema20": 284.85,
+          "ema50": 321.93,
+          "volume": 2908000
+        },
+        {
+          "date": "2026-10-20",
+          "close": 272.46,
+          "ema20": 283.67,
+          "ema50": 319.99,
+          "volume": 2448300
+        },
+        {
+          "date": "2026-10-21",
+          "close": 267.9,
+          "ema20": 282.17,
+          "ema50": 317.95,
+          "volume": 2722300
+        },
+        {
+          "date": "2026-10-22",
+          "close": 264.28,
+          "ema20": 280.46,
+          "ema50": 315.84,
+          "volume": 2853200
+        },
+        {
+          "date": "2026-10-23",
+          "close": 260.25,
+          "ema20": 278.54,
+          "ema50": 313.66,
+          "volume": 2348400
+        },
+        {
+          "date": "2026-10-26",
+          "close": 260.74,
+          "ema20": 276.84,
+          "ema50": 311.59,
+          "volume": 2197600
+        },
+        {
+          "date": "2026-10-27",
+          "close": 262.82,
+          "ema20": 275.51,
+          "ema50": 309.67,
+          "volume": 2261400
+        },
+        {
+          "date": "2026-10-28",
+          "close": 259.97,
+          "ema20": 274.03,
+          "ema50": 307.73,
+          "volume": 2257500
+        },
+        {
+          "date": "2026-10-29",
+          "close": 254.91,
+          "ema20": 272.21,
+          "ema50": 305.65,
+          "volume": 3914500
+        },
+        {
+          "date": "2026-10-30",
+          "close": 228.5,
+          "ema20": 268.04,
+          "ema50": 302.63,
+          "volume": 9141800
+        },
+        {
+          "date": "2026-11-02",
+          "close": 228.85,
+          "ema20": 264.31,
+          "ema50": 299.74,
+          "volume": 5216100
+        },
+        {
+          "date": "2026-11-03",
+          "close": 245.51,
+          "ema20": 262.52,
+          "ema50": 297.61,
+          "volume": 4798400
+        },
+        {
+          "date": "2026-11-04",
+          "close": 271.75,
+          "ema20": 263.4,
+          "ema50": 296.6,
+          "volume": 14528300
+        },
+        {
+          "date": "2026-11-05",
+          "close": 356.1,
+          "ema20": 272.23,
+          "ema50": 298.93,
+          "volume": 22224300
+        },
+        {
+          "date": "2026-11-06",
+          "close": 391.22,
+          "ema20": 283.56,
+          "ema50": 302.55,
+          "volume": 11710900
+        },
+        {
+          "date": "2026-11-09",
+          "close": 410,
+          "ema20": 295.6,
+          "ema50": 306.76,
+          "volume": 7516600
+        },
+        {
+          "date": "2026-11-10",
+          "close": 395.51,
+          "ema20": 305.12,
+          "ema50": 310.24,
+          "volume": 5445400
+        },
+        {
+          "date": "2026-11-11",
+          "close": 404.77,
+          "ema20": 314.61,
+          "ema50": 313.95,
+          "volume": 4675800
+        },
+        {
+          "date": "2026-11-12",
+          "close": 393.68,
+          "ema20": 322.14,
+          "ema50": 317.08,
+          "volume": 3061800
+        },
+        {
+          "date": "2026-11-13",
+          "close": 409.1,
+          "ema20": 330.42,
+          "ema50": 320.68,
+          "volume": 3429200
+        },
+        {
+          "date": "2026-11-16",
+          "close": 415.22,
+          "ema20": 338.5,
+          "ema50": 324.39,
+          "volume": 4548200
+        },
+        {
+          "date": "2026-11-17",
+          "close": 398.94,
+          "ema20": 344.25,
+          "ema50": 327.32,
+          "volume": 4577300
+        },
+        {
+          "date": "2026-11-18",
+          "close": 390.91,
+          "ema20": 348.7,
+          "ema50": 329.81,
+          "volume": 2946500
+        },
+        {
+          "date": "2026-11-19",
+          "close": 379.02,
+          "ema20": 351.58,
+          "ema50": 331.74,
+          "volume": 3398800
+        },
+        {
+          "date": "2026-11-20",
+          "close": 348.29,
+          "ema20": 351.27,
+          "ema50": 332.39,
+          "volume": 4666100
+        },
+        {
+          "date": "2026-11-23",
+          "close": 373.92,
+          "ema20": 353.43,
+          "ema50": 334.02,
+          "volume": 4301600
+        },
+        {
+          "date": "2026-11-24",
+          "close": 381.11,
+          "ema20": 356.06,
+          "ema50": 335.86,
+          "volume": 4207100
+        },
+        {
+          "date": "2026-11-25",
+          "close": 378.95,
+          "ema20": 358.24,
+          "ema50": 337.55,
+          "volume": 4528400
+        },
+        {
+          "date": "2026-11-27",
+          "close": 399.21,
+          "ema20": 362.15,
+          "ema50": 339.97,
+          "volume": 2417900
+        },
+        {
+          "date": "2026-11-30",
+          "close": 408.9,
+          "ema20": 366.6,
+          "ema50": 342.67,
+          "volume": 8080400
+        },
+        {
+          "date": "2026-12-01",
+          "close": 427.82,
+          "ema20": 372.43,
+          "ema50": 346.01,
+          "volume": 5287700
+        },
+        {
+          "date": "2026-12-02",
+          "close": 422.37,
+          "ema20": 377.19,
+          "ema50": 349.01,
+          "volume": 2678200
+        },
+        {
+          "date": "2026-12-03",
+          "close": 400.83,
+          "ema20": 379.44,
+          "ema50": 351.04,
+          "volume": 4193900
+        },
+        {
+          "date": "2026-12-04",
+          "close": 387.49,
+          "ema20": 380.2,
+          "ema50": 352.47,
+          "volume": 4650700
+        },
+        {
+          "date": "2026-12-07",
+          "close": 389.04,
+          "ema20": 381.05,
+          "ema50": 353.9,
+          "volume": 6985800
+        },
+        {
+          "date": "2026-12-08",
+          "close": 433.38,
+          "ema20": 386.03,
+          "ema50": 357.02,
+          "volume": 10710500
+        },
+        {
+          "date": "2026-12-09",
+          "close": 437,
+          "ema20": 390.88,
+          "ema50": 360.16,
+          "volume": 4826400
+        },
+        {
+          "date": "2026-12-10",
+          "close": 438.37,
+          "ema20": 395.41,
+          "ema50": 363.22,
+          "volume": 6124900
+        },
+        {
+          "date": "2026-12-11",
+          "close": 448.53,
+          "ema20": 400.47,
+          "ema50": 366.57,
+          "volume": 4812300
+        },
+        {
+          "date": "2026-12-14",
+          "close": 431.93,
+          "ema20": 403.46,
+          "ema50": 369.13,
+          "volume": 5830900
+        },
+        {
+          "date": "2026-12-15",
+          "close": 432.54,
+          "ema20": 406.23,
+          "ema50": 371.62,
+          "volume": 5171300
+        },
+        {
+          "date": "2026-12-16",
+          "close": 448.21,
+          "ema20": 410.23,
+          "ema50": 374.62,
+          "volume": 6657200
+        },
+        {
+          "date": "2026-12-17",
+          "close": 450.08,
+          "ema20": 414.03,
+          "ema50": 377.58,
+          "volume": 4198700
+        },
+        {
+          "date": "2026-12-18",
+          "close": 491.71,
+          "ema20": 421.42,
+          "ema50": 382.06,
+          "volume": 13330100
+        },
+        {
+          "date": "2026-12-21",
+          "close": 496.16,
+          "ema20": 428.54,
+          "ema50": 386.53,
+          "volume": 4928800
+        },
+        {
+          "date": "2026-12-22",
+          "close": 497.6,
+          "ema20": 435.12,
+          "ema50": 390.89,
+          "volume": 4748600
+        },
+        {
+          "date": "2026-12-23",
+          "close": 496.49,
+          "ema20": 440.96,
+          "ema50": 395.03,
+          "volume": 3941000
+        },
+        {
+          "date": "2026-12-24",
+          "close": 505.65,
+          "ema20": 447.12,
+          "ema50": 399.37,
+          "volume": 2168200
+        },
+        {
+          "date": "2026-12-28",
+          "close": 499.06,
+          "ema20": 452.07,
+          "ema50": 403.28,
+          "volume": 2316000
+        },
+        {
+          "date": "2026-12-29",
+          "close": 493.94,
+          "ema20": 456.06,
+          "ema50": 406.83,
+          "volume": 2858600
+        },
+        {
+          "date": "2026-12-30",
+          "close": 495.14,
+          "ema20": 459.78,
+          "ema50": 410.29,
+          "volume": 2597700
+        }
+      ]
+    },
+    {
       "symbol": "TSLA",
       "name": "特斯拉",
       "sector": "高彈性動能",
       "fractionalEligible": true,
-      "price": 387.54,
+      "price": 386.75,
       "regularClose": 387.54,
       "prevClose": 384.24,
-      "dayChangePct": 0.86,
-      "preMarketPrice": null,
-      "preMarketChangePct": null,
-      "score": 81,
+      "dayChangePct": 0.65,
+      "preMarketPrice": 386.75,
+      "preMarketChangePct": -0.2,
+      "score": 77,
       "subscores": {
         "trend": 30,
         "momentum": 18,
-        "catalyst": 13,
+        "catalyst": 9,
         "riskFee": 20
       },
       "verdict": "AVOID",
@@ -3086,35 +3086,35 @@
         "macdSignal": 0.073,
         "macdHistogram": 1.4652,
         "atr14": 14.96,
-        "atrPct": 3.86,
+        "atrPct": 3.87,
         "rvol": 0.62,
         "return20d": -8.7,
         "relativeStrength20d": -7.42,
         "high20d": 430.5,
-        "distToHigh20dPct": 9.98,
+        "distToHigh20dPct": 10.16,
         "earningsDaysAway": null
       },
       "tradePlan": {
-        "entryLow": 384.44,
-        "entryHigh": 390.64,
-        "stopLoss": 360.61,
-        "stopLossPct": 6.95,
-        "stopLimitPrice": 358.81,
-        "stopLimitBuffer": 358.81,
-        "breakevenTrigger": 418.54,
-        "breakevenStop": 393.35,
-        "trailingTrigger": 445.67,
+        "entryLow": 383.66,
+        "entryHigh": 389.84,
+        "stopLoss": 359.82,
+        "stopLossPct": 6.96,
+        "stopLimitPrice": 358.02,
+        "stopLimitBuffer": 358.02,
+        "breakevenTrigger": 417.69,
+        "breakevenStop": 392.55,
+        "trailingTrigger": 444.76,
         "trailingDropPct": 6,
-        "target1": 446.79,
-        "target1Pct": 15.29,
-        "target2": 473.72,
+        "target1": 446,
+        "target1Pct": 15.32,
+        "target2": 472.93,
         "riskReward": 2.2
       },
       "futuPlanHalf": {
         "orderType": "fractional",
         "orderTypeLabel": "碎股 (<1股)",
-        "shares": 0.4884,
-        "investAmountUsd": 189.27,
+        "shares": 0.4894,
+        "investAmountUsd": 189.28,
         "estimatedBuyFeeUsd": 0.99,
         "estimatedRoundTripFeeUsd": 1.98,
         "roundTripFeePct": 1.05,
@@ -3123,8 +3123,8 @@
       "futuPlanFull": {
         "orderType": "fractional",
         "orderTypeLabel": "碎股 (<1股)",
-        "shares": 0.982,
-        "investAmountUsd": 380.56,
+        "shares": 0.9839,
+        "investAmountUsd": 380.52,
         "estimatedBuyFeeUsd": 0.99,
         "estimatedRoundTripFeeUsd": 1.98,
         "roundTripFeePct": 0.52,
@@ -3564,12 +3564,12 @@
       "name": "納斯達克100 ETF",
       "sector": "指數ETF",
       "fractionalEligible": true,
-      "price": 669.63,
+      "price": 667.54,
       "regularClose": 669.63,
       "prevClose": 674.72,
-      "dayChangePct": -0.75,
-      "preMarketPrice": null,
-      "preMarketChangePct": null,
+      "dayChangePct": -1.06,
+      "preMarketPrice": 667.54,
+      "preMarketChangePct": -0.31,
       "score": 73,
       "subscores": {
         "trend": 16,
@@ -3587,35 +3587,35 @@
         "macdSignal": -1.0155,
         "macdHistogram": 3.8361,
         "atr14": 14.49,
-        "atrPct": 2.16,
+        "atrPct": 2.17,
         "rvol": 0.7,
         "return20d": -0.06,
         "relativeStrength20d": 1.22,
         "high20d": 683.49,
-        "distToHigh20dPct": 2.03,
+        "distToHigh20dPct": 2.33,
         "earningsDaysAway": null
       },
       "tradePlan": {
-        "entryLow": 664.27,
-        "entryHigh": 674.99,
-        "stopLoss": 643.55,
-        "stopLossPct": 3.89,
-        "stopLimitPrice": 640.33,
-        "stopLimitBuffer": 640.33,
-        "breakevenTrigger": 723.2,
-        "breakevenStop": 679.67,
-        "trailingTrigger": 770.07,
+        "entryLow": 662.2,
+        "entryHigh": 672.88,
+        "stopLoss": 641.46,
+        "stopLossPct": 3.91,
+        "stopLimitPrice": 638.25,
+        "stopLimitBuffer": 638.25,
+        "breakevenTrigger": 720.94,
+        "breakevenStop": 677.55,
+        "trailingTrigger": 767.67,
         "trailingDropPct": 6,
-        "target1": 727.01,
-        "target1Pct": 8.57,
-        "target2": 753.09,
+        "target1": 724.92,
+        "target1Pct": 8.6,
+        "target2": 751,
         "riskReward": 2.2
       },
       "futuPlanHalf": {
         "orderType": "fractional",
         "orderTypeLabel": "碎股 (<1股)",
-        "shares": 0.2827,
-        "investAmountUsd": 189.3,
+        "shares": 0.2835,
+        "investAmountUsd": 189.25,
         "estimatedBuyFeeUsd": 0.99,
         "estimatedRoundTripFeeUsd": 1.98,
         "roundTripFeePct": 1.05,
@@ -3624,8 +3624,8 @@
       "futuPlanFull": {
         "orderType": "fractional",
         "orderTypeLabel": "碎股 (<1股)",
-        "shares": 0.5683,
-        "investAmountUsd": 380.55,
+        "shares": 0.57,
+        "investAmountUsd": 380.5,
         "estimatedBuyFeeUsd": 0.99,
         "estimatedRoundTripFeeUsd": 1.98,
         "roundTripFeePct": 0.52,
@@ -4067,12 +4067,12 @@
       "name": "標普500 ETF",
       "sector": "指數ETF",
       "fractionalEligible": true,
-      "price": 729.61,
+      "price": 728.01,
       "regularClose": 729.61,
       "prevClose": 736.27,
-      "dayChangePct": -0.9,
-      "preMarketPrice": null,
-      "preMarketChangePct": null,
+      "dayChangePct": -1.12,
+      "preMarketPrice": 728.01,
+      "preMarketChangePct": -0.22,
       "score": 72,
       "subscores": {
         "trend": 16,
@@ -4095,30 +4095,30 @@
         "return20d": -1.28,
         "relativeStrength20d": 0,
         "high20d": 741.32,
-        "distToHigh20dPct": 1.58,
+        "distToHigh20dPct": 1.8,
         "earningsDaysAway": null
       },
       "tradePlan": {
-        "entryLow": 723.77,
-        "entryHigh": 735.45,
-        "stopLoss": 710.1,
-        "stopLossPct": 2.67,
-        "stopLimitPrice": 706.55,
-        "stopLimitBuffer": 706.55,
-        "breakevenTrigger": 787.98,
-        "breakevenStop": 740.55,
-        "trailingTrigger": 839.05,
+        "entryLow": 722.18,
+        "entryHigh": 733.83,
+        "stopLoss": 708.49,
+        "stopLossPct": 2.68,
+        "stopLimitPrice": 704.95,
+        "stopLimitBuffer": 704.95,
+        "breakevenTrigger": 786.25,
+        "breakevenStop": 738.93,
+        "trailingTrigger": 837.21,
         "trailingDropPct": 6,
-        "target1": 772.53,
-        "target1Pct": 5.88,
-        "target2": 792.04,
+        "target1": 770.94,
+        "target1Pct": 5.9,
+        "target2": 790.45,
         "riskReward": 2.2
       },
       "futuPlanHalf": {
         "orderType": "fractional",
         "orderTypeLabel": "碎股 (<1股)",
-        "shares": 0.2594,
-        "investAmountUsd": 189.26,
+        "shares": 0.26,
+        "investAmountUsd": 189.28,
         "estimatedBuyFeeUsd": 0.99,
         "estimatedRoundTripFeeUsd": 1.98,
         "roundTripFeePct": 1.05,
@@ -4127,8 +4127,8 @@
       "futuPlanFull": {
         "orderType": "fractional",
         "orderTypeLabel": "碎股 (<1股)",
-        "shares": 0.5216,
-        "investAmountUsd": 380.56,
+        "shares": 0.5227,
+        "investAmountUsd": 380.53,
         "estimatedBuyFeeUsd": 0.99,
         "estimatedRoundTripFeeUsd": 1.98,
         "roundTripFeePct": 0.52,
@@ -4570,18 +4570,18 @@
       "name": "科技板塊 ETF",
       "sector": "板塊ETF",
       "fractionalEligible": true,
-      "price": 165.25,
+      "price": 164.53,
       "regularClose": 165.25,
       "prevClose": 166.3,
-      "dayChangePct": -0.63,
-      "preMarketPrice": null,
-      "preMarketChangePct": null,
-      "score": 72,
+      "dayChangePct": -1.06,
+      "preMarketPrice": 164.53,
+      "preMarketChangePct": -0.44,
+      "score": 70,
       "subscores": {
         "trend": 16,
         "momentum": 22,
         "catalyst": 15,
-        "riskFee": 19
+        "riskFee": 17
       },
       "verdict": "AVOID",
       "verdictLabel": "大市紅燈・忍手",
@@ -4593,48 +4593,48 @@
         "macdSignal": -1.1745,
         "macdHistogram": 1.2935,
         "atr14": 4.58,
-        "atrPct": 2.77,
+        "atrPct": 2.78,
         "rvol": 0.86,
         "return20d": -0.18,
         "relativeStrength20d": 1.1,
         "high20d": 169.67,
-        "distToHigh20dPct": 2.61,
+        "distToHigh20dPct": 3.03,
         "earningsDaysAway": null
       },
       "tradePlan": {
-        "entryLow": 163.93,
-        "entryHigh": 166.57,
-        "stopLoss": 157.01,
-        "stopLossPct": 4.99,
-        "stopLimitPrice": 156.22,
-        "stopLimitBuffer": 156.22,
-        "breakevenTrigger": 178.47,
-        "breakevenStop": 167.73,
-        "trailingTrigger": 190.04,
+        "entryLow": 163.21,
+        "entryHigh": 165.85,
+        "stopLoss": 156.29,
+        "stopLossPct": 5.01,
+        "stopLimitPrice": 155.51,
+        "stopLimitBuffer": 155.51,
+        "breakevenTrigger": 177.69,
+        "breakevenStop": 167,
+        "trailingTrigger": 189.21,
         "trailingDropPct": 6,
-        "target1": 183.38,
-        "target1Pct": 10.97,
-        "target2": 191.62,
+        "target1": 182.66,
+        "target1Pct": 11.02,
+        "target2": 190.9,
         "riskReward": 2.2
       },
       "futuPlanHalf": {
-        "orderType": "fractional",
-        "orderTypeLabel": "碎股 (<1股)",
-        "shares": 0.99,
-        "investAmountUsd": 163.6,
-        "estimatedBuyFeeUsd": 0.99,
-        "estimatedRoundTripFeeUsd": 1.98,
-        "roundTripFeePct": 1.21,
-        "feeAdvantageNote": "巧妙買入 0.99 股（碎股），單邊封頂 US$0.99，來回慳 US$2.00 手續費！"
+        "orderType": "whole",
+        "orderTypeLabel": "整股 (≥1股)",
+        "shares": 1,
+        "investAmountUsd": 164.53,
+        "estimatedBuyFeeUsd": 2,
+        "estimatedRoundTripFeeUsd": 4,
+        "roundTripFeePct": 2.43,
+        "feeAdvantageNote": "整股買入單邊約 US$1.99，建議保持中線波段持倉，避免頻繁換股。"
       },
       "futuPlanFull": {
         "orderType": "whole",
         "orderTypeLabel": "整股 (≥1股)",
         "shares": 2,
-        "investAmountUsd": 330.5,
+        "investAmountUsd": 329.06,
         "estimatedBuyFeeUsd": 2,
         "estimatedRoundTripFeeUsd": 4,
-        "roundTripFeePct": 1.21,
+        "roundTripFeePct": 1.22,
         "feeAdvantageNote": "整股買入單邊約 US$1.99，建議保持中線波段持倉，避免頻繁換股。"
       },
       "reasons": [
@@ -5068,525 +5068,21 @@
       ]
     },
     {
-      "symbol": "AMD",
-      "name": "超微半導體",
-      "sector": "AI晶片",
-      "fractionalEligible": true,
-      "price": 473.05,
-      "regularClose": 473.05,
-      "prevClose": 476.95,
-      "dayChangePct": -0.82,
-      "preMarketPrice": null,
-      "preMarketChangePct": null,
-      "score": 69,
-      "subscores": {
-        "trend": 16,
-        "momentum": 25,
-        "catalyst": 12,
-        "riskFee": 16
-      },
-      "verdict": "AVOID",
-      "verdictLabel": "大市紅燈・忍手",
-      "indicators": {
-        "ema20": 470.12,
-        "ema50": 483.4,
-        "rsi14": 50.32,
-        "macd": 2.2824,
-        "macdSignal": -2.681,
-        "macdHistogram": 4.9634,
-        "atr14": 29.97,
-        "atrPct": 6.34,
-        "rvol": 0.55,
-        "return20d": 2.02,
-        "relativeStrength20d": 3.3,
-        "high20d": 515.64,
-        "distToHigh20dPct": 8.26,
-        "earningsDaysAway": null
-      },
-      "tradePlan": {
-        "entryLow": 469.27,
-        "entryHigh": 476.83,
-        "stopLoss": 439.94,
-        "stopLossPct": 7,
-        "stopLimitPrice": 437.74,
-        "stopLimitBuffer": 437.74,
-        "breakevenTrigger": 510.89,
-        "breakevenStop": 480.15,
-        "trailingTrigger": 544.01,
-        "trailingDropPct": 6,
-        "target1": 545.89,
-        "target1Pct": 15.4,
-        "target2": 579,
-        "riskReward": 2.2
-      },
-      "futuPlanHalf": {
-        "orderType": "fractional",
-        "orderTypeLabel": "碎股 (<1股)",
-        "shares": 0.4001,
-        "investAmountUsd": 189.27,
-        "estimatedBuyFeeUsd": 0.99,
-        "estimatedRoundTripFeeUsd": 1.98,
-        "roundTripFeePct": 1.05,
-        "feeAdvantageNote": "碎股 (<1 股) 享 $0 佣金，平台費封頂 US$0.99，比整股平一半！"
-      },
-      "futuPlanFull": {
-        "orderType": "fractional",
-        "orderTypeLabel": "碎股 (<1股)",
-        "shares": 0.8045,
-        "investAmountUsd": 380.57,
-        "estimatedBuyFeeUsd": 0.99,
-        "estimatedRoundTripFeeUsd": 1.98,
-        "roundTripFeePct": 0.52,
-        "feeAdvantageNote": "碎股 (<1 股) 享 $0 佣金，平台費封頂 US$0.99，比整股平一半！"
-      },
-      "reasons": [
-        "RSI(14) 報 50.32，處於健康強勢區間，動能足而未過熱",
-        "近 20 日跑贏標普 500 約 +3.3%，屬於資金主攻強勢股",
-        "支援富途碎股 (<1 股) 免佣優惠，來回手續費僅約 US$1.98"
-      ],
-      "warnings": [
-        "現價低於 50 日均線 ($483.4)，中期趨勢偏弱",
-        "日均波幅 (ATR) 達 6.34%，波動較大，務必嚴守止蝕"
-      ],
-      "chartData": [
-        {
-          "date": "2026-10-06",
-          "close": 649.42,
-          "ema20": 588.15,
-          "ema50": 549.54,
-          "volume": 24245900
-        },
-        {
-          "date": "2026-10-07",
-          "close": 645.86,
-          "ema20": 593.65,
-          "ema50": 553.31,
-          "volume": 18561100
-        },
-        {
-          "date": "2026-10-08",
-          "close": 620.68,
-          "ema20": 596.22,
-          "ema50": 555.96,
-          "volume": 23488200
-        },
-        {
-          "date": "2026-10-09",
-          "close": 608.1,
-          "ema20": 597.35,
-          "ema50": 558,
-          "volume": 13733300
-        },
-        {
-          "date": "2026-10-12",
-          "close": 594.24,
-          "ema20": 597.06,
-          "ema50": 559.42,
-          "volume": 15379900
-        },
-        {
-          "date": "2026-10-13",
-          "close": 605.53,
-          "ema20": 597.86,
-          "ema50": 561.23,
-          "volume": 17932700
-        },
-        {
-          "date": "2026-10-14",
-          "close": 570.82,
-          "ema20": 595.29,
-          "ema50": 561.61,
-          "volume": 22319500
-        },
-        {
-          "date": "2026-10-15",
-          "close": 562.23,
-          "ema20": 592.14,
-          "ema50": 561.63,
-          "volume": 28834600
-        },
-        {
-          "date": "2026-10-16",
-          "close": 528.75,
-          "ema20": 586.1,
-          "ema50": 560.34,
-          "volume": 22575500
-        },
-        {
-          "date": "2026-10-19",
-          "close": 538.05,
-          "ema20": 581.53,
-          "ema50": 559.47,
-          "volume": 20199700
-        },
-        {
-          "date": "2026-10-20",
-          "close": 534.74,
-          "ema20": 577.07,
-          "ema50": 558.5,
-          "volume": 15187000
-        },
-        {
-          "date": "2026-10-21",
-          "close": 552.72,
-          "ema20": 574.75,
-          "ema50": 558.27,
-          "volume": 17998600
-        },
-        {
-          "date": "2026-10-22",
-          "close": 507.93,
-          "ema20": 568.39,
-          "ema50": 556.3,
-          "volume": 28007400
-        },
-        {
-          "date": "2026-10-23",
-          "close": 516.79,
-          "ema20": 563.47,
-          "ema50": 554.75,
-          "volume": 15177900
-        },
-        {
-          "date": "2026-10-26",
-          "close": 531.28,
-          "ema20": 560.41,
-          "ema50": 553.83,
-          "volume": 16796800
-        },
-        {
-          "date": "2026-10-27",
-          "close": 560.26,
-          "ema20": 560.39,
-          "ema50": 554.08,
-          "volume": 20599900
-        },
-        {
-          "date": "2026-10-28",
-          "close": 578.44,
-          "ema20": 562.11,
-          "ema50": 555.04,
-          "volume": 18848600
-        },
-        {
-          "date": "2026-10-29",
-          "close": 566.42,
-          "ema20": 562.52,
-          "ema50": 555.48,
-          "volume": 16873300
-        },
-        {
-          "date": "2026-10-30",
-          "close": 504.8,
-          "ema20": 557.02,
-          "ema50": 553.49,
-          "volume": 39697500
-        },
-        {
-          "date": "2026-11-02",
-          "close": 466.84,
-          "ema20": 548.44,
-          "ema50": 550.1,
-          "volume": 32141000
-        },
-        {
-          "date": "2026-11-03",
-          "close": 483.9,
-          "ema20": 542.29,
-          "ema50": 547.5,
-          "volume": 35255100
-        },
-        {
-          "date": "2026-11-04",
-          "close": 488.78,
-          "ema20": 537.19,
-          "ema50": 545.2,
-          "volume": 50984800
-        },
-        {
-          "date": "2026-11-05",
-          "close": 404.4,
-          "ema20": 524.55,
-          "ema50": 539.68,
-          "volume": 71237400
-        },
-        {
-          "date": "2026-11-06",
-          "close": 449.04,
-          "ema20": 517.36,
-          "ema50": 536.12,
-          "volume": 45759800
-        },
-        {
-          "date": "2026-11-09",
-          "close": 508.58,
-          "ema20": 516.52,
-          "ema50": 535.04,
-          "volume": 51261000
-        },
-        {
-          "date": "2026-11-10",
-          "close": 515.21,
-          "ema20": 516.39,
-          "ema50": 534.26,
-          "volume": 47159100
-        },
-        {
-          "date": "2026-11-11",
-          "close": 552.9,
-          "ema20": 519.87,
-          "ema50": 534.99,
-          "volume": 45872800
-        },
-        {
-          "date": "2026-11-12",
-          "close": 585.3,
-          "ema20": 526.1,
-          "ema50": 536.97,
-          "volume": 55411500
-        },
-        {
-          "date": "2026-11-13",
-          "close": 534.06,
-          "ema20": 526.86,
-          "ema50": 536.85,
-          "volume": 49387600
-        },
-        {
-          "date": "2026-11-16",
-          "close": 504.28,
-          "ema20": 524.71,
-          "ema50": 535.58,
-          "volume": 37115600
-        },
-        {
-          "date": "2026-11-17",
-          "close": 503.41,
-          "ema20": 522.68,
-          "ema50": 534.31,
-          "volume": 36294700
-        },
-        {
-          "date": "2026-11-18",
-          "close": 530.14,
-          "ema20": 523.39,
-          "ema50": 534.15,
-          "volume": 34028600
-        },
-        {
-          "date": "2026-11-19",
-          "close": 489.19,
-          "ema20": 520.13,
-          "ema50": 532.39,
-          "volume": 71660700
-        },
-        {
-          "date": "2026-11-20",
-          "close": 424.39,
-          "ema20": 511.02,
-          "ema50": 528.15,
-          "volume": 70280900
-        },
-        {
-          "date": "2026-11-23",
-          "close": 453.46,
-          "ema20": 505.53,
-          "ema50": 525.22,
-          "volume": 54000600
-        },
-        {
-          "date": "2026-11-24",
-          "close": 413.27,
-          "ema20": 496.75,
-          "ema50": 520.83,
-          "volume": 46230400
-        },
-        {
-          "date": "2026-11-25",
-          "close": 406.03,
-          "ema20": 488.11,
-          "ema50": 516.33,
-          "volume": 51632000
-        },
-        {
-          "date": "2026-11-27",
-          "close": 424.54,
-          "ema20": 482.05,
-          "ema50": 512.73,
-          "volume": 22329200
-        },
-        {
-          "date": "2026-11-30",
-          "close": 427.78,
-          "ema20": 476.88,
-          "ema50": 509.4,
-          "volume": 28664100
-        },
-        {
-          "date": "2026-12-01",
-          "close": 463.7,
-          "ema20": 475.63,
-          "ema50": 507.61,
-          "volume": 29855700
-        },
-        {
-          "date": "2026-12-02",
-          "close": 457.75,
-          "ema20": 473.93,
-          "ema50": 505.65,
-          "volume": 23123900
-        },
-        {
-          "date": "2026-12-03",
-          "close": 490.43,
-          "ema20": 475.5,
-          "ema50": 505.06,
-          "volume": 28221400
-        },
-        {
-          "date": "2026-12-04",
-          "close": 451.14,
-          "ema20": 473.18,
-          "ema50": 502.94,
-          "volume": 34688900
-        },
-        {
-          "date": "2026-12-07",
-          "close": 428.69,
-          "ema20": 468.94,
-          "ema50": 500.03,
-          "volume": 22091100
-        },
-        {
-          "date": "2026-12-08",
-          "close": 418.96,
-          "ema20": 464.18,
-          "ema50": 496.85,
-          "volume": 19782500
-        },
-        {
-          "date": "2026-12-09",
-          "close": 437.85,
-          "ema20": 461.67,
-          "ema50": 494.54,
-          "volume": 24288800
-        },
-        {
-          "date": "2026-12-10",
-          "close": 407.45,
-          "ema20": 456.51,
-          "ema50": 491.12,
-          "volume": 26788900
-        },
-        {
-          "date": "2026-12-11",
-          "close": 420.28,
-          "ema20": 453.06,
-          "ema50": 488.34,
-          "volume": 24149600
-        },
-        {
-          "date": "2026-12-14",
-          "close": 408.5,
-          "ema20": 448.82,
-          "ema50": 485.21,
-          "volume": 22595600
-        },
-        {
-          "date": "2026-12-15",
-          "close": 415.79,
-          "ema20": 445.67,
-          "ema50": 482.49,
-          "volume": 23890700
-        },
-        {
-          "date": "2026-12-16",
-          "close": 454.45,
-          "ema20": 446.51,
-          "ema50": 481.39,
-          "volume": 30240500
-        },
-        {
-          "date": "2026-12-17",
-          "close": 507.18,
-          "ema20": 452.28,
-          "ema50": 482.4,
-          "volume": 31390200
-        },
-        {
-          "date": "2026-12-18",
-          "close": 512.84,
-          "ema20": 458.05,
-          "ema50": 483.6,
-          "volume": 35086000
-        },
-        {
-          "date": "2026-12-21",
-          "close": 504.94,
-          "ema20": 462.52,
-          "ema50": 484.43,
-          "volume": 19962500
-        },
-        {
-          "date": "2026-12-22",
-          "close": 475.64,
-          "ema20": 463.77,
-          "ema50": 484.09,
-          "volume": 24893900
-        },
-        {
-          "date": "2026-12-23",
-          "close": 487.62,
-          "ema20": 466.04,
-          "ema50": 484.23,
-          "volume": 15799300
-        },
-        {
-          "date": "2026-12-24",
-          "close": 481.1,
-          "ema20": 467.47,
-          "ema50": 484.1,
-          "volume": 9152000
-        },
-        {
-          "date": "2026-12-28",
-          "close": 484.13,
-          "ema20": 469.06,
-          "ema50": 484.1,
-          "volume": 14774800
-        },
-        {
-          "date": "2026-12-29",
-          "close": 476.95,
-          "ema20": 469.81,
-          "ema50": 483.82,
-          "volume": 10910400
-        },
-        {
-          "date": "2026-12-30",
-          "close": 473.05,
-          "ema20": 470.12,
-          "ema50": 483.4,
-          "volume": 13001000
-        }
-      ]
-    },
-    {
       "symbol": "NFLX",
       "name": "Netflix",
       "sector": "科技巨頭",
       "fractionalEligible": true,
-      "price": 62.28,
+      "price": 62.12,
       "regularClose": 62.28,
       "prevClose": 63.03,
-      "dayChangePct": -1.19,
-      "preMarketPrice": null,
-      "preMarketChangePct": null,
-      "score": 66,
+      "dayChangePct": -1.44,
+      "preMarketPrice": 62.12,
+      "preMarketChangePct": -0.26,
+      "score": 70,
       "subscores": {
         "trend": 16,
         "momentum": 25,
-        "catalyst": 8,
+        "catalyst": 12,
         "riskFee": 17
       },
       "verdict": "AVOID",
@@ -5599,45 +5095,45 @@
         "macdSignal": 0.1116,
         "macdHistogram": 0.4459,
         "atr14": 1.77,
-        "atrPct": 2.84,
+        "atrPct": 2.85,
         "rvol": 0.69,
         "return20d": 2.06,
         "relativeStrength20d": 3.34,
         "high20d": 65.75,
-        "distToHigh20dPct": 5.28,
+        "distToHigh20dPct": 5.52,
         "earningsDaysAway": null
       },
       "tradePlan": {
-        "entryLow": 61.78,
-        "entryHigh": 62.78,
-        "stopLoss": 59.1,
-        "stopLossPct": 5.11,
-        "stopLimitPrice": 58.8,
-        "stopLimitBuffer": 58.8,
-        "breakevenTrigger": 67.26,
-        "breakevenStop": 63.21,
-        "trailingTrigger": 71.62,
+        "entryLow": 61.62,
+        "entryHigh": 62.62,
+        "stopLoss": 58.94,
+        "stopLossPct": 5.12,
+        "stopLimitPrice": 58.65,
+        "stopLimitBuffer": 58.65,
+        "breakevenTrigger": 67.09,
+        "breakevenStop": 63.05,
+        "trailingTrigger": 71.44,
         "trailingDropPct": 6,
-        "target1": 69.28,
-        "target1Pct": 11.24,
-        "target2": 72.46,
+        "target1": 69.12,
+        "target1Pct": 11.27,
+        "target2": 72.3,
         "riskReward": 2.2
       },
       "futuPlanHalf": {
         "orderType": "whole",
         "orderTypeLabel": "整股 (≥1股)",
         "shares": 3,
-        "investAmountUsd": 186.84,
+        "investAmountUsd": 186.36,
         "estimatedBuyFeeUsd": 2,
         "estimatedRoundTripFeeUsd": 4,
-        "roundTripFeePct": 2.14,
+        "roundTripFeePct": 2.15,
         "feeAdvantageNote": "整股買入單邊約 US$1.99，建議保持中線波段持倉，避免頻繁換股。"
       },
       "futuPlanFull": {
         "orderType": "whole",
         "orderTypeLabel": "整股 (≥1股)",
         "shares": 6,
-        "investAmountUsd": 373.68,
+        "investAmountUsd": 372.72,
         "estimatedBuyFeeUsd": 2.01,
         "estimatedRoundTripFeeUsd": 4.02,
         "roundTripFeePct": 1.08,
@@ -6074,19 +5570,523 @@
       ]
     },
     {
+      "symbol": "AMD",
+      "name": "超微半導體",
+      "sector": "AI晶片",
+      "fractionalEligible": true,
+      "price": 469.3,
+      "regularClose": 473.05,
+      "prevClose": 476.95,
+      "dayChangePct": -1.6,
+      "preMarketPrice": 469.3,
+      "preMarketChangePct": -0.79,
+      "score": 59,
+      "subscores": {
+        "trend": 6,
+        "momentum": 25,
+        "catalyst": 12,
+        "riskFee": 16
+      },
+      "verdict": "AVOID",
+      "verdictLabel": "大市紅燈・忍手",
+      "indicators": {
+        "ema20": 470.12,
+        "ema50": 483.4,
+        "rsi14": 50.32,
+        "macd": 2.2824,
+        "macdSignal": -2.681,
+        "macdHistogram": 4.9634,
+        "atr14": 29.97,
+        "atrPct": 6.39,
+        "rvol": 0.55,
+        "return20d": 2.02,
+        "relativeStrength20d": 3.3,
+        "high20d": 515.64,
+        "distToHigh20dPct": 8.99,
+        "earningsDaysAway": null
+      },
+      "tradePlan": {
+        "entryLow": 465.55,
+        "entryHigh": 473.05,
+        "stopLoss": 436.45,
+        "stopLossPct": 7,
+        "stopLimitPrice": 434.27,
+        "stopLimitBuffer": 434.27,
+        "breakevenTrigger": 506.84,
+        "breakevenStop": 476.34,
+        "trailingTrigger": 539.69,
+        "trailingDropPct": 6,
+        "target1": 541.57,
+        "target1Pct": 15.4,
+        "target2": 574.42,
+        "riskReward": 2.2
+      },
+      "futuPlanHalf": {
+        "orderType": "fractional",
+        "orderTypeLabel": "碎股 (<1股)",
+        "shares": 0.4033,
+        "investAmountUsd": 189.27,
+        "estimatedBuyFeeUsd": 0.99,
+        "estimatedRoundTripFeeUsd": 1.98,
+        "roundTripFeePct": 1.05,
+        "feeAdvantageNote": "碎股 (<1 股) 享 $0 佣金，平台費封頂 US$0.99，比整股平一半！"
+      },
+      "futuPlanFull": {
+        "orderType": "fractional",
+        "orderTypeLabel": "碎股 (<1股)",
+        "shares": 0.8108,
+        "investAmountUsd": 380.51,
+        "estimatedBuyFeeUsd": 0.99,
+        "estimatedRoundTripFeeUsd": 1.98,
+        "roundTripFeePct": 0.52,
+        "feeAdvantageNote": "碎股 (<1 股) 享 $0 佣金，平台費封頂 US$0.99，比整股平一半！"
+      },
+      "reasons": [
+        "RSI(14) 報 50.32，處於健康強勢區間，動能足而未過熱",
+        "近 20 日跑贏標普 500 約 +3.3%，屬於資金主攻強勢股",
+        "支援富途碎股 (<1 股) 免佣優惠，來回手續費僅約 US$1.98"
+      ],
+      "warnings": [
+        "現價低於 50 日均線 ($483.4)，中期趨勢偏弱",
+        "日均波幅 (ATR) 達 6.39%，波動較大，務必嚴守止蝕"
+      ],
+      "chartData": [
+        {
+          "date": "2026-10-06",
+          "close": 649.42,
+          "ema20": 588.15,
+          "ema50": 549.54,
+          "volume": 24245900
+        },
+        {
+          "date": "2026-10-07",
+          "close": 645.86,
+          "ema20": 593.65,
+          "ema50": 553.31,
+          "volume": 18561100
+        },
+        {
+          "date": "2026-10-08",
+          "close": 620.68,
+          "ema20": 596.22,
+          "ema50": 555.96,
+          "volume": 23488200
+        },
+        {
+          "date": "2026-10-09",
+          "close": 608.1,
+          "ema20": 597.35,
+          "ema50": 558,
+          "volume": 13733300
+        },
+        {
+          "date": "2026-10-12",
+          "close": 594.24,
+          "ema20": 597.06,
+          "ema50": 559.42,
+          "volume": 15379900
+        },
+        {
+          "date": "2026-10-13",
+          "close": 605.53,
+          "ema20": 597.86,
+          "ema50": 561.23,
+          "volume": 17932700
+        },
+        {
+          "date": "2026-10-14",
+          "close": 570.82,
+          "ema20": 595.29,
+          "ema50": 561.61,
+          "volume": 22319500
+        },
+        {
+          "date": "2026-10-15",
+          "close": 562.23,
+          "ema20": 592.14,
+          "ema50": 561.63,
+          "volume": 28834600
+        },
+        {
+          "date": "2026-10-16",
+          "close": 528.75,
+          "ema20": 586.1,
+          "ema50": 560.34,
+          "volume": 22575500
+        },
+        {
+          "date": "2026-10-19",
+          "close": 538.05,
+          "ema20": 581.53,
+          "ema50": 559.47,
+          "volume": 20199700
+        },
+        {
+          "date": "2026-10-20",
+          "close": 534.74,
+          "ema20": 577.07,
+          "ema50": 558.5,
+          "volume": 15187000
+        },
+        {
+          "date": "2026-10-21",
+          "close": 552.72,
+          "ema20": 574.75,
+          "ema50": 558.27,
+          "volume": 17998600
+        },
+        {
+          "date": "2026-10-22",
+          "close": 507.93,
+          "ema20": 568.39,
+          "ema50": 556.3,
+          "volume": 28007400
+        },
+        {
+          "date": "2026-10-23",
+          "close": 516.79,
+          "ema20": 563.47,
+          "ema50": 554.75,
+          "volume": 15177900
+        },
+        {
+          "date": "2026-10-26",
+          "close": 531.28,
+          "ema20": 560.41,
+          "ema50": 553.83,
+          "volume": 16796800
+        },
+        {
+          "date": "2026-10-27",
+          "close": 560.26,
+          "ema20": 560.39,
+          "ema50": 554.08,
+          "volume": 20599900
+        },
+        {
+          "date": "2026-10-28",
+          "close": 578.44,
+          "ema20": 562.11,
+          "ema50": 555.04,
+          "volume": 18848600
+        },
+        {
+          "date": "2026-10-29",
+          "close": 566.42,
+          "ema20": 562.52,
+          "ema50": 555.48,
+          "volume": 16873300
+        },
+        {
+          "date": "2026-10-30",
+          "close": 504.8,
+          "ema20": 557.02,
+          "ema50": 553.49,
+          "volume": 39697500
+        },
+        {
+          "date": "2026-11-02",
+          "close": 466.84,
+          "ema20": 548.44,
+          "ema50": 550.1,
+          "volume": 32141000
+        },
+        {
+          "date": "2026-11-03",
+          "close": 483.9,
+          "ema20": 542.29,
+          "ema50": 547.5,
+          "volume": 35255100
+        },
+        {
+          "date": "2026-11-04",
+          "close": 488.78,
+          "ema20": 537.19,
+          "ema50": 545.2,
+          "volume": 50984800
+        },
+        {
+          "date": "2026-11-05",
+          "close": 404.4,
+          "ema20": 524.55,
+          "ema50": 539.68,
+          "volume": 71237400
+        },
+        {
+          "date": "2026-11-06",
+          "close": 449.04,
+          "ema20": 517.36,
+          "ema50": 536.12,
+          "volume": 45759800
+        },
+        {
+          "date": "2026-11-09",
+          "close": 508.58,
+          "ema20": 516.52,
+          "ema50": 535.04,
+          "volume": 51261000
+        },
+        {
+          "date": "2026-11-10",
+          "close": 515.21,
+          "ema20": 516.39,
+          "ema50": 534.26,
+          "volume": 47159100
+        },
+        {
+          "date": "2026-11-11",
+          "close": 552.9,
+          "ema20": 519.87,
+          "ema50": 534.99,
+          "volume": 45872800
+        },
+        {
+          "date": "2026-11-12",
+          "close": 585.3,
+          "ema20": 526.1,
+          "ema50": 536.97,
+          "volume": 55411500
+        },
+        {
+          "date": "2026-11-13",
+          "close": 534.06,
+          "ema20": 526.86,
+          "ema50": 536.85,
+          "volume": 49387600
+        },
+        {
+          "date": "2026-11-16",
+          "close": 504.28,
+          "ema20": 524.71,
+          "ema50": 535.58,
+          "volume": 37115600
+        },
+        {
+          "date": "2026-11-17",
+          "close": 503.41,
+          "ema20": 522.68,
+          "ema50": 534.31,
+          "volume": 36294700
+        },
+        {
+          "date": "2026-11-18",
+          "close": 530.14,
+          "ema20": 523.39,
+          "ema50": 534.15,
+          "volume": 34028600
+        },
+        {
+          "date": "2026-11-19",
+          "close": 489.19,
+          "ema20": 520.13,
+          "ema50": 532.39,
+          "volume": 71660700
+        },
+        {
+          "date": "2026-11-20",
+          "close": 424.39,
+          "ema20": 511.02,
+          "ema50": 528.15,
+          "volume": 70280900
+        },
+        {
+          "date": "2026-11-23",
+          "close": 453.46,
+          "ema20": 505.53,
+          "ema50": 525.22,
+          "volume": 54000600
+        },
+        {
+          "date": "2026-11-24",
+          "close": 413.27,
+          "ema20": 496.75,
+          "ema50": 520.83,
+          "volume": 46230400
+        },
+        {
+          "date": "2026-11-25",
+          "close": 406.03,
+          "ema20": 488.11,
+          "ema50": 516.33,
+          "volume": 51632000
+        },
+        {
+          "date": "2026-11-27",
+          "close": 424.54,
+          "ema20": 482.05,
+          "ema50": 512.73,
+          "volume": 22329200
+        },
+        {
+          "date": "2026-11-30",
+          "close": 427.78,
+          "ema20": 476.88,
+          "ema50": 509.4,
+          "volume": 28664100
+        },
+        {
+          "date": "2026-12-01",
+          "close": 463.7,
+          "ema20": 475.63,
+          "ema50": 507.61,
+          "volume": 29855700
+        },
+        {
+          "date": "2026-12-02",
+          "close": 457.75,
+          "ema20": 473.93,
+          "ema50": 505.65,
+          "volume": 23123900
+        },
+        {
+          "date": "2026-12-03",
+          "close": 490.43,
+          "ema20": 475.5,
+          "ema50": 505.06,
+          "volume": 28221400
+        },
+        {
+          "date": "2026-12-04",
+          "close": 451.14,
+          "ema20": 473.18,
+          "ema50": 502.94,
+          "volume": 34688900
+        },
+        {
+          "date": "2026-12-07",
+          "close": 428.69,
+          "ema20": 468.94,
+          "ema50": 500.03,
+          "volume": 22091100
+        },
+        {
+          "date": "2026-12-08",
+          "close": 418.96,
+          "ema20": 464.18,
+          "ema50": 496.85,
+          "volume": 19782500
+        },
+        {
+          "date": "2026-12-09",
+          "close": 437.85,
+          "ema20": 461.67,
+          "ema50": 494.54,
+          "volume": 24288800
+        },
+        {
+          "date": "2026-12-10",
+          "close": 407.45,
+          "ema20": 456.51,
+          "ema50": 491.12,
+          "volume": 26788900
+        },
+        {
+          "date": "2026-12-11",
+          "close": 420.28,
+          "ema20": 453.06,
+          "ema50": 488.34,
+          "volume": 24149600
+        },
+        {
+          "date": "2026-12-14",
+          "close": 408.5,
+          "ema20": 448.82,
+          "ema50": 485.21,
+          "volume": 22595600
+        },
+        {
+          "date": "2026-12-15",
+          "close": 415.79,
+          "ema20": 445.67,
+          "ema50": 482.49,
+          "volume": 23890700
+        },
+        {
+          "date": "2026-12-16",
+          "close": 454.45,
+          "ema20": 446.51,
+          "ema50": 481.39,
+          "volume": 30240500
+        },
+        {
+          "date": "2026-12-17",
+          "close": 507.18,
+          "ema20": 452.28,
+          "ema50": 482.4,
+          "volume": 31390200
+        },
+        {
+          "date": "2026-12-18",
+          "close": 512.84,
+          "ema20": 458.05,
+          "ema50": 483.6,
+          "volume": 35086000
+        },
+        {
+          "date": "2026-12-21",
+          "close": 504.94,
+          "ema20": 462.52,
+          "ema50": 484.43,
+          "volume": 19962500
+        },
+        {
+          "date": "2026-12-22",
+          "close": 475.64,
+          "ema20": 463.77,
+          "ema50": 484.09,
+          "volume": 24893900
+        },
+        {
+          "date": "2026-12-23",
+          "close": 487.62,
+          "ema20": 466.04,
+          "ema50": 484.23,
+          "volume": 15799300
+        },
+        {
+          "date": "2026-12-24",
+          "close": 481.1,
+          "ema20": 467.47,
+          "ema50": 484.1,
+          "volume": 9152000
+        },
+        {
+          "date": "2026-12-28",
+          "close": 484.13,
+          "ema20": 469.06,
+          "ema50": 484.1,
+          "volume": 14774800
+        },
+        {
+          "date": "2026-12-29",
+          "close": 476.95,
+          "ema20": 469.81,
+          "ema50": 483.82,
+          "volume": 10910400
+        },
+        {
+          "date": "2026-12-30",
+          "close": 473.05,
+          "ema20": 470.12,
+          "ema50": 483.4,
+          "volume": 13001000
+        }
+      ]
+    },
+    {
       "symbol": "MSFT",
       "name": "微軟",
       "sector": "科技巨頭",
       "fractionalEligible": true,
-      "price": 462.17,
+      "price": 460.61,
       "regularClose": 462.17,
       "prevClose": 461.84,
-      "dayChangePct": 0.07,
-      "preMarketPrice": null,
-      "preMarketChangePct": null,
-      "score": 65,
+      "dayChangePct": -0.27,
+      "preMarketPrice": 460.61,
+      "preMarketChangePct": -0.34,
+      "score": 55,
       "subscores": {
-        "trend": 16,
+        "trend": 6,
         "momentum": 14,
         "catalyst": 15,
         "riskFee": 20
@@ -6101,34 +6101,34 @@
         "macdSignal": -12.3657,
         "macdHistogram": 4.6915,
         "atr14": 12.28,
-        "atrPct": 2.66,
+        "atrPct": 2.67,
         "rvol": 0.59,
         "return20d": -2.8,
         "relativeStrength20d": -1.52,
         "high20d": 478.22,
-        "distToHigh20dPct": 3.36,
+        "distToHigh20dPct": 3.68,
         "earningsDaysAway": null
       },
       "tradePlan": {
-        "entryLow": 458.47,
-        "entryHigh": 465.87,
-        "stopLoss": 440.06,
-        "stopLossPct": 4.78,
-        "stopLimitPrice": 437.86,
-        "stopLimitBuffer": 437.86,
-        "breakevenTrigger": 499.14,
-        "breakevenStop": 469.1,
-        "trailingTrigger": 531.5,
+        "entryLow": 456.93,
+        "entryHigh": 464.29,
+        "stopLoss": 438.5,
+        "stopLossPct": 4.8,
+        "stopLimitPrice": 436.31,
+        "stopLimitBuffer": 436.31,
+        "breakevenTrigger": 497.46,
+        "breakevenStop": 467.52,
+        "trailingTrigger": 529.7,
         "trailingDropPct": 6,
-        "target1": 510.81,
-        "target1Pct": 10.52,
-        "target2": 532.92,
+        "target1": 509.25,
+        "target1Pct": 10.56,
+        "target2": 531.36,
         "riskReward": 2.2
       },
       "futuPlanHalf": {
         "orderType": "fractional",
         "orderTypeLabel": "碎股 (<1股)",
-        "shares": 0.4095,
+        "shares": 0.4109,
         "investAmountUsd": 189.26,
         "estimatedBuyFeeUsd": 0.99,
         "estimatedRoundTripFeeUsd": 1.98,
@@ -6138,8 +6138,8 @@
       "futuPlanFull": {
         "orderType": "fractional",
         "orderTypeLabel": "碎股 (<1股)",
-        "shares": 0.8234,
-        "investAmountUsd": 380.55,
+        "shares": 0.8261,
+        "investAmountUsd": 380.51,
         "estimatedBuyFeeUsd": 0.99,
         "estimatedRoundTripFeeUsd": 1.98,
         "roundTripFeePct": 0.52,
@@ -6580,17 +6580,17 @@
       "name": "Alphabet (Google)",
       "sector": "科技巨頭",
       "fractionalEligible": true,
-      "price": 282.05,
+      "price": 279.77,
       "regularClose": 282.05,
       "prevClose": 285.55,
-      "dayChangePct": -1.23,
-      "preMarketPrice": null,
-      "preMarketChangePct": null,
-      "score": 48,
+      "dayChangePct": -2.03,
+      "preMarketPrice": 279.77,
+      "preMarketChangePct": -0.81,
+      "score": 52,
       "subscores": {
         "trend": 6,
         "momentum": 14,
-        "catalyst": 8,
+        "catalyst": 12,
         "riskFee": 20
       },
       "verdict": "AVOID",
@@ -6603,35 +6603,35 @@
         "macdSignal": -2.5391,
         "macdHistogram": 1.8018,
         "atr14": 8.37,
-        "atrPct": 2.97,
+        "atrPct": 2.99,
         "rvol": 0.67,
         "return20d": -5.98,
         "relativeStrength20d": -4.7,
         "high20d": 299.94,
-        "distToHigh20dPct": 5.96,
+        "distToHigh20dPct": 6.73,
         "earningsDaysAway": null
       },
       "tradePlan": {
-        "entryLow": 279.79,
-        "entryHigh": 284.31,
-        "stopLoss": 266.99,
-        "stopLossPct": 5.34,
-        "stopLimitPrice": 265.66,
-        "stopLimitBuffer": 265.66,
-        "breakevenTrigger": 304.61,
-        "breakevenStop": 286.28,
-        "trailingTrigger": 324.36,
+        "entryLow": 277.53,
+        "entryHigh": 282.01,
+        "stopLoss": 264.71,
+        "stopLossPct": 5.38,
+        "stopLimitPrice": 263.39,
+        "stopLimitBuffer": 263.39,
+        "breakevenTrigger": 302.15,
+        "breakevenStop": 283.96,
+        "trailingTrigger": 321.73,
         "trailingDropPct": 6,
-        "target1": 315.18,
-        "target1Pct": 11.75,
-        "target2": 330.24,
+        "target1": 312.89,
+        "target1Pct": 11.84,
+        "target2": 327.95,
         "riskReward": 2.2
       },
       "futuPlanHalf": {
         "orderType": "fractional",
         "orderTypeLabel": "碎股 (<1股)",
-        "shares": 0.6711,
-        "investAmountUsd": 189.28,
+        "shares": 0.6765,
+        "investAmountUsd": 189.26,
         "estimatedBuyFeeUsd": 0.99,
         "estimatedRoundTripFeeUsd": 1.98,
         "roundTripFeePct": 1.05,
@@ -6641,10 +6641,10 @@
         "orderType": "whole",
         "orderTypeLabel": "整股 (≥1股)",
         "shares": 1,
-        "investAmountUsd": 282.05,
+        "investAmountUsd": 279.77,
         "estimatedBuyFeeUsd": 2,
         "estimatedRoundTripFeeUsd": 4,
-        "roundTripFeePct": 1.42,
+        "roundTripFeePct": 1.43,
         "feeAdvantageNote": "整股買入單邊約 US$1.99，建議保持中線波段持倉，避免頻繁換股。"
       },
       "reasons": [
@@ -7081,17 +7081,17 @@
       "name": "蘋果",
       "sector": "科技巨頭",
       "fractionalEligible": true,
-      "price": 339.98,
+      "price": 339.56,
       "regularClose": 339.98,
       "prevClose": 343.4,
-      "dayChangePct": -1,
-      "preMarketPrice": null,
-      "preMarketChangePct": null,
-      "score": 48,
+      "dayChangePct": -1.12,
+      "preMarketPrice": 339.56,
+      "preMarketChangePct": -0.12,
+      "score": 52,
       "subscores": {
         "trend": 6,
         "momentum": 14,
-        "catalyst": 8,
+        "catalyst": 12,
         "riskFee": 20
       },
       "verdict": "AVOID",
@@ -7109,29 +7109,29 @@
         "return20d": -3.19,
         "relativeStrength20d": -1.91,
         "high20d": 354.7,
-        "distToHigh20dPct": 4.15,
+        "distToHigh20dPct": 4.27,
         "earningsDaysAway": null
       },
       "tradePlan": {
-        "entryLow": 337.26,
-        "entryHigh": 342.7,
-        "stopLoss": 328.74,
+        "entryLow": 336.84,
+        "entryHigh": 342.28,
+        "stopLoss": 328.32,
         "stopLossPct": 3.31,
-        "stopLimitPrice": 327.1,
-        "stopLimitBuffer": 327.1,
-        "breakevenTrigger": 367.18,
-        "breakevenStop": 345.08,
-        "trailingTrigger": 390.98,
+        "stopLimitPrice": 326.68,
+        "stopLimitBuffer": 326.68,
+        "breakevenTrigger": 366.72,
+        "breakevenStop": 344.65,
+        "trailingTrigger": 390.49,
         "trailingDropPct": 6,
-        "target1": 364.71,
-        "target1Pct": 7.27,
-        "target2": 375.95,
+        "target1": 364.29,
+        "target1Pct": 7.28,
+        "target2": 375.53,
         "riskReward": 2.2
       },
       "futuPlanHalf": {
         "orderType": "fractional",
         "orderTypeLabel": "碎股 (<1股)",
-        "shares": 0.5567,
+        "shares": 0.5574,
         "investAmountUsd": 189.27,
         "estimatedBuyFeeUsd": 0.99,
         "estimatedRoundTripFeeUsd": 1.98,
@@ -7142,7 +7142,7 @@
         "orderType": "fractional",
         "orderTypeLabel": "碎股 (<1股)",
         "shares": 0.99,
-        "investAmountUsd": 336.58,
+        "investAmountUsd": 336.16,
         "estimatedBuyFeeUsd": 0.99,
         "estimatedRoundTripFeeUsd": 1.98,
         "roundTripFeePct": 0.59,
@@ -7582,17 +7582,17 @@
       "name": "台積電",
       "sector": "AI晶片",
       "fractionalEligible": true,
-      "price": 341.38,
+      "price": 343.14,
       "regularClose": 341.38,
       "prevClose": 342.59,
-      "dayChangePct": -0.35,
-      "preMarketPrice": null,
-      "preMarketChangePct": null,
-      "score": 43,
+      "dayChangePct": 0.16,
+      "preMarketPrice": 343.14,
+      "preMarketChangePct": 0.52,
+      "score": 47,
       "subscores": {
         "trend": 0,
         "momentum": 14,
-        "catalyst": 9,
+        "catalyst": 13,
         "riskFee": 20
       },
       "verdict": "AVOID",
@@ -7605,35 +7605,35 @@
         "macdSignal": -9.1117,
         "macdHistogram": 2.3931,
         "atr14": 13.88,
-        "atrPct": 4.07,
+        "atrPct": 4.04,
         "rvol": 0.59,
         "return20d": -9.76,
         "relativeStrength20d": -8.48,
         "high20d": 381.87,
-        "distToHigh20dPct": 10.6,
+        "distToHigh20dPct": 10.14,
         "earningsDaysAway": null
       },
       "tradePlan": {
-        "entryLow": 338.65,
-        "entryHigh": 344.11,
-        "stopLoss": 317.48,
+        "entryLow": 340.39,
+        "entryHigh": 345.89,
+        "stopLoss": 319.12,
         "stopLossPct": 7,
-        "stopLimitPrice": 315.89,
-        "stopLimitBuffer": 315.89,
-        "breakevenTrigger": 368.69,
-        "breakevenStop": 346.5,
-        "trailingTrigger": 392.59,
+        "stopLimitPrice": 317.52,
+        "stopLimitBuffer": 317.52,
+        "breakevenTrigger": 370.59,
+        "breakevenStop": 348.29,
+        "trailingTrigger": 394.61,
         "trailingDropPct": 6,
-        "target1": 393.96,
+        "target1": 395.98,
         "target1Pct": 15.4,
-        "target2": 417.86,
+        "target2": 420,
         "riskReward": 2.2
       },
       "futuPlanHalf": {
         "orderType": "fractional",
         "orderTypeLabel": "碎股 (<1股)",
-        "shares": 0.5545,
-        "investAmountUsd": 189.3,
+        "shares": 0.5516,
+        "investAmountUsd": 189.28,
         "estimatedBuyFeeUsd": 0.99,
         "estimatedRoundTripFeeUsd": 1.98,
         "roundTripFeePct": 1.05,
@@ -7643,13 +7643,14 @@
         "orderType": "fractional",
         "orderTypeLabel": "碎股 (<1股)",
         "shares": 0.99,
-        "investAmountUsd": 337.97,
+        "investAmountUsd": 339.71,
         "estimatedBuyFeeUsd": 0.99,
         "estimatedRoundTripFeeUsd": 1.98,
-        "roundTripFeePct": 0.59,
+        "roundTripFeePct": 0.58,
         "feeAdvantageNote": "巧妙買入 0.99 股（碎股），單邊封頂 US$0.99，來回慳 US$2.00 手續費！"
       },
       "reasons": [
+        "盤前溫和造好 (+0.52%)，買盤承接理想",
         "支援富途碎股 (<1 股) 免佣優惠，來回手續費僅約 US$1.98"
       ],
       "warnings": [
@@ -8083,17 +8084,17 @@
       "name": "半導體板塊 ETF",
       "sector": "板塊ETF",
       "fractionalEligible": true,
-      "price": 437.14,
+      "price": 435.04,
       "regularClose": 437.14,
       "prevClose": 444.03,
-      "dayChangePct": -1.55,
-      "preMarketPrice": null,
-      "preMarketChangePct": null,
-      "score": 42,
+      "dayChangePct": -2.02,
+      "preMarketPrice": 435.04,
+      "preMarketChangePct": -0.48,
+      "score": 46,
       "subscores": {
         "trend": 0,
         "momentum": 14,
-        "catalyst": 8,
+        "catalyst": 12,
         "riskFee": 20
       },
       "verdict": "AVOID",
@@ -8106,35 +8107,35 @@
         "macdSignal": -8.7046,
         "macdHistogram": 3.0962,
         "atr14": 20.13,
-        "atrPct": 4.6,
+        "atrPct": 4.63,
         "rvol": 0.75,
         "return20d": -6.42,
         "relativeStrength20d": -5.14,
         "high20d": 473.93,
-        "distToHigh20dPct": 7.76,
+        "distToHigh20dPct": 8.21,
         "earningsDaysAway": null
       },
       "tradePlan": {
-        "entryLow": 433.64,
-        "entryHigh": 440.64,
-        "stopLoss": 406.54,
+        "entryLow": 431.56,
+        "entryHigh": 438.52,
+        "stopLoss": 404.59,
         "stopLossPct": 7,
-        "stopLimitPrice": 404.51,
-        "stopLimitBuffer": 404.51,
-        "breakevenTrigger": 472.11,
-        "breakevenStop": 443.7,
-        "trailingTrigger": 502.71,
+        "stopLimitPrice": 402.57,
+        "stopLimitBuffer": 402.57,
+        "breakevenTrigger": 469.84,
+        "breakevenStop": 441.57,
+        "trailingTrigger": 500.3,
         "trailingDropPct": 6,
-        "target1": 504.46,
+        "target1": 502.03,
         "target1Pct": 15.4,
-        "target2": 535.06,
+        "target2": 532.48,
         "riskReward": 2.2
       },
       "futuPlanHalf": {
         "orderType": "fractional",
         "orderTypeLabel": "碎股 (<1股)",
-        "shares": 0.433,
-        "investAmountUsd": 189.28,
+        "shares": 0.435,
+        "investAmountUsd": 189.24,
         "estimatedBuyFeeUsd": 0.99,
         "estimatedRoundTripFeeUsd": 1.98,
         "roundTripFeePct": 1.05,
@@ -8143,8 +8144,8 @@
       "futuPlanFull": {
         "orderType": "fractional",
         "orderTypeLabel": "碎股 (<1股)",
-        "shares": 0.8706,
-        "investAmountUsd": 380.57,
+        "shares": 0.8747,
+        "investAmountUsd": 380.53,
         "estimatedBuyFeeUsd": 0.99,
         "estimatedRoundTripFeeUsd": 1.98,
         "roundTripFeePct": 0.52,
@@ -8584,17 +8585,17 @@
       "name": "Robinhood",
       "sector": "高彈性動能",
       "fractionalEligible": true,
-      "price": 70.28,
+      "price": 71.8,
       "regularClose": 70.28,
       "prevClose": 72.07,
-      "dayChangePct": -2.48,
-      "preMarketPrice": null,
-      "preMarketChangePct": null,
-      "score": 38,
+      "dayChangePct": -0.37,
+      "preMarketPrice": 71.8,
+      "preMarketChangePct": 2.16,
+      "score": 46,
       "subscores": {
         "trend": 6,
         "momentum": 14,
-        "catalyst": 5,
+        "catalyst": 13,
         "riskFee": 13
       },
       "verdict": "AVOID",
@@ -8607,54 +8608,56 @@
         "macdSignal": -1.6943,
         "macdHistogram": 0.8515,
         "atr14": 3.85,
-        "atrPct": 5.48,
+        "atrPct": 5.36,
         "rvol": 0.67,
         "return20d": -4.81,
         "relativeStrength20d": -3.53,
         "high20d": 79.26,
-        "distToHigh20dPct": 11.33,
+        "distToHigh20dPct": 9.41,
         "earningsDaysAway": null
       },
       "tradePlan": {
-        "entryLow": 69.72,
-        "entryHigh": 70.84,
-        "stopLoss": 65.36,
-        "stopLossPct": 7,
-        "stopLimitPrice": 65.03,
-        "stopLimitBuffer": 65.03,
-        "breakevenTrigger": 75.9,
-        "breakevenStop": 71.33,
-        "trailingTrigger": 80.82,
+        "entryLow": 71.23,
+        "entryHigh": 72.37,
+        "stopLoss": 66.77,
+        "stopLossPct": 7.01,
+        "stopLimitPrice": 66.44,
+        "stopLimitBuffer": 66.44,
+        "breakevenTrigger": 77.54,
+        "breakevenStop": 72.88,
+        "trailingTrigger": 82.57,
         "trailingDropPct": 6,
-        "target1": 81.1,
-        "target1Pct": 15.4,
-        "target2": 86.02,
+        "target1": 82.87,
+        "target1Pct": 15.42,
+        "target2": 87.9,
         "riskReward": 2.2
       },
       "futuPlanHalf": {
         "orderType": "whole",
         "orderTypeLabel": "整股 (≥1股)",
         "shares": 2,
-        "investAmountUsd": 140.56,
+        "investAmountUsd": 143.6,
         "estimatedBuyFeeUsd": 2,
         "estimatedRoundTripFeeUsd": 4,
-        "roundTripFeePct": 2.85,
+        "roundTripFeePct": 2.79,
         "feeAdvantageNote": "整股買入單邊約 US$1.99，建議保持中線波段持倉，避免頻繁換股。"
       },
       "futuPlanFull": {
         "orderType": "whole",
         "orderTypeLabel": "整股 (≥1股)",
         "shares": 5,
-        "investAmountUsd": 351.4,
+        "investAmountUsd": 359,
         "estimatedBuyFeeUsd": 2.01,
         "estimatedRoundTripFeeUsd": 4.02,
-        "roundTripFeePct": 1.14,
+        "roundTripFeePct": 1.12,
         "feeAdvantageNote": "整股買入單邊約 US$1.99，建議保持中線波段持倉，避免頻繁換股。"
       },
-      "reasons": [],
+      "reasons": [
+        "盤前溫和造好 (+2.16%)，買盤承接理想"
+      ],
       "warnings": [
         "現價低於 50 日均線 ($78.32)，中期趨勢偏弱",
-        "日均波幅 (ATR) 達 5.48%，波動較大，務必嚴守止蝕"
+        "日均波幅 (ATR) 達 5.36%，波動較大，務必嚴守止蝕"
       ],
       "chartData": [
         {
@@ -9080,521 +9083,21 @@
       ]
     },
     {
-      "symbol": "NVDA",
-      "name": "英偉達",
-      "sector": "AI晶片",
-      "fractionalEligible": true,
-      "price": 136.67,
-      "regularClose": 136.67,
-      "prevClose": 140.11,
-      "dayChangePct": -2.46,
-      "preMarketPrice": null,
-      "preMarketChangePct": null,
-      "score": 28,
-      "subscores": {
-        "trend": 0,
-        "momentum": 10,
-        "catalyst": 5,
-        "riskFee": 13
-      },
-      "verdict": "AVOID",
-      "verdictLabel": "大市紅燈・忍手",
-      "indicators": {
-        "ema20": 140.33,
-        "ema50": 158.69,
-        "rsi14": 43.79,
-        "macd": -5.7114,
-        "macdSignal": -8.6679,
-        "macdHistogram": 2.9565,
-        "atr14": 7.79,
-        "atrPct": 5.7,
-        "rvol": 0.62,
-        "return20d": -12.77,
-        "relativeStrength20d": -11.49,
-        "high20d": 153.43,
-        "distToHigh20dPct": 10.92,
-        "earningsDaysAway": null
-      },
-      "tradePlan": {
-        "entryLow": 135.58,
-        "entryHigh": 137.76,
-        "stopLoss": 127.1,
-        "stopLossPct": 7,
-        "stopLimitPrice": 126.46,
-        "stopLimitBuffer": 126.46,
-        "breakevenTrigger": 147.6,
-        "breakevenStop": 138.72,
-        "trailingTrigger": 157.17,
-        "trailingDropPct": 6,
-        "target1": 157.72,
-        "target1Pct": 15.4,
-        "target2": 167.29,
-        "riskReward": 2.2
-      },
-      "futuPlanHalf": {
-        "orderType": "whole",
-        "orderTypeLabel": "整股 (≥1股)",
-        "shares": 1,
-        "investAmountUsd": 136.67,
-        "estimatedBuyFeeUsd": 2,
-        "estimatedRoundTripFeeUsd": 4,
-        "roundTripFeePct": 2.93,
-        "feeAdvantageNote": "整股買入單邊約 US$1.99，建議保持中線波段持倉，避免頻繁換股。"
-      },
-      "futuPlanFull": {
-        "orderType": "whole",
-        "orderTypeLabel": "整股 (≥1股)",
-        "shares": 2,
-        "investAmountUsd": 273.34,
-        "estimatedBuyFeeUsd": 2,
-        "estimatedRoundTripFeeUsd": 4,
-        "roundTripFeePct": 1.46,
-        "feeAdvantageNote": "整股買入單邊約 US$1.99，建議保持中線波段持倉，避免頻繁換股。"
-      },
-      "reasons": [],
-      "warnings": [
-        "現價低於 50 日均線 ($158.69)，中期趨勢偏弱",
-        "日均波幅 (ATR) 達 5.7%，波動較大，務必嚴守止蝕"
-      ],
-      "chartData": [
-        {
-          "date": "2026-10-06",
-          "close": 239.24,
-          "ema20": 227.47,
-          "ema50": 219.64,
-          "volume": 101701900
-        },
-        {
-          "date": "2026-10-07",
-          "close": 237.47,
-          "ema20": 228.42,
-          "ema50": 220.33,
-          "volume": 81772400
-        },
-        {
-          "date": "2026-10-08",
-          "close": 230.48,
-          "ema20": 228.62,
-          "ema50": 220.73,
-          "volume": 118697400
-        },
-        {
-          "date": "2026-10-09",
-          "close": 229.28,
-          "ema20": 228.68,
-          "ema50": 221.07,
-          "volume": 84645600
-        },
-        {
-          "date": "2026-10-12",
-          "close": 226.32,
-          "ema20": 228.45,
-          "ema50": 221.27,
-          "volume": 70690300
-        },
-        {
-          "date": "2026-10-13",
-          "close": 228.52,
-          "ema20": 228.46,
-          "ema50": 221.56,
-          "volume": 84036900
-        },
-        {
-          "date": "2026-10-14",
-          "close": 221.3,
-          "ema20": 227.78,
-          "ema50": 221.55,
-          "volume": 118730100
-        },
-        {
-          "date": "2026-10-15",
-          "close": 217.23,
-          "ema20": 226.77,
-          "ema50": 221.38,
-          "volume": 127087900
-        },
-        {
-          "date": "2026-10-16",
-          "close": 214.13,
-          "ema20": 225.57,
-          "ema50": 221.09,
-          "volume": 121252500
-        },
-        {
-          "date": "2026-10-19",
-          "close": 217.09,
-          "ema20": 224.76,
-          "ema50": 220.94,
-          "volume": 98684700
-        },
-        {
-          "date": "2026-10-20",
-          "close": 216.47,
-          "ema20": 223.97,
-          "ema50": 220.76,
-          "volume": 79609100
-        },
-        {
-          "date": "2026-10-21",
-          "close": 221.97,
-          "ema20": 223.78,
-          "ema50": 220.81,
-          "volume": 87085700
-        },
-        {
-          "date": "2026-10-22",
-          "close": 212.21,
-          "ema20": 222.68,
-          "ema50": 220.47,
-          "volume": 125407600
-        },
-        {
-          "date": "2026-10-23",
-          "close": 210.96,
-          "ema20": 221.56,
-          "ema50": 220.1,
-          "volume": 80189800
-        },
-        {
-          "date": "2026-10-26",
-          "close": 216,
-          "ema20": 221.03,
-          "ema50": 219.94,
-          "volume": 90829300
-        },
-        {
-          "date": "2026-10-27",
-          "close": 217.94,
-          "ema20": 220.74,
-          "ema50": 219.86,
-          "volume": 84799700
-        },
-        {
-          "date": "2026-10-28",
-          "close": 215.38,
-          "ema20": 220.23,
-          "ema50": 219.68,
-          "volume": 93030200
-        },
-        {
-          "date": "2026-10-29",
-          "close": 213.66,
-          "ema20": 219.6,
-          "ema50": 219.45,
-          "volume": 77568100
-        },
-        {
-          "date": "2026-10-30",
-          "close": 204.64,
-          "ema20": 218.18,
-          "ema50": 218.87,
-          "volume": 168386400
-        },
-        {
-          "date": "2026-11-02",
-          "close": 202.06,
-          "ema20": 216.64,
-          "ema50": 218.21,
-          "volume": 119272200
-        },
-        {
-          "date": "2026-11-03",
-          "close": 206.69,
-          "ema20": 215.7,
-          "ema50": 217.76,
-          "volume": 91943400
-        },
-        {
-          "date": "2026-11-04",
-          "close": 200.13,
-          "ema20": 214.21,
-          "ema50": 217.07,
-          "volume": 149033300
-        },
-        {
-          "date": "2026-11-05",
-          "close": 181.6,
-          "ema20": 211.11,
-          "ema50": 215.67,
-          "volume": 306127800
-        },
-        {
-          "date": "2026-11-06",
-          "close": 186.64,
-          "ema20": 208.78,
-          "ema50": 214.54,
-          "volume": 180212300
-        },
-        {
-          "date": "2026-11-09",
-          "close": 178.67,
-          "ema20": 205.91,
-          "ema50": 213.13,
-          "volume": 462719300
-        },
-        {
-          "date": "2026-11-10",
-          "close": 168.89,
-          "ema20": 202.38,
-          "ema50": 211.39,
-          "volume": 429273200
-        },
-        {
-          "date": "2026-11-11",
-          "close": 173.73,
-          "ema20": 199.65,
-          "ema50": 209.92,
-          "volume": 339214800
-        },
-        {
-          "date": "2026-11-12",
-          "close": 166.19,
-          "ema20": 196.47,
-          "ema50": 208.2,
-          "volume": 747707600
-        },
-        {
-          "date": "2026-11-13",
-          "close": 162.85,
-          "ema20": 193.27,
-          "ema50": 206.42,
-          "volume": 365796600
-        },
-        {
-          "date": "2026-11-16",
-          "close": 156.14,
-          "ema20": 189.73,
-          "ema50": 204.45,
-          "volume": 333822100
-        },
-        {
-          "date": "2026-11-17",
-          "close": 155.46,
-          "ema20": 186.47,
-          "ema50": 202.53,
-          "volume": 406985100
-        },
-        {
-          "date": "2026-11-18",
-          "close": 150.96,
-          "ema20": 183.08,
-          "ema50": 200.51,
-          "volume": 349791400
-        },
-        {
-          "date": "2026-11-19",
-          "close": 145.98,
-          "ema20": 179.55,
-          "ema50": 198.37,
-          "volume": 322940100
-        },
-        {
-          "date": "2026-11-20",
-          "close": 125.53,
-          "ema20": 174.41,
-          "ema50": 195.51,
-          "volume": 633418400
-        },
-        {
-          "date": "2026-11-23",
-          "close": 165.05,
-          "ema20": 173.52,
-          "ema50": 194.32,
-          "volume": 782593300
-        },
-        {
-          "date": "2026-11-24",
-          "close": 155.38,
-          "ema20": 171.79,
-          "ema50": 192.79,
-          "volume": 386223600
-        },
-        {
-          "date": "2026-11-25",
-          "close": 149.3,
-          "ema20": 169.65,
-          "ema50": 191.09,
-          "volume": 366571900
-        },
-        {
-          "date": "2026-11-27",
-          "close": 150.49,
-          "ema20": 167.82,
-          "ema50": 189.49,
-          "volume": 185759600
-        },
-        {
-          "date": "2026-11-30",
-          "close": 152.55,
-          "ema20": 166.37,
-          "ema50": 188.05,
-          "volume": 282858200
-        },
-        {
-          "date": "2026-12-01",
-          "close": 156.67,
-          "ema20": 165.44,
-          "ema50": 186.82,
-          "volume": 233019800
-        },
-        {
-          "date": "2026-12-02",
-          "close": 151.72,
-          "ema20": 164.14,
-          "ema50": 185.44,
-          "volume": 206435700
-        },
-        {
-          "date": "2026-12-03",
-          "close": 150.57,
-          "ema20": 162.84,
-          "ema50": 184.07,
-          "volume": 265504100
-        },
-        {
-          "date": "2026-12-04",
-          "close": 138.81,
-          "ema20": 160.56,
-          "ema50": 182.3,
-          "volume": 345830900
-        },
-        {
-          "date": "2026-12-07",
-          "close": 130.87,
-          "ema20": 157.73,
-          "ema50": 180.28,
-          "volume": 330417400
-        },
-        {
-          "date": "2026-12-08",
-          "close": 129.86,
-          "ema20": 155.07,
-          "ema50": 178.3,
-          "volume": 232135800
-        },
-        {
-          "date": "2026-12-09",
-          "close": 132.82,
-          "ema20": 152.95,
-          "ema50": 176.52,
-          "volume": 274179900
-        },
-        {
-          "date": "2026-12-10",
-          "close": 125.57,
-          "ema20": 150.35,
-          "ema50": 174.52,
-          "volume": 269026700
-        },
-        {
-          "date": "2026-12-11",
-          "close": 127.53,
-          "ema20": 148.17,
-          "ema50": 172.68,
-          "volume": 273610100
-        },
-        {
-          "date": "2026-12-14",
-          "close": 123.62,
-          "ema20": 145.84,
-          "ema50": 170.75,
-          "volume": 213261600
-        },
-        {
-          "date": "2026-12-15",
-          "close": 119.22,
-          "ema20": 143.3,
-          "ema50": 168.73,
-          "volume": 303972000
-        },
-        {
-          "date": "2026-12-16",
-          "close": 123.28,
-          "ema20": 141.39,
-          "ema50": 166.95,
-          "volume": 312834900
-        },
-        {
-          "date": "2026-12-17",
-          "close": 137.77,
-          "ema20": 141.05,
-          "ema50": 165.81,
-          "volume": 390900900
-        },
-        {
-          "date": "2026-12-18",
-          "close": 141.22,
-          "ema20": 141.06,
-          "ema50": 164.84,
-          "volume": 380771500
-        },
-        {
-          "date": "2026-12-21",
-          "close": 141.44,
-          "ema20": 141.1,
-          "ema50": 163.92,
-          "volume": 239648200
-        },
-        {
-          "date": "2026-12-22",
-          "close": 134.93,
-          "ema20": 140.51,
-          "ema50": 162.79,
-          "volume": 206874000
-        },
-        {
-          "date": "2026-12-23",
-          "close": 140.81,
-          "ema20": 140.54,
-          "ema50": 161.93,
-          "volume": 200314100
-        },
-        {
-          "date": "2026-12-24",
-          "close": 141.83,
-          "ema20": 140.66,
-          "ema50": 161.14,
-          "volume": 116821500
-        },
-        {
-          "date": "2026-12-28",
-          "close": 141.85,
-          "ema20": 140.78,
-          "ema50": 160.38,
-          "volume": 141822800
-        },
-        {
-          "date": "2026-12-29",
-          "close": 140.11,
-          "ema20": 140.71,
-          "ema50": 159.59,
-          "volume": 136084400
-        },
-        {
-          "date": "2026-12-30",
-          "close": 136.67,
-          "ema20": 140.33,
-          "ema50": 158.69,
-          "volume": 157056000
-        }
-      ]
-    },
-    {
       "symbol": "COIN",
       "name": "Coinbase",
       "sector": "高彈性動能",
       "fractionalEligible": true,
-      "price": 93.3,
+      "price": 96.99,
       "regularClose": 93.3,
       "prevClose": 96.4,
-      "dayChangePct": -3.22,
-      "preMarketPrice": null,
-      "preMarketChangePct": null,
-      "score": 28,
+      "dayChangePct": 0.61,
+      "preMarketPrice": 96.99,
+      "preMarketChangePct": 3.95,
+      "score": 36,
       "subscores": {
         "trend": 0,
         "momentum": 10,
-        "catalyst": 5,
+        "catalyst": 13,
         "riskFee": 13
       },
       "verdict": "AVOID",
@@ -9607,54 +9110,56 @@
         "macdSignal": -7.9796,
         "macdHistogram": 1.8793,
         "atr14": 6.34,
-        "atrPct": 6.8,
+        "atrPct": 6.54,
         "rvol": 0.67,
         "return20d": -14.86,
         "relativeStrength20d": -13.58,
         "high20d": 111.72,
-        "distToHigh20dPct": 16.49,
+        "distToHigh20dPct": 13.18,
         "earningsDaysAway": null
       },
       "tradePlan": {
-        "entryLow": 92.55,
-        "entryHigh": 94.05,
-        "stopLoss": 86.77,
+        "entryLow": 96.21,
+        "entryHigh": 97.77,
+        "stopLoss": 90.2,
         "stopLossPct": 7,
-        "stopLimitPrice": 86.34,
-        "stopLimitBuffer": 86.34,
-        "breakevenTrigger": 100.76,
-        "breakevenStop": 94.7,
-        "trailingTrigger": 107.29,
+        "stopLimitPrice": 89.75,
+        "stopLimitBuffer": 89.75,
+        "breakevenTrigger": 104.75,
+        "breakevenStop": 98.44,
+        "trailingTrigger": 111.54,
         "trailingDropPct": 6,
-        "target1": 107.67,
+        "target1": 111.93,
         "target1Pct": 15.4,
-        "target2": 114.2,
+        "target2": 118.72,
         "riskReward": 2.2
       },
       "futuPlanHalf": {
         "orderType": "whole",
         "orderTypeLabel": "整股 (≥1股)",
-        "shares": 2,
-        "investAmountUsd": 186.6,
+        "shares": 1,
+        "investAmountUsd": 96.99,
         "estimatedBuyFeeUsd": 2,
         "estimatedRoundTripFeeUsd": 4,
-        "roundTripFeePct": 2.14,
+        "roundTripFeePct": 4.12,
         "feeAdvantageNote": "整股買入單邊約 US$1.99，建議保持中線波段持倉，避免頻繁換股。"
       },
       "futuPlanFull": {
         "orderType": "whole",
         "orderTypeLabel": "整股 (≥1股)",
-        "shares": 4,
-        "investAmountUsd": 373.2,
+        "shares": 3,
+        "investAmountUsd": 290.97,
         "estimatedBuyFeeUsd": 2,
         "estimatedRoundTripFeeUsd": 4,
-        "roundTripFeePct": 1.07,
+        "roundTripFeePct": 1.37,
         "feeAdvantageNote": "整股買入單邊約 US$1.99，建議保持中線波段持倉，避免頻繁換股。"
       },
-      "reasons": [],
+      "reasons": [
+        "盤前溫和造好 (+3.95%)，買盤承接理想"
+      ],
       "warnings": [
         "現價低於 50 日均線 ($116.95)，中期趨勢偏弱",
-        "日均波幅 (ATR) 達 6.8%，波動較大，務必嚴守止蝕"
+        "日均波幅 (ATR) 達 6.54%，波動較大，務必嚴守止蝕"
       ],
       "chartData": [
         {
@@ -10076,6 +9581,506 @@
           "ema20": 99.75,
           "ema50": 116.95,
           "volume": 6715100
+        }
+      ]
+    },
+    {
+      "symbol": "NVDA",
+      "name": "英偉達",
+      "sector": "AI晶片",
+      "fractionalEligible": true,
+      "price": 135.43,
+      "regularClose": 136.67,
+      "prevClose": 140.11,
+      "dayChangePct": -3.34,
+      "preMarketPrice": 135.43,
+      "preMarketChangePct": -0.91,
+      "score": 32,
+      "subscores": {
+        "trend": 0,
+        "momentum": 10,
+        "catalyst": 9,
+        "riskFee": 13
+      },
+      "verdict": "AVOID",
+      "verdictLabel": "大市紅燈・忍手",
+      "indicators": {
+        "ema20": 140.33,
+        "ema50": 158.69,
+        "rsi14": 43.79,
+        "macd": -5.7114,
+        "macdSignal": -8.6679,
+        "macdHistogram": 2.9565,
+        "atr14": 7.79,
+        "atrPct": 5.75,
+        "rvol": 0.62,
+        "return20d": -12.77,
+        "relativeStrength20d": -11.49,
+        "high20d": 153.43,
+        "distToHigh20dPct": 11.73,
+        "earningsDaysAway": null
+      },
+      "tradePlan": {
+        "entryLow": 134.35,
+        "entryHigh": 136.51,
+        "stopLoss": 125.95,
+        "stopLossPct": 7,
+        "stopLimitPrice": 125.32,
+        "stopLimitBuffer": 125.32,
+        "breakevenTrigger": 146.26,
+        "breakevenStop": 137.46,
+        "trailingTrigger": 155.74,
+        "trailingDropPct": 6,
+        "target1": 156.29,
+        "target1Pct": 15.4,
+        "target2": 165.77,
+        "riskReward": 2.2
+      },
+      "futuPlanHalf": {
+        "orderType": "whole",
+        "orderTypeLabel": "整股 (≥1股)",
+        "shares": 1,
+        "investAmountUsd": 135.43,
+        "estimatedBuyFeeUsd": 2,
+        "estimatedRoundTripFeeUsd": 4,
+        "roundTripFeePct": 2.95,
+        "feeAdvantageNote": "整股買入單邊約 US$1.99，建議保持中線波段持倉，避免頻繁換股。"
+      },
+      "futuPlanFull": {
+        "orderType": "whole",
+        "orderTypeLabel": "整股 (≥1股)",
+        "shares": 2,
+        "investAmountUsd": 270.86,
+        "estimatedBuyFeeUsd": 2,
+        "estimatedRoundTripFeeUsd": 4,
+        "roundTripFeePct": 1.48,
+        "feeAdvantageNote": "整股買入單邊約 US$1.99，建議保持中線波段持倉，避免頻繁換股。"
+      },
+      "reasons": [],
+      "warnings": [
+        "現價低於 50 日均線 ($158.69)，中期趨勢偏弱",
+        "日均波幅 (ATR) 達 5.75%，波動較大，務必嚴守止蝕"
+      ],
+      "chartData": [
+        {
+          "date": "2026-10-06",
+          "close": 239.24,
+          "ema20": 227.47,
+          "ema50": 219.64,
+          "volume": 101701900
+        },
+        {
+          "date": "2026-10-07",
+          "close": 237.47,
+          "ema20": 228.42,
+          "ema50": 220.33,
+          "volume": 81772400
+        },
+        {
+          "date": "2026-10-08",
+          "close": 230.48,
+          "ema20": 228.62,
+          "ema50": 220.73,
+          "volume": 118697400
+        },
+        {
+          "date": "2026-10-09",
+          "close": 229.28,
+          "ema20": 228.68,
+          "ema50": 221.07,
+          "volume": 84645600
+        },
+        {
+          "date": "2026-10-12",
+          "close": 226.32,
+          "ema20": 228.45,
+          "ema50": 221.27,
+          "volume": 70690300
+        },
+        {
+          "date": "2026-10-13",
+          "close": 228.52,
+          "ema20": 228.46,
+          "ema50": 221.56,
+          "volume": 84036900
+        },
+        {
+          "date": "2026-10-14",
+          "close": 221.3,
+          "ema20": 227.78,
+          "ema50": 221.55,
+          "volume": 118730100
+        },
+        {
+          "date": "2026-10-15",
+          "close": 217.23,
+          "ema20": 226.77,
+          "ema50": 221.38,
+          "volume": 127087900
+        },
+        {
+          "date": "2026-10-16",
+          "close": 214.13,
+          "ema20": 225.57,
+          "ema50": 221.09,
+          "volume": 121252500
+        },
+        {
+          "date": "2026-10-19",
+          "close": 217.09,
+          "ema20": 224.76,
+          "ema50": 220.94,
+          "volume": 98684700
+        },
+        {
+          "date": "2026-10-20",
+          "close": 216.47,
+          "ema20": 223.97,
+          "ema50": 220.76,
+          "volume": 79609100
+        },
+        {
+          "date": "2026-10-21",
+          "close": 221.97,
+          "ema20": 223.78,
+          "ema50": 220.81,
+          "volume": 87085700
+        },
+        {
+          "date": "2026-10-22",
+          "close": 212.21,
+          "ema20": 222.68,
+          "ema50": 220.47,
+          "volume": 125407600
+        },
+        {
+          "date": "2026-10-23",
+          "close": 210.96,
+          "ema20": 221.56,
+          "ema50": 220.1,
+          "volume": 80189800
+        },
+        {
+          "date": "2026-10-26",
+          "close": 216,
+          "ema20": 221.03,
+          "ema50": 219.94,
+          "volume": 90829300
+        },
+        {
+          "date": "2026-10-27",
+          "close": 217.94,
+          "ema20": 220.74,
+          "ema50": 219.86,
+          "volume": 84799700
+        },
+        {
+          "date": "2026-10-28",
+          "close": 215.38,
+          "ema20": 220.23,
+          "ema50": 219.68,
+          "volume": 93030200
+        },
+        {
+          "date": "2026-10-29",
+          "close": 213.66,
+          "ema20": 219.6,
+          "ema50": 219.45,
+          "volume": 77568100
+        },
+        {
+          "date": "2026-10-30",
+          "close": 204.64,
+          "ema20": 218.18,
+          "ema50": 218.87,
+          "volume": 168386400
+        },
+        {
+          "date": "2026-11-02",
+          "close": 202.06,
+          "ema20": 216.64,
+          "ema50": 218.21,
+          "volume": 119272200
+        },
+        {
+          "date": "2026-11-03",
+          "close": 206.69,
+          "ema20": 215.7,
+          "ema50": 217.76,
+          "volume": 91943400
+        },
+        {
+          "date": "2026-11-04",
+          "close": 200.13,
+          "ema20": 214.21,
+          "ema50": 217.07,
+          "volume": 149033300
+        },
+        {
+          "date": "2026-11-05",
+          "close": 181.6,
+          "ema20": 211.11,
+          "ema50": 215.67,
+          "volume": 306127800
+        },
+        {
+          "date": "2026-11-06",
+          "close": 186.64,
+          "ema20": 208.78,
+          "ema50": 214.54,
+          "volume": 180212300
+        },
+        {
+          "date": "2026-11-09",
+          "close": 178.67,
+          "ema20": 205.91,
+          "ema50": 213.13,
+          "volume": 462719300
+        },
+        {
+          "date": "2026-11-10",
+          "close": 168.89,
+          "ema20": 202.38,
+          "ema50": 211.39,
+          "volume": 429273200
+        },
+        {
+          "date": "2026-11-11",
+          "close": 173.73,
+          "ema20": 199.65,
+          "ema50": 209.92,
+          "volume": 339214800
+        },
+        {
+          "date": "2026-11-12",
+          "close": 166.19,
+          "ema20": 196.47,
+          "ema50": 208.2,
+          "volume": 747707600
+        },
+        {
+          "date": "2026-11-13",
+          "close": 162.85,
+          "ema20": 193.27,
+          "ema50": 206.42,
+          "volume": 365796600
+        },
+        {
+          "date": "2026-11-16",
+          "close": 156.14,
+          "ema20": 189.73,
+          "ema50": 204.45,
+          "volume": 333822100
+        },
+        {
+          "date": "2026-11-17",
+          "close": 155.46,
+          "ema20": 186.47,
+          "ema50": 202.53,
+          "volume": 406985100
+        },
+        {
+          "date": "2026-11-18",
+          "close": 150.96,
+          "ema20": 183.08,
+          "ema50": 200.51,
+          "volume": 349791400
+        },
+        {
+          "date": "2026-11-19",
+          "close": 145.98,
+          "ema20": 179.55,
+          "ema50": 198.37,
+          "volume": 322940100
+        },
+        {
+          "date": "2026-11-20",
+          "close": 125.53,
+          "ema20": 174.41,
+          "ema50": 195.51,
+          "volume": 633418400
+        },
+        {
+          "date": "2026-11-23",
+          "close": 165.05,
+          "ema20": 173.52,
+          "ema50": 194.32,
+          "volume": 782593300
+        },
+        {
+          "date": "2026-11-24",
+          "close": 155.38,
+          "ema20": 171.79,
+          "ema50": 192.79,
+          "volume": 386223600
+        },
+        {
+          "date": "2026-11-25",
+          "close": 149.3,
+          "ema20": 169.65,
+          "ema50": 191.09,
+          "volume": 366571900
+        },
+        {
+          "date": "2026-11-27",
+          "close": 150.49,
+          "ema20": 167.82,
+          "ema50": 189.49,
+          "volume": 185759600
+        },
+        {
+          "date": "2026-11-30",
+          "close": 152.55,
+          "ema20": 166.37,
+          "ema50": 188.05,
+          "volume": 282858200
+        },
+        {
+          "date": "2026-12-01",
+          "close": 156.67,
+          "ema20": 165.44,
+          "ema50": 186.82,
+          "volume": 233019800
+        },
+        {
+          "date": "2026-12-02",
+          "close": 151.72,
+          "ema20": 164.14,
+          "ema50": 185.44,
+          "volume": 206435700
+        },
+        {
+          "date": "2026-12-03",
+          "close": 150.57,
+          "ema20": 162.84,
+          "ema50": 184.07,
+          "volume": 265504100
+        },
+        {
+          "date": "2026-12-04",
+          "close": 138.81,
+          "ema20": 160.56,
+          "ema50": 182.3,
+          "volume": 345830900
+        },
+        {
+          "date": "2026-12-07",
+          "close": 130.87,
+          "ema20": 157.73,
+          "ema50": 180.28,
+          "volume": 330417400
+        },
+        {
+          "date": "2026-12-08",
+          "close": 129.86,
+          "ema20": 155.07,
+          "ema50": 178.3,
+          "volume": 232135800
+        },
+        {
+          "date": "2026-12-09",
+          "close": 132.82,
+          "ema20": 152.95,
+          "ema50": 176.52,
+          "volume": 274179900
+        },
+        {
+          "date": "2026-12-10",
+          "close": 125.57,
+          "ema20": 150.35,
+          "ema50": 174.52,
+          "volume": 269026700
+        },
+        {
+          "date": "2026-12-11",
+          "close": 127.53,
+          "ema20": 148.17,
+          "ema50": 172.68,
+          "volume": 273610100
+        },
+        {
+          "date": "2026-12-14",
+          "close": 123.62,
+          "ema20": 145.84,
+          "ema50": 170.75,
+          "volume": 213261600
+        },
+        {
+          "date": "2026-12-15",
+          "close": 119.22,
+          "ema20": 143.3,
+          "ema50": 168.73,
+          "volume": 303972000
+        },
+        {
+          "date": "2026-12-16",
+          "close": 123.28,
+          "ema20": 141.39,
+          "ema50": 166.95,
+          "volume": 312834900
+        },
+        {
+          "date": "2026-12-17",
+          "close": 137.77,
+          "ema20": 141.05,
+          "ema50": 165.81,
+          "volume": 390900900
+        },
+        {
+          "date": "2026-12-18",
+          "close": 141.22,
+          "ema20": 141.06,
+          "ema50": 164.84,
+          "volume": 380771500
+        },
+        {
+          "date": "2026-12-21",
+          "close": 141.44,
+          "ema20": 141.1,
+          "ema50": 163.92,
+          "volume": 239648200
+        },
+        {
+          "date": "2026-12-22",
+          "close": 134.93,
+          "ema20": 140.51,
+          "ema50": 162.79,
+          "volume": 206874000
+        },
+        {
+          "date": "2026-12-23",
+          "close": 140.81,
+          "ema20": 140.54,
+          "ema50": 161.93,
+          "volume": 200314100
+        },
+        {
+          "date": "2026-12-24",
+          "close": 141.83,
+          "ema20": 140.66,
+          "ema50": 161.14,
+          "volume": 116821500
+        },
+        {
+          "date": "2026-12-28",
+          "close": 141.85,
+          "ema20": 140.78,
+          "ema50": 160.38,
+          "volume": 141822800
+        },
+        {
+          "date": "2026-12-29",
+          "close": 140.11,
+          "ema20": 140.71,
+          "ema50": 159.59,
+          "volume": 136084400
+        },
+        {
+          "date": "2026-12-30",
+          "close": 136.67,
+          "ema20": 140.33,
+          "ema50": 158.69,
+          "volume": 157056000
         }
       ]
     }

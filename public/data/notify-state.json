@@ -1,0 +1,9 @@
+{
+  "dateNy": "2026-12-31",
+  "dailySent": true,
+  "lastRegime": "RED",
+  "sentKeys": [
+    "REGIME_RED",
+    "CRWD:SELL_NOW"
+  ]
+}
