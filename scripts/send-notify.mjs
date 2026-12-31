@@ -5,58 +5,333 @@ import {
   encodeHoldingsSync,
   evaluatePositionStop,
   parseHoldingsString,
-  round2,
 } from '../src/utils/futuMath.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
 const SCAN_PATH = path.join(ROOT_DIR, 'public', 'data', 'scan.json');
+const NOTIFY_STATE_PATH = path.join(ROOT_DIR, 'public', 'data', 'notify-state.json');
 const SITE_URL = 'https://step520-dot.github.io/futu-3k-quant/';
 
 export function parseHoldingsEnv(rawStr) {
   return parseHoldingsString(rawStr);
 }
 
+function getNyClock(now = new Date()) {
+  const fmt = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/New_York',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    weekday: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  });
+  const parts = Object.fromEntries(fmt.formatToParts(now).map((p) => [p.type, p.value]));
+  const hour = Number(parts.hour === '24' ? 0 : parts.hour);
+  const minute = Number(parts.minute);
+  return {
+    dateNy: `${parts.year}-${parts.month}-${parts.day}`,
+    weekday: parts.weekday,
+    hour,
+    minute,
+    nyMins: hour * 60 + minute,
+  };
+}
+
 /**
- * Decides whether a notification should be sent right now:
+ * Decides whether a pre-market notification window is active right now:
  * - Always send on manual trigger ('workflow_dispatch') so the user can test anytime.
  * - Never send on code pushes ('push') to avoid spamming during updates.
- * - On scheduled runs ('schedule'), only send once per trading day right before US market open
- *   (09:00 - 09:29 America/New_York time — automatically adapts to US Summer/Winter DST!).
+ * - On scheduled runs ('schedule'), returns true in the NY pre-market window (09:00 - 09:29 ET).
  */
 export function shouldSendNotification(eventName, now = new Date()) {
   if (eventName === 'workflow_dispatch' || eventName === 'manual') {
-    return { send: true, reason: '手動觸發測試通知' };
+    return { send: true, mode: 'daily', reason: '手動觸發測試通知' };
   }
   if (eventName === 'push') {
-    return { send: false, reason: '程式碼更新推送（略過通知免洗版）' };
+    return { send: false, mode: 'skip', reason: '程式碼更新推送（略過通知免洗版）' };
   }
   if (eventName === 'schedule') {
-    const nyFmt = new Intl.DateTimeFormat('en-US', {
-      timeZone: 'America/New_York',
-      weekday: 'short',
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-    });
-    const parts = Object.fromEntries(nyFmt.formatToParts(now).map((p) => [p.type, p.value]));
-    const weekday = parts.weekday;
-    if (weekday === 'Sat' || weekday === 'Sun') {
-      return { send: false, reason: '週末休市略過通知' };
+    const ny = getNyClock(now);
+    if (ny.weekday === 'Sat' || ny.weekday === 'Sun') {
+      return { send: false, mode: 'skip', reason: '週末休市略過通知' };
     }
-    const hour = Number(parts.hour === '24' ? 0 : parts.hour);
-    const minute = Number(parts.minute);
-    const nyMins = hour * 60 + minute;
     // 09:00 (540) to 09:29 (569) ET = 15-30 minutes before US open (works for both EDT & EST)
-    if (nyMins >= 540 && nyMins <= 569) {
-      return { send: true, reason: '美股開市前黃金推送窗口（紐約時間 09:00-09:29）' };
+    if (ny.nyMins >= 540 && ny.nyMins <= 569) {
+      return { send: true, mode: 'daily', reason: '美股開市前黃金推送窗口（紐約時間 09:00-09:29）' };
     }
     return {
       send: false,
-      reason: `非開市前推送窗口（現為紐約時間 ${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}），每日只發 1 條防洗版`,
+      mode: 'skip',
+      reason: `非開市前推送窗口（現為紐約時間 ${String(ny.hour).padStart(2, '0')}:${String(ny.minute).padStart(2, '0')}），每日只發 1 條防洗版`,
     };
   }
-  return { send: false, reason: `略過事件 ${eventName || 'unknown'}` };
+  return { send: false, mode: 'skip', reason: `略過事件 ${eventName || 'unknown'}` };
+}
+
+function buildSyncTargetUrl(holdings = [], rawHoldingsStr = '') {
+  const syncSource =
+    rawHoldingsStr.trim() ||
+    holdings
+      .map((p) => {
+        const base = `${p.symbol}:${p.entryPrice}:${p.shares}:${p.stopLoss}`;
+        return p.targetPrice ? `${base}:${p.targetPrice}` : base;
+      })
+      .join(',');
+  if (syncSource) {
+    const token = encodeHoldingsSync(syncSource);
+    if (token) {
+      return `${SITE_URL}#sync=${token}`;
+    }
+  }
+  return SITE_URL;
+}
+
+/**
+ * Evaluates whether to send:
+ * 1. Normal Daily Pre-Market Summary (09:00 - 09:29 ET, once per NY trading day)
+ * 2. Mid-Session Emergency Alert (09:30 - 16:25 ET, every 30 min):
+ *    - Fires ONLY when Market Regime turns RED, OR a held stock hits SELL_NOW / TARGET_DUAL / UPDATE_STOP
+ *    - Deduplicated per NY trading day so the same alert never spams repeatedly.
+ */
+export function evaluateNotificationPlan({
+  eventName = 'schedule',
+  now = new Date(),
+  scan = null,
+  holdings = [],
+  prevState = null,
+} = {}) {
+  const ny = getNyClock(now);
+  const sameDay = prevState?.dateNy === ny.dateNy;
+  const sentKeys = new Set(sameDay && Array.isArray(prevState?.sentKeys) ? prevState.sentKeys : []);
+  const dailySent = sameDay ? Boolean(prevState?.dailySent) : false;
+
+  const baseNextState = {
+    dateNy: ny.dateNy,
+    dailySent,
+    lastRegime: scan?.marketRegime?.status || prevState?.lastRegime || null,
+    sentKeys: Array.from(sentKeys),
+  };
+
+  if (eventName === 'workflow_dispatch' || eventName === 'manual') {
+    return {
+      send: true,
+      mode: 'daily',
+      reason: '手動觸發測試通知',
+      triggers: [],
+      nextState: baseNextState,
+    };
+  }
+
+  if (eventName === 'push') {
+    return {
+      send: false,
+      mode: 'skip',
+      reason: '程式碼更新推送（略過通知免洗版）',
+      triggers: [],
+      nextState: baseNextState,
+    };
+  }
+
+  if (eventName !== 'schedule') {
+    return {
+      send: false,
+      mode: 'skip',
+      reason: `略過事件 ${eventName || 'unknown'}`,
+      triggers: [],
+      nextState: baseNextState,
+    };
+  }
+
+  if (ny.weekday === 'Sat' || ny.weekday === 'Sun') {
+    return {
+      send: false,
+      mode: 'skip',
+      reason: '週末休市略過通知',
+      triggers: [],
+      nextState: baseNextState,
+    };
+  }
+
+  const regime = scan?.marketRegime || {};
+  const stocks = Array.isArray(scan?.stocks) ? scan.stocks : [];
+  const stockMap = new Map(stocks.map((s) => [s.symbol, s]));
+
+  // Pre-market daily summary window: 09:00 - 09:29 ET
+  if (ny.nyMins >= 540 && ny.nyMins <= 569) {
+    if (dailySent) {
+      return {
+        send: false,
+        mode: 'skip',
+        reason: `今日（${ny.dateNy}）盤前摘要已發送，略過重複發送`,
+        triggers: [],
+        nextState: baseNextState,
+      };
+    }
+    // Also mark current regime & holding triggers as seen so mid-session won't immediately repeat them
+    if (regime.status === 'RED') sentKeys.add('REGIME_RED');
+    for (const pos of holdings) {
+      const scanStock = stockMap.get(pos.symbol) || null;
+      const ev = evaluatePositionStop(pos, scanStock?.price ?? pos.entryPrice, {
+        stockScan: scanStock,
+        marketRegime: regime,
+        profitMode: 'both',
+        targetProfitPct: 15,
+      });
+      const action = ev.sellDecision?.action;
+      if (action === 'SELL_NOW' || action === 'TARGET_DUAL' || action === 'UPDATE_STOP') {
+        sentKeys.add(`${pos.symbol}:${action}`);
+      }
+    }
+    return {
+      send: true,
+      mode: 'daily',
+      reason: '美股開市前黃金推送窗口（紐約時間 09:00-09:29）',
+      triggers: [],
+      nextState: {
+        ...baseNextState,
+        dailySent: true,
+        sentKeys: Array.from(sentKeys),
+      },
+    };
+  }
+
+  // US Mid-Session & Close Emergency Monitor: 09:30 - 16:25 ET (570..985)
+  if (ny.nyMins >= 570 && ny.nyMins <= 985) {
+    const triggers = [];
+
+    // Trigger 1: Market Regime flipped to RED mid-session!
+    if (regime.status === 'RED' && !sentKeys.has('REGIME_RED')) {
+      triggers.push({
+        key: 'REGIME_RED',
+        type: 'REGIME_RED',
+        label: '🔴 大市盤中突然轉紅燈（跌穿中期均線或恐慌飆升）',
+      });
+    }
+
+    // Trigger 2: Any held stock newly hits SELL_NOW, TARGET_DUAL (+15%), or UPDATE_STOP (+8%)
+    for (const pos of holdings) {
+      const scanStock = stockMap.get(pos.symbol) || null;
+      const ev = evaluatePositionStop(pos, scanStock?.price ?? pos.entryPrice, {
+        stockScan: scanStock,
+        marketRegime: regime,
+        profitMode: 'both',
+        targetProfitPct: 15,
+      });
+      const action = ev.sellDecision?.action;
+      if (action === 'SELL_NOW' || action === 'TARGET_DUAL' || action === 'UPDATE_STOP') {
+        const key = `${pos.symbol}:${action}`;
+        if (!sentKeys.has(key)) {
+          triggers.push({
+            key,
+            type: action,
+            symbol: pos.symbol,
+            pos,
+            ev,
+            label: `${pos.symbol}：${ev.sellDecision.badge}`,
+          });
+        }
+      }
+    }
+
+    if (triggers.length === 0) {
+      return {
+        send: false,
+        mode: 'skip',
+        reason: `美股盤中例行掃描正常（大市 ${regime.status || '未知'}，無新增緊急賣出／轉紅燈信號），靜音不打擾`,
+        triggers: [],
+        nextState: baseNextState,
+      };
+    }
+
+    for (const t of triggers) sentKeys.add(t.key);
+    return {
+      send: true,
+      mode: 'emergency',
+      reason: `美股盤中觸發緊急警報：${triggers.map((t) => t.key).join(', ')}`,
+      triggers,
+      nextState: {
+        ...baseNextState,
+        sentKeys: Array.from(sentKeys),
+      },
+    };
+  }
+
+  return {
+    send: false,
+    mode: 'skip',
+    reason: `非美股開市／監察時段（紐約時間 ${String(ny.hour).padStart(2, '0')}:${String(ny.minute).padStart(2, '0')}），靜音不打擾`,
+    triggers: [],
+    nextState: baseNextState,
+  };
+}
+
+/**
+ * Formats an urgent mid-session WhatsApp alert when the market suddenly turns RED
+ * or a held stock hits a sell / profit-taking / breakeven-stop milestone.
+ */
+export function buildMidSessionAlertMessage(scan, holdings = [], triggers = [], rawHoldingsStr = '') {
+  const regime = scan?.marketRegime || {};
+  const usdHkd = Number(scan?.usdHkd) || 7.78;
+  const timeStr = scan?.generatedAtHkt || '';
+  const stocks = Array.isArray(scan?.stocks) ? scan.stocks : [];
+  const stockMap = new Map(stocks.map((s) => [s.symbol, s]));
+  const hasRedFlip = triggers.some((t) => t.type === 'REGIME_RED');
+  const emoji =
+    regime.status === 'GREEN' ? '🟢' : regime.status === 'YELLOW' ? '🟡' : '🔴';
+
+  const lines = [
+    hasRedFlip
+      ? '🚨【緊急警報：美股盤中突然轉紅燈！】'
+      : '🚨【美股盤中持倉賣出／止蝕警報！】',
+    `🕒 ${timeStr}`,
+    `大市：${emoji} ${regime.label || '紅燈警戒'}`,
+  ];
+
+  if (hasRedFlip && regime.indicators?.qqq) {
+    lines.push(
+      `⚠️ QQQ $${regime.indicators.qqq.price}（50日線 $${regime.indicators.qqq.ema50}）｜VIX ${regime.indicators.vix?.price ?? '-'}`
+    );
+  }
+
+  if (Array.isArray(holdings) && holdings.length > 0) {
+    lines.push('');
+    lines.push(`💼【你手持嘅 ${holdings.length} 隻股票即時判定】`);
+    for (const pos of holdings) {
+      const scanStock = stockMap.get(pos.symbol) || null;
+      const latestPrice = scanStock?.price ?? pos.entryPrice;
+      const ev = evaluatePositionStop(pos, latestPrice, {
+        stockScan: scanStock,
+        marketRegime: regime,
+        profitMode: 'both',
+        targetProfitPct: 15,
+      });
+      const pnlHkd = Math.round(ev.netPnlUsd * usdHkd);
+      const sign = pnlHkd >= 0 ? '+' : '';
+      lines.push(`• ${pos.symbol}：現價 US$${ev.price.toFixed(2)}｜淨盈虧 ${sign}HK$${pnlHkd} (${ev.netPnlPct >= 0 ? '+' : ''}${ev.netPnlPct}%)`);
+      lines.push(`  判定：${ev.sellDecision.badge}`);
+      if (ev.sellDecision.action === 'SELL_NOW') {
+        lines.push(`  👉 ${ev.sellDecision.headline}`);
+      } else if (ev.sellDecision.action === 'TARGET_DUAL') {
+        const floorHkd = Math.max(0, Math.round(ev.guaranteedFloorPnlUsd * usdHkd));
+        lines.push(`  👉 可即沽袋 +HK$${pnlHkd}，或將止蝕改高至 $${ev.recommendedStop}（保底 +HK$${floorHkd}）`);
+      } else if (ev.sellDecision.action === 'UPDATE_STOP') {
+        lines.push(`  👉 建議將富途止蝕／提醒改高至 US$${ev.recommendedStop}`);
+      } else {
+        lines.push(`  止蝕：$${ev.activeStop}（未跌穿可守實，唔使恐慌亂斬）`);
+      }
+    }
+  } else if (hasRedFlip) {
+    lines.push('');
+    lines.push('🛡️ 大市轉紅燈，今晚唔好開新倉，保留現金最穩陣！');
+  }
+
+  const targetUrl = buildSyncTargetUrl(holdings, rawHoldingsStr);
+  lines.push('');
+  lines.push(`🔗 立即打開查看詳情：${targetUrl}`);
+  return lines.join('\n');
 }
 
 /**
@@ -115,7 +390,7 @@ export function buildPreMarketMessage(scan, holdings = [], rawHoldingsStr = '') 
       }
     }
     lines.push('');
-    lines.push('⏸️ 持股期間專心盯實手中股票，已暫停推介新股；等你放晒清空持倉後就會自動恢復推新股！');
+    lines.push('⏸️ 持股期間專心盯實手中股票，已暫停推介新股；盤中如大市突轉紅燈或觸及止蝕／目標價會即時發緊急警報！');
   } else {
     // Empty Portfolio Mode: Recommend today's best new stock entry
     lines.push('');
@@ -148,22 +423,7 @@ export function buildPreMarketMessage(scan, holdings = [], rawHoldingsStr = '') 
     }
   }
 
-  // Build auto-sync URL so opening from WhatsApp's in-app browser ALWAYS restores holdings!
-  let targetUrl = SITE_URL;
-  const syncSource =
-    rawHoldingsStr.trim() ||
-    holdings
-      .map((p) => {
-        const base = `${p.symbol}:${p.entryPrice}:${p.shares}:${p.stopLoss}`;
-        return p.targetPrice ? `${base}:${p.targetPrice}` : base;
-      })
-      .join(',');
-  if (syncSource) {
-    const token = encodeHoldingsSync(syncSource);
-    if (token) {
-      targetUrl = `${SITE_URL}#sync=${token}`;
-    }
-  }
+  const targetUrl = buildSyncTargetUrl(holdings, rawHoldingsStr);
 
   lines.push('');
   lines.push(
@@ -185,14 +445,14 @@ async function sendWhatsAppCallMeBot(phone, apiKey, text) {
   console.log('✅ WhatsApp (CallMeBot) 通知已發送！');
 }
 
-async function sendNtfy(topic, text) {
+async function sendNtfy(topic, text, isUrgent = false) {
   const url = `https://ntfy.sh/${encodeURIComponent(topic.trim())}`;
   const res = await fetch(url, {
     method: 'POST',
     headers: {
-      Title: '3K Futu US Pre-Market Radar',
-      Priority: 'high',
-      Tags: 'chart_with_upwards_trend',
+      Title: isUrgent ? 'URGENT: 3K Futu US Market Alert' : '3K Futu US Pre-Market Radar',
+      Priority: isUrgent ? 'urgent' : 'high',
+      Tags: isUrgent ? 'rotating_light' : 'chart_with_upwards_trend',
       Click: SITE_URL,
     },
     body: text,
@@ -221,11 +481,38 @@ async function sendTelegram(botToken, chatId, text) {
   console.log('✅ Telegram 通知已發送！');
 }
 
+async function loadNotifyState() {
+  try {
+    const raw = await fs.readFile(NOTIFY_STATE_PATH, 'utf8');
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+}
+
+async function saveNotifyState(state) {
+  await fs.mkdir(path.dirname(NOTIFY_STATE_PATH), { recursive: true });
+  await fs.writeFile(NOTIFY_STATE_PATH, `${JSON.stringify(state, null, 2)}\n`, 'utf8');
+}
+
 async function main() {
   const eventName = process.env.GITHUB_EVENT_NAME || 'manual';
-  const decision = shouldSendNotification(eventName);
-  if (!decision.send) {
-    console.log(`ℹ️ 略過推送：${decision.reason}`);
+  const raw = await fs.readFile(SCAN_PATH, 'utf8');
+  const scan = JSON.parse(raw);
+  const rawHoldings = process.env.MY_HOLDINGS || '';
+  const holdings = parseHoldingsEnv(rawHoldings);
+  const prevState = await loadNotifyState();
+
+  const plan = evaluateNotificationPlan({
+    eventName,
+    now: new Date(),
+    scan,
+    holdings,
+    prevState,
+  });
+
+  if (!plan.send) {
+    console.log(`ℹ️ 略過推送：${plan.reason}`);
     return;
   }
 
@@ -241,14 +528,13 @@ async function main() {
     return;
   }
 
-  const raw = await fs.readFile(SCAN_PATH, 'utf8');
-  const scan = JSON.parse(raw);
-  const rawHoldings = process.env.MY_HOLDINGS || '';
-  const holdings = parseHoldingsEnv(rawHoldings);
-  const message = buildPreMarketMessage(scan, holdings, rawHoldings);
+  const message =
+    plan.mode === 'emergency'
+      ? buildMidSessionAlertMessage(scan, holdings, plan.triggers, rawHoldings)
+      : buildPreMarketMessage(scan, holdings, rawHoldings);
 
   console.log(
-    `📣 觸發每日盤前通知（原因：${decision.reason}，追蹤持倉數：${holdings.length}）`
+    `📣 觸發${plan.mode === 'emergency' ? '盤中緊急警報' : '每日盤前通知'}（原因：${plan.reason}，追蹤持倉數：${holdings.length}）`
   );
 
   const tasks = [];
@@ -261,7 +547,7 @@ async function main() {
   }
   if (ntfyTopic) {
     tasks.push(
-      sendNtfy(ntfyTopic, message).catch((err) => {
+      sendNtfy(ntfyTopic, message, plan.mode === 'emergency').catch((err) => {
         console.warn(`⚠️ ntfy 推送失敗（不影響網站部署）：${err.message}`);
       })
     );
@@ -275,6 +561,10 @@ async function main() {
   }
 
   await Promise.all(tasks);
+
+  if (eventName === 'schedule') {
+    await saveNotifyState(plan.nextState);
+  }
 }
 
 // Only auto-run when invoked directly via CLI (not when imported by unit tests)
@@ -283,3 +573,4 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     console.warn('⚠️ 通知模組執行異常（不影響網站部署）：', err?.message || err);
   });
 }
+

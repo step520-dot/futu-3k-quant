@@ -292,7 +292,7 @@ export default function PortfolioTracker({
           <p className="text-xs text-slate-500 mt-0.5">
             帳面未實現：{unrealizedPnlUsd >= 0 ? '+' : ''}HK${Math.round(unrealizedPnlUsd * usdHkd)}
             ｜現價自動更新：<strong className="text-slate-700">{scanGeneratedAtHkt || '載入中…'}</strong>
-            （每日開市前、盤中 00:30 / 02:30 及收市後自動刷新）
+            （美股盤中每 30 分鐘自動刷新・突轉紅燈或觸發賣出會即時 WhatsApp 警報）
           </p>
         </div>
 

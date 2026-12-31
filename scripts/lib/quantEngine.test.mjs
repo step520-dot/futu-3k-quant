@@ -391,3 +391,82 @@ test('resolvePositionPrice automatically prefers newer scan prices over stale ma
   assert.equal(fallback.price, 120.5);
 });
 
+test('Mid-session emergency monitor alerts immediately when market flips RED and deduplicates same-day repeats', async () => {
+  const { evaluateNotificationPlan, buildMidSessionAlertMessage } = await import(
+    '../send-notify.mjs'
+  );
+
+  const holdings = [
+    { symbol: 'AMZN', entryPrice: 273.15, shares: 0.7, stopLoss: 254.03, targetPrice: 314.12 },
+  ];
+
+  // Mid-session US time: Wed 2026-12-30 16:45 UTC = 11:45 EST (00:45 HKT)
+  const midSessionNow = new Date('2026-12-30T16:45:00Z');
+
+  // 1. Normal GREEN market + HOLD position -> stays silent!
+  const calmScan = {
+    generatedAtHkt: '31/12/2026 00:45 HKT',
+    usdHkd: 7.78,
+    marketRegime: { status: 'GREEN', label: '綠燈・順勢進攻' },
+    stocks: [{ symbol: 'AMZN', price: 278.0, indicators: { ema20: 270, ema50: 260, rsi14: 60 } }],
+  };
+  const calmPlan = evaluateNotificationPlan({
+    eventName: 'schedule',
+    now: midSessionNow,
+    scan: calmScan,
+    holdings,
+    prevState: { dateNy: '2026-12-30', dailySent: true, lastRegime: 'GREEN', sentKeys: [] },
+  });
+  assert.equal(calmPlan.send, false);
+
+  // 2. Market suddenly flips RED mid-session -> triggers emergency alert immediately!
+  const redScan = {
+    generatedAtHkt: '31/12/2026 01:15 HKT',
+    usdHkd: 7.78,
+    marketRegime: {
+      status: 'RED',
+      label: '紅燈・現金為王',
+      indicators: { qqq: { price: 669.63, ema50: 672.88 }, vix: { price: 16.82 } },
+    },
+    stocks: [{ symbol: 'AMZN', price: 282.0, indicators: { ema20: 270, ema50: 260, rsi14: 58 } }],
+  };
+  const redPlan = evaluateNotificationPlan({
+    eventName: 'schedule',
+    now: new Date('2026-12-30T17:15:00Z'),
+    scan: redScan,
+    holdings,
+    prevState: calmPlan.nextState,
+  });
+  assert.equal(redPlan.send, true);
+  assert.equal(redPlan.mode, 'emergency');
+  assert.ok(redPlan.triggers.some((t) => t.key === 'REGIME_RED'));
+  assert.ok(redPlan.triggers.some((t) => t.key === 'AMZN:SELL_NOW'));
+
+  const alertMsg = buildMidSessionAlertMessage(redScan, holdings, redPlan.triggers);
+  assert.ok(alertMsg.includes('美股盤中突然轉紅燈'));
+  assert.ok(alertMsg.includes('AMZN'));
+  assert.ok(alertMsg.includes('#sync='));
+
+  // 3. Next 30-min scan still RED -> deduplicated, does NOT spam!
+  const repeatPlan = evaluateNotificationPlan({
+    eventName: 'schedule',
+    now: new Date('2026-12-30T17:45:00Z'),
+    scan: redScan,
+    holdings,
+    prevState: redPlan.nextState,
+  });
+  assert.equal(repeatPlan.send, false);
+
+  // 4. Next trading day (2026-12-31 09:15 EST = 14:15 UTC) resets dailySent and sends pre-market summary!
+  const nextDayPlan = evaluateNotificationPlan({
+    eventName: 'schedule',
+    now: new Date('2026-12-31T14:15:00Z'),
+    scan: redScan,
+    holdings,
+    prevState: redPlan.nextState,
+  });
+  assert.equal(nextDayPlan.send, true);
+  assert.equal(nextDayPlan.mode, 'daily');
+});
+
+

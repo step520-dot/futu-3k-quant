@@ -5,16 +5,10 @@ on:
     branches: ['main', 'init-app']
   workflow_dispatch:
   schedule:
-    # 美股夏令開市 (21:30 HKT = 13:30 UTC) 前掃描：20:45 & 21:15 HKT
-    - cron: '45 12 * * 1-5'
-    - cron: '15 13 * * 1-5'
-    # 美股冬令開市 (22:30 HKT = 14:30 UTC) 前掃描：21:45 & 22:15 HKT
-    - cron: '45 13 * * 1-5'
-    - cron: '15 14 * * 1-5'
-    # 美股盤中自動刷新現價（只更新網頁現價，唔會發 WhatsApp）：00:30 & 02:30 HKT
-    - cron: '30 16 * * 1-5'
-    - cron: '30 18 * * 1-5'
-    # 美股收市後更新收盤止蝕價：05:15 HKT
+    # 美股開市前＋整個盤中每 30 分鐘自動掃描（覆蓋夏令 21:15-04:00 及冬令 22:15-05:00 HKT）
+    # 開市前發 1 次日常摘要；盤中如大市突然轉紅燈／持倉觸及止蝕或目標價會即時發緊急 WhatsApp
+    - cron: '15,45 13-20 * * 1-5'
+    # 美股冬令收市後更新最終收盤價：05:15 HKT
     - cron: '15 21 * * 1-5'
 
 permissions:
@@ -47,7 +41,7 @@ jobs:
       - name: Run US Pre-Market Quantitative Scan
         run: npm run scan
 
-      - name: Send Pre-Market Mobile Notification (WhatsApp / ntfy / Telegram)
+      - name: Send Pre-Market / Mid-Session Emergency Notification (WhatsApp / ntfy / Telegram)
         env:
           WHATSAPP_PHONE: ${{ secrets.WHATSAPP_PHONE }}
           WHATSAPP_API_KEY: ${{ secrets.WHATSAPP_API_KEY }}
@@ -58,13 +52,16 @@ jobs:
           GITHUB_EVENT_NAME: ${{ github.event_name }}
         run: node scripts/send-notify.mjs
 
-      - name: Commit updated scan.json (if changed)
+      - name: Commit updated scan.json & notify-state.json (if changed)
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add public/data/scan.json
+          if [ -f public/data/notify-state.json ]; then
+            git add public/data/notify-state.json
+          fi
           if ! git diff --cached --quiet; then
-            git commit -m "chore(scan): 自動更新美股盤前量化掃描數據 [skip ci]"
+            git commit -m "chore(scan): 自動更新美股量化掃描與警報狀態 [skip ci]"
             git push
           fi
 
