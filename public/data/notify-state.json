@@ -1,6 +1,6 @@
 {
-  "dateNy": "2026-12-31",
-  "dailySent": true,
+  "dateNy": "2027-01-01",
+  "dailySent": false,
   "lastRegime": "RED",
   "sentKeys": [
     "REGIME_RED",
