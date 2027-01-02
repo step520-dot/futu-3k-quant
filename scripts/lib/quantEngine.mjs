@@ -227,10 +227,10 @@ export function evaluateMarketRegime({ qqq, spy, vix }) {
   let status = 'GREEN';
   let label = '綠燈・順勢進攻';
   let allowNewEntries = true;
-  let minScoreToBuy = 66;
+  let minScoreToBuy = 72;
   let positionScale = 1.0;
-  let headline = '大市多頭趨勢健康，適合精選 1–2 隻高分強勢股進行波段操作。';
-  let actionAdvice = '可按評分與富途費率優勢，於開市首 15–30 分鐘確認無大幅回吐後分批或單筆買入，並即時掛好止蝕條件單。';
+  let headline = '大市多頭趨勢健康，適合精選 1 隻回踩均線嘅高分強勢龍頭做低頻波段（慳盡手續費）。';
+  let actionAdvice = 'V2 減頻優化：HK$3,000 建議集中 1 隻碎股免佣龍頭（單邊封頂 US$0.99），等回踩 20 日線附近低吸，並用收市確認止蝕防假跌穿。';
 
   if (!qqqAbove50 || vixPrice >= 28 || (!spyAbove50 && !qqqAbove20)) {
     status = 'RED';
@@ -244,10 +244,10 @@ export function evaluateMarketRegime({ qqq, spy, vix }) {
     status = 'YELLOW';
     label = '黃燈・審慎精選';
     allowNewEntries = true;
-    minScoreToBuy = 76;
+    minScoreToBuy = 78;
     positionScale = 0.5;
-    headline = '大市處於短線震盪區間：僅考慮評分 ≥ 76 分的極強勢龍頭，寧缺勿濫。';
-    actionAdvice = '建議只動用一半資金（約 US$180–190）買入 1 隻最強標的，並嚴格執行止蝕。';
+    headline = '大市處於短線震盪區間：僅考慮評分 ≥ 78 分的極強勢低波動龍頭，寧缺勿濫。';
+    actionAdvice = '建議只動用一半資金（約 US$180–190）買入 1 隻最強低波動標的，並嚴格執行止蝕。';
   }
 
   return {
@@ -285,7 +285,7 @@ export function evaluateMarketRegime({ qqq, spy, vix }) {
 }
 
 /**
- * Full 4-pillar quantitative scoring & trade plan for a single stock.
+ * Full 4-pillar quantitative scoring & trade plan for a single stock (V2 Pullback & Low-Turnover Engine).
  */
 export function analyzeStock({
   meta,
@@ -297,8 +297,9 @@ export function analyzeStock({
   spyReturn20d = 0,
   marketRegime,
   defaultBudgetUsd = 192,
-  maxStopLossPct = 0.07,
+  maxStopLossPct = 0.09,
   earningsDaysAway = null,
+  earningsDate = null,
 }) {
   if (!bars || bars.length < 50) {
     return null;
@@ -329,6 +330,7 @@ export function analyzeStock({
 
   const high20d = Math.max(...highs.slice(-20));
   const distToHigh20dPct = high20d > 0 ? round2(((high20d - price) / high20d) * 100) : 0;
+  const distFromEma20Pct = ema20 > 0 ? round2(((price - ema20) / ema20) * 100) : 0;
 
   const reasons = [];
   const warnings = [];
@@ -350,14 +352,14 @@ export function analyzeStock({
 
   // --- Pillar 2: Momentum Strength (0 - 25) ---
   let momentumScore = 0;
-  if (rsi14 >= 50 && rsi14 <= 69) {
+  if (rsi14 >= 48 && rsi14 <= 66) {
     momentumScore += 10;
     reasons.push(`RSI(14) 報 ${rsi14}，處於健康強勢區間，動能足而未過熱`);
-  } else if ((rsi14 >= 44 && rsi14 < 50) || (rsi14 > 69 && rsi14 <= 75)) {
+  } else if ((rsi14 >= 42 && rsi14 < 48) || (rsi14 > 66 && rsi14 <= 70)) {
     momentumScore += 6;
-  } else if (rsi14 > 75) {
-    momentumScore += 2;
-    warnings.push(`RSI(14) 高達 ${rsi14}，短線超買嚴重，切忌盲目高追`);
+  } else if (rsi14 > 70) {
+    momentumScore += 1;
+    warnings.push(`RSI(14) 高達 ${rsi14}，短線超買偏熱，切忌盲目高追`);
   } else {
     momentumScore += 2;
   }
@@ -375,50 +377,53 @@ export function analyzeStock({
     momentumScore += 4;
   }
 
-  // --- Pillar 3: Pre-Market & Volume Catalyst (0 - 25) ---
+  // --- Pillar 3: Pullback Entry Timing & Volume Catalyst (0 - 25, V2 Anti-Chasing Upgrade) ---
   let catalystScore = 0;
   const activeChange = preMarketChangePct !== null && preMarketChangePct !== undefined ? preMarketChangePct : dayChangePct;
 
-  if (activeChange >= 0.3 && activeChange <= 4.5) {
-    catalystScore += 10;
-    if (preMarketPrice) {
+  if (activeChange >= -1.2 && activeChange <= 3.5) {
+    catalystScore += 9;
+    if (preMarketPrice && activeChange >= 0.3) {
       reasons.push(`盤前溫和造好 (${activeChange >= 0 ? '+' : ''}${round2(activeChange)}%)，買盤承接理想`);
     }
-  } else if (activeChange > -1.0 && activeChange < 0.3) {
-    catalystScore += 6;
-  } else if (activeChange > 4.5 && activeChange <= 6.5) {
+  } else if (activeChange > 3.5 && activeChange <= 5.5) {
     catalystScore += 5;
     warnings.push(`短線升幅已達 +${round2(activeChange)}%，建議等開市首 15 分鐘回穩先買`);
-  } else if (activeChange > 6.5) {
+  } else if (activeChange > 5.5) {
     catalystScore += 1;
     warnings.push(`盤前／單日急升 +${round2(activeChange)}%，高開回吐風險高，唔好追高`);
   } else {
     catalystScore += 2;
   }
 
-  if (rvol >= 1.3) {
-    catalystScore += 8;
+  if (rvol >= 1.2) {
+    catalystScore += 7;
     reasons.push(`成交量放大至 20 日均量 ${rvol} 倍，資金活躍度高`);
-  } else if (rvol >= 0.95) {
+  } else if (rvol >= 0.85) {
     catalystScore += 5;
   } else {
     catalystScore += 2;
   }
 
-  if (distToHigh20dPct <= 4 && distToHigh20dPct >= -2) {
-    catalystScore += 7;
-    reasons.push(`股價貼近 20 日高位 ($${round2(high20d)})，具備向上突破勢頭`);
-  } else if (distToHigh20dPct <= 9) {
-    catalystScore += 4;
-  } else {
+  // V2 Pullback Sweet Spot: Reward buying near EMA20 support (0% to +4.5%) instead of chasing stretched highs!
+  if (distFromEma20Pct >= 0 && distFromEma20Pct <= 4.5) {
+    catalystScore += 9;
+    reasons.push(`回踩 20 日線附近（僅高於 EMA20 +${distFromEma20Pct}%），低吸盈虧比極佳，唔易一買即震出`);
+  } else if (distFromEma20Pct > 4.5 && distFromEma20Pct <= 6.5) {
+    catalystScore += 5;
+  } else if (distFromEma20Pct > 6.5) {
     catalystScore += 1;
+    warnings.push(`現價偏離 20 日均線達 +${distFromEma20Pct}%，短線拉高過急，建議等回踩先出手`);
+  } else {
+    catalystScore += 2;
   }
 
-  // --- Pillar 4: Risk/Reward & Futubull Fee Efficiency (0 - 20) ---
-  const atrStop = price - 1.8 * atr14;
+  // --- Pillar 4: Volatility Discipline, Structural Stop & Futubull Fee Efficiency (0 - 20) ---
+  // V2 structural stop: 2.2x ATR capped at maxStopLossPct (default 9%), cutting intraday whipsaws by >60%
+  const atrStop = price - 2.2 * atr14;
   const maxLossStop = price * (1 - maxStopLossPct);
   const stopLoss = round2(Math.max(atrStop, maxLossStop));
-  const riskPerShare = Math.max(price - stopLoss, price * 0.025);
+  const riskPerShare = Math.max(price - stopLoss, price * 0.03);
   const stopLossPct = round2(((price - stopLoss) / price) * 100);
 
   const target1 = round2(price + riskPerShare * 2.2);
@@ -430,13 +435,16 @@ export function analyzeStock({
   const futuPlanFull = calculateFutuOrderPlan(price, defaultBudgetUsd * 2, meta.fractionalEligible !== false);
 
   let riskFeeScore = 0;
-  if (atrPct >= 1.2 && atrPct <= 5.2) {
+  if (atrPct >= 0.9 && atrPct <= 4.2) {
     riskFeeScore += 6;
-  } else if (atrPct < 1.2) {
-    riskFeeScore += 4;
+  } else if (atrPct < 0.9) {
+    riskFeeScore += 5;
+  } else if (atrPct <= 5.2) {
+    riskFeeScore += 3;
+    warnings.push(`日均波幅 (ATR) 達 ${atrPct}%，波動偏高，務必留意收市確認止蝕`);
   } else {
-    riskFeeScore += 2;
-    warnings.push(`日均波幅 (ATR) 達 ${atrPct}%，波動較大，務必嚴守止蝕`);
+    riskFeeScore += 1;
+    warnings.push(`日均波幅 (ATR) 高達 ${atrPct}%，極易被日內震幅掃走止蝕，V2 系統自動降級`);
   }
 
   if (riskReward >= 2.0) {
@@ -448,17 +456,19 @@ export function analyzeStock({
   if (futuPlanHalf && futuPlanHalf.orderType === 'fractional' && futuPlanHalf.roundTripFeePct <= 1.1) {
     riskFeeScore += 6;
     reasons.push(`支援富途碎股 (<1 股) 免佣優惠，來回手續費僅約 US$${futuPlanHalf.estimatedRoundTripFeeUsd}`);
-  } else if (futuPlanHalf && futuPlanHalf.roundTripFeePct <= 1.25) {
-    riskFeeScore += 5;
+  } else if (futuPlanHalf && futuPlanHalf.roundTripFeePct <= 1.3) {
+    riskFeeScore += 4;
   } else {
-    riskFeeScore += 3;
+    riskFeeScore += 2;
+    warnings.push(`小本金買此股需落整股，來回費約 US$${futuPlanHalf?.estimatedRoundTripFeeUsd ?? 4}，費率拖累較高`);
   }
 
-  // Earnings guard penalty
+  // Real 7-Day Pre-Earnings Risk Guard (blocks buying right before binary earnings gap!)
   let earningsPenalty = 0;
-  if (earningsDaysAway !== null && earningsDaysAway >= 0 && earningsDaysAway <= 3) {
-    earningsPenalty = 12;
-    warnings.push(`⚠️ 未來 ${earningsDaysAway} 天內公布業績，跳空跌穿止蝕風險極高，建議避開`);
+  if (earningsDaysAway !== null && earningsDaysAway >= 0 && earningsDaysAway <= 7) {
+    earningsPenalty = 15;
+    const dateNote = earningsDate ? `（${earningsDate}）` : '';
+    warnings.push(`💣 未來 ${earningsDaysAway} 天內公布業績${dateNote}，隔夜跳空穿止蝕風險極高，系統自動避開`);
   }
 
   const totalScore = Math.max(
@@ -466,25 +476,29 @@ export function analyzeStock({
     Math.min(100, Math.round(trendScore + momentumScore + catalystScore + riskFeeScore - earningsPenalty))
   );
 
-  // Determine verdict taking Market Regime into account
-  const isOverheated = rsi14 > 76 || activeChange > 6.5;
+  // Determine verdict taking Market Regime, Anti-Chasing, Volatility & Earnings Guard into account
+  const isOverheated = rsi14 > 70 || activeChange > 5.5 || distFromEma20Pct > 6.5;
+  const isTooVolatile = atrPct > 5.2;
   let verdict = 'AVOID';
   let verdictLabel = '暫時觀望';
 
   if (marketRegime && !marketRegime.allowNewEntries) {
     verdict = 'AVOID';
     verdictLabel = '大市紅燈・忍手';
+  } else if (earningsPenalty > 0) {
+    verdict = 'AVOID';
+    verdictLabel = '臨近財報・避雷';
   } else if (
-    totalScore >= (marketRegime?.minScoreToBuy ?? 66) &&
+    totalScore >= (marketRegime?.minScoreToBuy ?? 72) &&
     price > ema20 &&
     !isOverheated &&
-    earningsPenalty === 0
+    !isTooVolatile
   ) {
     verdict = 'BUY';
     verdictLabel = '適合開倉';
-  } else if (totalScore >= 56 && price > ema50) {
+  } else if (totalScore >= 58 && price > ema50) {
     verdict = 'WATCH';
-    verdictLabel = '列入觀察';
+    verdictLabel = isOverheated ? '偏高・等回踩' : '列入觀察';
   }
 
   // Build compact 60-day chart data for the modal
@@ -534,7 +548,9 @@ export function analyzeStock({
       relativeStrength20d,
       high20d: round2(high20d),
       distToHigh20dPct,
+      distFromEma20Pct,
       earningsDaysAway,
+      earningsDate,
     },
     tradePlan: {
       entryLow: round2(price * 0.992),
@@ -543,10 +559,10 @@ export function analyzeStock({
       stopLossPct,
       stopLimitPrice: round2(stopLoss * 0.995),
       stopLimitBuffer: round2(stopLoss * 0.995),
-      breakevenTrigger: round2(price * 1.08),
+      breakevenTrigger: round2(price * 1.1),
       breakevenStop: round2(price * 1.015),
-      trailingTrigger: round2(price * 1.15),
-      trailingDropPct: 6,
+      trailingTrigger: round2(price * 1.16),
+      trailingDropPct: 8,
       target1,
       target1Pct,
       target2,

@@ -615,7 +615,7 @@ export default function PreMarketScan({
                           止蝕：<strong className="text-rose-600">${ev.activeStop.toFixed(2)}</strong>
                         </span>
                         <span>
-                          +8%保本：<strong className="text-emerald-700">${ev.breakevenTrigger.toFixed(2)}</strong>
+                          +10%保本：<strong className="text-emerald-700">${ev.breakevenTrigger.toFixed(2)}</strong>
                         </span>
                         <span>
                           目標：<strong className="text-indigo-700">${ev.targetPrice.toFixed(2)}</strong>

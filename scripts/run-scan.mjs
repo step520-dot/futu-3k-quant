@@ -1,7 +1,12 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { fetchSymbolHistory, fetchUsdHkdRate, mapWithConcurrency } from './lib/marketData.mjs';
+import {
+  fetchEarningsDate,
+  fetchSymbolHistory,
+  fetchUsdHkdRate,
+  mapWithConcurrency,
+} from './lib/marketData.mjs';
 import {
   analyzeStock,
   calcEMA,
@@ -33,7 +38,7 @@ function summarizeIndex(data) {
 }
 
 async function main() {
-  console.log('🚀 開始執行 HK$3,000 富途美股每日盤前量化掃描...');
+  console.log('🚀 開始執行 HK$3,000 富途美股每日盤前量化掃描（V2 減頻低吸＋財報避雷版）...');
   const rawWatchlist = await fs.readFile(WATCHLIST_PATH, 'utf8');
   const watchlist = JSON.parse(rawWatchlist);
 
@@ -69,9 +74,12 @@ async function main() {
   const defaultCapitalUsd = round2(defaultCapitalHkd / usdHkd);
   const defaultHalfBudgetUsd = round2(defaultCapitalUsd / 2);
 
-  // Step 2: Fetch and score all watchlist symbols
+  // Step 2: Fetch history + real upcoming earnings date and score all watchlist symbols
   const scannedRaw = await mapWithConcurrency(watchlist, 4, async (item) => {
-    const history = prefetched.get(item.symbol) || (await fetchSymbolHistory(item.symbol));
+    const [history, earnings] = await Promise.all([
+      prefetched.get(item.symbol) || fetchSymbolHistory(item.symbol),
+      fetchEarningsDate(item.symbol),
+    ]);
     const analysis = analyzeStock({
       meta: item,
       bars: history.bars,
@@ -82,7 +90,9 @@ async function main() {
       spyReturn20d: spySummary.return20d,
       marketRegime,
       defaultBudgetUsd: defaultHalfBudgetUsd,
-      maxStopLossPct: 0.07,
+      maxStopLossPct: 0.09,
+      earningsDaysAway: earnings.earningsDaysAway,
+      earningsDate: earnings.earningsDate,
     });
     if (!analysis) {
       throw new Error(`Insufficient bar history for ${item.symbol}`);

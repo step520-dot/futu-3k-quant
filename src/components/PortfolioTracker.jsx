@@ -675,17 +675,17 @@ export default function PortfolioTracker({
                         style={{ left: `${evalResult.ruler.entryPct}%` }}
                         title={`買入 $${pos.entryPrice}`}
                       />
-                      {/* Breakeven +8% Marker */}
+                      {/* Breakeven +10% Marker */}
                       <div
                         className="absolute top-1/2 -translate-y-1/2 h-3.5 w-1 rounded bg-emerald-600"
                         style={{ left: `${evalResult.ruler.breakevenPct}%` }}
-                        title={`+8% 保本觸發 $${evalResult.breakevenTrigger}`}
+                        title={`+10% 保本觸發 $${evalResult.breakevenTrigger}`}
                       />
-                      {/* Trailing +15% Marker */}
+                      {/* Trailing +16% Marker */}
                       <div
                         className="absolute top-1/2 -translate-y-1/2 h-3.5 w-1 rounded bg-indigo-600"
                         style={{ left: `${evalResult.ruler.trailingPct}%` }}
-                        title={`+15% 移動鎖利 $${evalResult.trailingTrigger}`}
+                        title={`+16% 移動鎖利 $${evalResult.trailingTrigger}`}
                       />
                       {/* Current Price Dot */}
                       <div
@@ -702,10 +702,10 @@ export default function PortfolioTracker({
                       買入<br />${pos.entryPrice.toFixed(1)}
                     </div>
                     <div className="text-emerald-700 font-semibold">
-                      +8%保本<br />${evalResult.breakevenTrigger.toFixed(1)}
+                      +10%保本<br />${evalResult.breakevenTrigger.toFixed(1)}
                     </div>
                     <div className="text-indigo-700 font-semibold">
-                      +15%鎖利<br />${evalResult.trailingTrigger.toFixed(1)}
+                      +16%鎖利<br />${evalResult.trailingTrigger.toFixed(1)}
                     </div>
                   </div>
                 </div>
@@ -968,7 +968,7 @@ export default function PortfolioTracker({
                     </span>
                   </div>
                   <div className="flex justify-between rounded-xl bg-amber-50 px-3.5 py-2.5 border border-amber-200">
-                    <span className="text-amber-800 font-medium">漲破提醒（+8% 保本）</span>
+                    <span className="text-amber-800 font-medium">漲破提醒（+10% 保本）</span>
                     <span className="font-mono font-bold text-amber-800">
                       US${guidePos.evalResult.breakevenTrigger.toFixed(2)}
                     </span>

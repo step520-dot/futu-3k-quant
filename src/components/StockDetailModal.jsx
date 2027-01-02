@@ -231,7 +231,7 @@ export default function StockDetailModal({
                       </div>
                     </div>
                     <div className="rounded-lg bg-emerald-50 p-2.5">
-                      <div className="text-emerald-700">漲破提醒（+8% 保本）</div>
+                      <div className="text-emerald-700">漲破提醒（+10% 保本）</div>
                       <div className="font-mono text-base font-extrabold text-emerald-800 mt-0.5">
                         US${breakevenTrigger.toFixed(2)}
                       </div>
@@ -284,7 +284,7 @@ export default function StockDetailModal({
                 </span>
                 日後升咗點處理？（網頁「持倉與止蝕」會自動提你）
               </div>
-              升到 <strong className="font-mono text-emerald-700">US${breakevenTrigger.toFixed(2)} (+8%)</strong> → 把止蝕價調高至{' '}
+              升到 <strong className="font-mono text-emerald-700">US${breakevenTrigger.toFixed(2)} (+10%)</strong> → 把止蝕價調高至{' '}
               <strong className="font-mono text-emerald-700">US${breakevenStop.toFixed(2)}</strong>（保本唔會再蝕）；目標價{' '}
               <strong className="font-mono text-emerald-700">US${target1.toFixed(2)}</strong> 起啟動移動鎖利！
             </div>

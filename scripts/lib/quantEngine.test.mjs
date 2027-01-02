@@ -67,18 +67,18 @@ test('Market regime triggers GREEN when QQQ & SPY are in uptrend with calm VIX',
   assert.equal(green.allowNewEntries, true);
 });
 
-test('Technical indicators and stock analysis produce valid BUY plan on healthy uptrend', () => {
+test('Technical indicators and stock analysis produce valid BUY plan on healthy pullback near EMA20', () => {
   const bars = [];
   let price = 180;
   for (let i = 0; i < 90; i++) {
-    // 2 days up, 1 day pullback -> steady uptrend with healthy RSI ~65
-    const step = i % 3 === 0 ? -0.95 : 0.9;
+    // Steady uptrend with gentle pullback at the end so price sits right near EMA20 (V2 sweet spot)
+    const step = i >= 85 ? -0.45 : i % 3 === 0 ? -0.85 : 0.9;
     price += step;
     bars.push({
       date: `2026-09-${String((i % 28) + 1).padStart(2, '0')}`,
       open: price - 0.5,
-      high: price + 2.2,
-      low: price - 2.0,
+      high: price + 2.0,
+      low: price - 1.8,
       close: price,
       volume: i === 89 ? 2500000 : 1400000,
     });
@@ -90,7 +90,7 @@ test('Technical indicators and stock analysis produce valid BUY plan on healthy 
   const atr = calcATR(bars, 14);
 
   assert.ok(ema20[ema20.length - 1] > 180);
-  assert.ok(rsi >= 50 && rsi <= 72, `Expected healthy RSI, got ${rsi}`);
+  assert.ok(rsi >= 48 && rsi <= 68, `Expected healthy RSI, got ${rsi}`);
   assert.ok(atr > 0);
   assert.equal(typeof macd.histogram, 'number');
 
@@ -105,23 +105,42 @@ test('Technical indicators and stock analysis produce valid BUY plan on healthy 
     bars,
     livePrice: price,
     prevClose: bars[bars.length - 2].close,
-    preMarketPrice: price * 1.012,
-    preMarketChangePct: 1.2,
+    preMarketPrice: price * 1.008,
+    preMarketChangePct: 0.8,
     spyReturn20d: 1.5,
     marketRegime: greenRegime,
     defaultBudgetUsd: 192,
-    maxStopLossPct: 0.07,
+    maxStopLossPct: 0.09,
   });
 
-  assert.ok(analysis.score >= 70, `Expected strong score >= 70, got ${analysis.score}`);
+  assert.ok(analysis.score >= 72, `Expected strong V2 score >= 72, got ${analysis.score}`);
   assert.equal(analysis.verdict, 'BUY');
   assert.ok(analysis.tradePlan.stopLoss < analysis.price);
-  assert.ok(analysis.tradePlan.stopLossPct <= 7.05);
+  assert.ok(analysis.tradePlan.stopLossPct <= 9.05);
   assert.ok(analysis.tradePlan.target1 > analysis.price);
   assert.equal(analysis.futuPlanHalf.orderType, 'fractional');
+
+  // Real 7-day pre-earnings guard blocks BUY cleanly
+  const blockedEarnings = analyzeStock({
+    meta: { symbol: 'TEST', name: '測試龍頭', sector: '科技巨頭', fractionalEligible: true },
+    bars,
+    livePrice: price,
+    prevClose: bars[bars.length - 2].close,
+    preMarketPrice: price * 1.008,
+    preMarketChangePct: 0.8,
+    spyReturn20d: 1.5,
+    marketRegime: greenRegime,
+    defaultBudgetUsd: 192,
+    maxStopLossPct: 0.09,
+    earningsDaysAway: 5,
+    earningsDate: '2027-01-28',
+  });
+  assert.equal(blockedEarnings.verdict, 'AVOID');
+  assert.equal(blockedEarnings.verdictLabel, '臨近財報・避雷');
+  assert.ok(blockedEarnings.warnings.some((w) => w.includes('2027-01-28')));
 });
 
-test('Anti-chasing protection blocks BUY verdict when stock is severely overbought (RSI > 76)', () => {
+test('Anti-chasing protection blocks BUY verdict when stock is overbought or stretched above EMA20', () => {
   const bars = [];
   let price = 150;
   for (let i = 0; i < 90; i++) {
@@ -153,20 +172,28 @@ test('Anti-chasing protection blocks BUY verdict when stock is severely overboug
     marketRegime: greenRegime,
   });
 
-  assert.ok(analysis.indicators.rsi14 > 76);
+  assert.ok(analysis.indicators.rsi14 > 70);
   assert.notEqual(analysis.verdict, 'BUY');
-  assert.ok(analysis.warnings.some((w) => w.includes('超買')));
+  assert.ok(analysis.warnings.some((w) => w.includes('超買') || w.includes('偏離')));
 });
 
-test('Sell decision engine triggers SELL_NOW on stop hit, RED market with profit, and UPDATE_STOP on +8% gain', async () => {
+test('Sell decision engine triggers SELL_NOW on stop hit, RED market weakness, and UPDATE_STOP on +10% gain', async () => {
   const { evaluatePositionStop } = await import('../../src/utils/futuMath.js');
+  const { parseEarningsDateText } = await import('./marketData.mjs');
+
+  const parsedEarn = parseEarningsDateText(
+    'Earnings announcement* for AMZN: Feb 04, 2027',
+    new Date('2027-01-02T12:00:00Z')
+  );
+  assert.equal(parsedEarn.earningsDate, '2027-02-04');
+  assert.equal(parsedEarn.earningsDaysAway, 33);
 
   const basePos = {
     symbol: 'META',
     entryPrice: 100,
     shares: 1.9,
-    stopLoss: 93,
-    currentStopLoss: 93,
+    stopLoss: 91,
+    currentStopLoss: 91,
     peakPrice: 100,
     openedAt: new Date().toISOString(),
   };
@@ -179,47 +206,48 @@ test('Sell decision engine triggers SELL_NOW on stop hit, RED market with profit
   assert.equal(holdRes.sellDecision.action, 'HOLD');
 
   // 2. Hit stop-loss -> SELL_NOW
-  const stopHitRes = evaluatePositionStop(basePos, 92.5, {
+  const stopHitRes = evaluatePositionStop(basePos, 90.5, {
     marketRegime: { status: 'GREEN' },
   });
   assert.equal(stopHitRes.sellDecision.action, 'SELL_NOW');
   assert.equal(stopHitRes.alertLevel, 'TRIGGERED');
 
-  // 3. Reached +9% -> UPDATE_STOP to breakeven ($101.50)
-  const breakevenRes = evaluatePositionStop(basePos, 109, {
+  // 3. Reached +11% -> UPDATE_STOP to breakeven ($101.50)
+  const breakevenRes = evaluatePositionStop(basePos, 111, {
     marketRegime: { status: 'GREEN' },
     stockScan: { indicators: { ema20: 102, ema50: 96, rsi14: 64 } },
   });
   assert.equal(breakevenRes.sellDecision.action, 'UPDATE_STOP');
   assert.equal(breakevenRes.recommendedStop, 101.5);
 
-  // 4. RED market while in profit (+5%) -> SELL_NOW to protect profit
+  // 4. RED market while in profit (+5%) & broken EMA20 -> SELL_NOW to protect profit
   const redMarketRes = evaluatePositionStop(basePos, 105, {
     marketRegime: { status: 'RED' },
+    stockScan: { indicators: { ema20: 107, ema50: 100, rsi14: 50 } },
   });
   assert.equal(redMarketRes.sellDecision.action, 'SELL_NOW');
 
-  // 5. Dual profit modes at +16% target reached
-  const dualRes = evaluatePositionStop(basePos, 116, {
+  // 5. Dual profit modes at +17% target reached
+  const dualRes = evaluatePositionStop(basePos, 117, {
     marketRegime: { status: 'GREEN' },
     profitMode: 'both',
-    targetProfitPct: 15,
+    targetProfitPct: 16,
   });
   assert.equal(dualRes.sellDecision.action, 'TARGET_DUAL');
   assert.ok(dualRes.guaranteedFloorPnlUsd > 0);
 
-  const targetExitRes = evaluatePositionStop(basePos, 116, {
+  const targetExitRes = evaluatePositionStop(basePos, 117, {
     marketRegime: { status: 'GREEN' },
     profitMode: 'target_exit',
-    targetProfitPct: 15,
+    targetProfitPct: 16,
   });
   assert.equal(targetExitRes.sellDecision.action, 'SELL_NOW');
   assert.equal(targetExitRes.alertLevel, 'TARGET_HIT');
 
-  const trailingOnlyRes = evaluatePositionStop(basePos, 116, {
+  const trailingOnlyRes = evaluatePositionStop(basePos, 117, {
     marketRegime: { status: 'GREEN' },
     profitMode: 'trailing',
-    targetProfitPct: 15,
+    targetProfitPct: 16,
   });
   assert.equal(trailingOnlyRes.sellDecision.action, 'UPDATE_STOP');
 });
@@ -419,7 +447,7 @@ test('Mid-session emergency monitor alerts immediately when market flips RED and
   });
   assert.equal(calmPlan.send, false);
 
-  // 2. Market suddenly flips RED mid-session -> triggers emergency alert immediately!
+  // 2. Market suddenly flips RED mid-session & AMZN slips below EMA20 -> triggers emergency alert immediately!
   const redScan = {
     generatedAtHkt: '31/12/2026 01:15 HKT',
     usdHkd: 7.78,
@@ -428,7 +456,7 @@ test('Mid-session emergency monitor alerts immediately when market flips RED and
       label: '紅燈・現金為王',
       indicators: { qqq: { price: 669.63, ema50: 672.88 }, vix: { price: 16.82 } },
     },
-    stocks: [{ symbol: 'AMZN', price: 282.0, indicators: { ema20: 270, ema50: 260, rsi14: 58 } }],
+    stocks: [{ symbol: 'AMZN', price: 282.0, indicators: { ema20: 285, ema50: 260, rsi14: 52 } }],
   };
   const redPlan = evaluateNotificationPlan({
     eventName: 'schedule',

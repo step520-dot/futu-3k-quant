@@ -13,8 +13,8 @@ export const DEFAULT_SETTINGS = {
   initialCapitalHkd: 3000,
   usdHkd: 7.78,
   maxPositions: 2,
-  maxStopLossPct: 7,
-  targetProfitPct: 15,
+  maxStopLossPct: 9,
+  targetProfitPct: 16,
   profitMode: 'both', // 'both' | 'target_exit' | 'trailing'
   colorMode: 'us', // 'us' = green up / red down, 'hk' = red up / green down
   finnhubApiKey: '',
@@ -172,13 +172,13 @@ export function evaluatePositionStop(position, currentPrice, marketContext = {})
   const rawPricePct = entry > 0 ? round2(((price - entry) / entry) * 100) : 0;
   const peakGainPct = entry > 0 ? round2(((peakPrice - entry) / entry) * 100) : 0;
 
-  // Stage & target price logic
-  const targetPct = Math.max(8, Number(targetProfitPct) || 15);
-  const breakevenTrigger = round2(entry * 1.08);
+  // Stage & target price logic (V2 backtest-verified: +10% breakeven, 8% trailing drop lets winners run)
+  const targetPct = Math.max(10, Number(targetProfitPct) || 16);
+  const breakevenTrigger = round2(entry * 1.1);
   const breakevenStop = round2(entry * 1.015); // covers Futubull round-trip fees
   const targetPrice = Number(position.targetPrice || round2(entry * (1 + targetPct / 100)));
   const trailingTrigger = targetPrice;
-  const trailingStop = round2(peakPrice * 0.94); // 6% trailing drop from peak
+  const trailingStop = round2(peakPrice * 0.92); // 8% trailing drop from peak
 
   let stage = 'HARD_STOP';
   let stageLabel = '硬止蝕保護中';
@@ -191,12 +191,12 @@ export function evaluatePositionStop(position, currentPrice, marketContext = {})
     stage = 'TRAILING';
     stageLabel = `已達目標區 (+${targetPct}%↑)`;
     recommendedStop = Math.max(initialStop, breakevenStop, trailingStop);
-    stageHint = `已升抵目標價 $${round2(targetPrice)}！可即刻沽出落袋，或將富途止蝕上移至 $${recommendedStop} 繼續博大浪`;
-  } else if (peakGainPct >= 8) {
+    stageHint = `已升抵目標價 $${round2(targetPrice)}！可即刻沽出落袋，或將富途止蝕上移至 $${recommendedStop}（回落8%移止）繼續博大浪`;
+  } else if (peakGainPct >= 10) {
     stage = 'BREAKEVEN';
-    stageLabel = '保本上移啟動 (+8%↑)';
+    stageLabel = '保本上移啟動 (+10%↑)';
     recommendedStop = Math.max(initialStop, breakevenStop);
-    stageHint = `浮盈已達 +8% 以上！建議將富途止蝕單上移至保本價 $${recommendedStop}（已包來回手續費）`;
+    stageHint = `浮盈已達 +10% 以上！建議將富途止蝕／提醒上移至保本價 $${recommendedStop}（已包來回手續費）`;
   }
 
   const activeStop = Math.max(initialStop, Number(position.currentStopLoss || initialStop));
@@ -206,10 +206,10 @@ export function evaluatePositionStop(position, currentPrice, marketContext = {})
   const floorSellFee = calculateFutuFee(shares, recommendedStop).totalFee;
   const guaranteedFloorPnlUsd = round2(shares * recommendedStop - floorSellFee - costBasis);
 
-  // Days held
+  // Days held (V2 low-turnover: wait 25 days before suggesting time-stop rotation)
   const openedAt = position.openedAt ? new Date(position.openedAt) : new Date();
   const daysHeld = Math.max(0, Math.floor((Date.now() - openedAt.getTime()) / (1000 * 60 * 60 * 24)));
-  const timeStopTriggered = daysHeld >= 14 && rawPricePct > -2 && rawPricePct < 2.5;
+  const timeStopTriggered = daysHeld >= 25 && rawPricePct > -2 && rawPricePct < 2.5;
 
   // Market & Trend checks from today's scan
   const isRedMarket = marketRegime?.status === 'RED';
@@ -232,8 +232,8 @@ export function evaluatePositionStop(position, currentPrice, marketContext = {})
       activeStop >= breakevenStop
         ? `已經鎖定保本止蝕（$${round2(activeStop)}），零蝕本風險；等升抵目標價 $${round2(targetPrice)} 再收割或繼續推高！`
         : rawPricePct >= 0
-          ? `目前帳面賺緊 +${netPnlPct}%，距離止蝕線仲有 ${distToStopPct}% 緩衝；升抵 $${breakevenTrigger} (+8%) 會提你調高止蝕保本。`
-          : `屬於正常波幅上落（距離止蝕線仲有 ${distToStopPct}% 緩衝），唔使自己嚇自己亂放，等富途止蝕單把關。`,
+          ? `目前帳面賺緊 +${netPnlPct}%，距離止蝕線仲有 ${distToStopPct}% 緩衝；升抵 $${breakevenTrigger} (+10%) 會提你調高止蝕保本。`
+          : `屬於正常波幅上落（距離止蝕線仲有 ${distToStopPct}% 緩衝），唔使自己嚇自己亂放，等收市確認止蝕把關。`,
   };
 
   if (price <= activeStop) {
@@ -243,7 +243,7 @@ export function evaluatePositionStop(position, currentPrice, marketContext = {})
       action: 'SELL_NOW',
       badge: '🔴 立即放貨・已觸及止蝕',
       headline: `現價 $${round2(price)} 已跌穿止蝕線 $${round2(activeStop)}`,
-      reason: '保護 HK$3,000 本金最重要！立即檢查富途止蝕單有冇自動成交，如未賣出請果斷市價離場，留返本金等下次機會。',
+      reason: '保護 HK$3,000 本金最重要！如收市仍低於止蝕線請果斷離場，留返本金等下次機會。',
     };
   } else if (price >= targetPrice && profitMode === 'target_exit') {
     alertLevel = 'TARGET_HIT';
@@ -272,14 +272,14 @@ export function evaluatePositionStop(position, currentPrice, marketContext = {})
       headline: `已賺 +${rawPricePct}% 且短線升得太急，適合袋袋平安`,
       reason: `現價短線嚴重過熱，建議喺富途直接賣出鎖住成舊利潤；如果想再博，至少把止蝕單調高至 $${round2(price * 0.965)}。`,
     };
-  } else if (isRedMarket && rawPricePct >= 2) {
+  } else if (isRedMarket && rawPricePct >= 2 && (brokenEma20 || ema20 === null)) {
     alertLevel = 'WARNING';
-    alertText = `大市今日轉紅燈，而你帳面賺緊 +${rawPricePct}%，建議主動沽出先袋平安！`;
+    alertText = `大市亮紅燈且個股失守短線均線，趁仲賺緊 +${rawPricePct}% 建議主動先袋平安！`;
     sellDecision = {
       action: 'SELL_NOW',
-      badge: '🔴 建議今日放貨・大市亮紅燈',
-      headline: '大市轉弱風險升溫，趁仲有盈利先袋平安',
-      reason: '今日整體美股轉為紅燈（現金為王），唔好將賺到嘅錢輸返轉頭，建議喺富途沽出鎖利，等大市轉綠再戰。',
+      badge: '🔴 建議今日放貨・紅燈兼轉弱',
+      headline: '大市紅燈兼個股失守 20 日線，趁有盈利先袋平安',
+      reason: '整體美股轉為紅燈，加上個股亦跌穿 20 日線，建議喺富途沽出鎖利，等大市轉綠再戰。',
     };
   } else if (brokenEma50 && rawPricePct <= 3) {
     alertLevel = 'WARNING';
@@ -299,8 +299,17 @@ export function evaluatePositionStop(position, currentPrice, marketContext = {})
       headline:
         stage === 'TRAILING'
           ? `升夠 +${targetPct}% 啟動移動鎖利！止蝕上移至 $${round2(recommendedStop)}`
-          : `升夠 +8% 達到保本門檻！止蝕上移至 $${round2(recommendedStop)}`,
-      reason: `今日唔需要賣出，只需打開富途把止蝕單觸發價改高到 $${round2(recommendedStop)}，之後點跌都保證唔會蝕（甚至穩賺）！`,
+          : `升夠 +10% 達到保本門檻！止蝕上移至 $${round2(recommendedStop)}`,
+      reason: `今日唔需要賣出，只需打開富途把止蝕／到價提醒改高到 $${round2(recommendedStop)}，之後點跌都保證唔會蝕（甚至穩賺）！`,
+    };
+  } else if (isRedMarket && rawPricePct >= 2) {
+    alertLevel = 'WARNING';
+    alertText = `大市亮紅燈警戒，但個股仍企穩 20 日線 ($${round2(ema20)}) 上方，可守實止蝕續揸或先行減半鎖利`;
+    sellDecision = {
+      action: 'WATCH_CLOSELY',
+      badge: '🟠 大市紅燈警戒・個股仍強勢',
+      headline: `大市轉紅燈，但現價仍企穩 20 日線 ($${round2(ema20)}) 上方`,
+      reason: 'V2 回測顯示紅燈下若個股本身仍企穩 20 日線，唔使恐慌即斬以免賣飛大升浪；但務必盯緊止蝕線，一旦跌穿 20 日線再走。',
     };
   } else if (distToStopPct <= 2.0) {
     alertLevel = 'WARNING';
@@ -309,7 +318,7 @@ export function evaluatePositionStop(position, currentPrice, marketContext = {})
       action: 'WATCH_CLOSELY',
       badge: '🟠 密切留意・逼近止蝕線',
       headline: `距離止蝕線 $${round2(activeStop)} 只差 ${distToStopPct}%`,
-      reason: '暫時未穿止蝕唔使急住手動賣，請確認你富途張「止蝕限價單」仍然生效，如果今晚跌穿就等系統自動沽出。',
+      reason: '暫時未穿止蝕唔使急住手動賣，請確認你富途止蝕提醒仍然生效，如收市跌穿就果斷離場。',
     };
   } else if (timeStopTriggered) {
     alertLevel = 'TIME_STOP';

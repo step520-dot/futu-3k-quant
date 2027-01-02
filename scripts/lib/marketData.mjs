@@ -154,6 +154,103 @@ export async function fetchUsdHkdRate() {
   return 7.78;
 }
 
+const NON_EARNINGS_ETFS = new Set(['QQQ', 'SPY', 'SMH', 'GLD', 'XLK', 'XLV', 'XLE', 'XLF', 'XLI', 'VOO', 'VTI']);
+
+/**
+ * Parses an earnings date string (e.g. "Feb 04, 2027", "2027-02-04", "Earnings announcement* for AMZN: Feb 04, 2027")
+ * into { earningsDate: 'YYYY-MM-DD', earningsDaysAway: number } relative to `now`.
+ */
+export function parseEarningsDateText(rawText, now = new Date()) {
+  if (!rawText || typeof rawText !== 'string') {
+    return { earningsDate: null, earningsDaysAway: null };
+  }
+  const isoMatch = rawText.match(/\b(20\d{2}-\d{2}-\d{2})\b/);
+  const usMatch = rawText.match(
+    /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2}),?\s+(20\d{2})\b/i
+  );
+
+  let parsed = null;
+  if (isoMatch) {
+    parsed = new Date(`${isoMatch[1]}T00:00:00Z`);
+  } else if (usMatch) {
+    parsed = new Date(`${usMatch[1]} ${usMatch[2]}, ${usMatch[3]} UTC`);
+  }
+  if (!parsed || Number.isNaN(parsed.getTime())) {
+    return { earningsDate: null, earningsDaysAway: null };
+  }
+
+  const y = parsed.getUTCFullYear();
+  const m = String(parsed.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(parsed.getUTCDate()).padStart(2, '0');
+  const earningsDate = `${y}-${m}-${d}`;
+
+  const todayUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  const targetUtc = Date.UTC(y, parsed.getUTCMonth(), parsed.getUTCDate());
+  const earningsDaysAway = Math.round((targetUtc - todayUtc) / 86400000);
+  if (earningsDaysAway < -1 || earningsDaysAway > 180) {
+    return { earningsDate: null, earningsDaysAway: null };
+  }
+  return { earningsDate, earningsDaysAway };
+}
+
+/**
+ * Fetches upcoming earnings date for individual US stocks from Nasdaq's public JSON endpoint.
+ * Non-fatal: gracefully returns nulls if unavailable or if symbol is an ETF/index.
+ */
+export async function fetchEarningsDate(symbol) {
+  const sym = String(symbol || '').toUpperCase();
+  if (!sym || sym.startsWith('^') || sym.endsWith('=X') || NON_EARNINGS_ETFS.has(sym)) {
+    return { earningsDate: null, earningsDaysAway: null };
+  }
+
+  const headers = {
+    'User-Agent': USER_AGENT,
+    Accept: 'application/json, text/plain, */*',
+    Origin: 'https://www.nasdaq.com',
+    Referer: 'https://www.nasdaq.com/',
+  };
+
+  // Source 1: Nasdaq analyst earnings-date endpoint
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    const res = await fetch(
+      `https://api.nasdaq.com/api/analyst/${encodeURIComponent(sym)}/earnings-date`,
+      { headers, signal: controller.signal }
+    );
+    clearTimeout(timer);
+    if (res.ok) {
+      const json = await res.json();
+      const announcement = json?.data?.announcement || '';
+      const parsed = parseEarningsDateText(announcement);
+      if (parsed.earningsDate) return parsed;
+    }
+  } catch {
+    // Fall through to summary endpoint
+  }
+
+  // Source 2: Nasdaq quote summary endpoint
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    const res = await fetch(
+      `https://api.nasdaq.com/api/quote/${encodeURIComponent(sym)}/summary?assetclass=stocks`,
+      { headers, signal: controller.signal }
+    );
+    clearTimeout(timer);
+    if (res.ok) {
+      const json = await res.json();
+      const rawDate = json?.data?.summaryData?.EarningsDate?.value || '';
+      const parsed = parseEarningsDateText(rawDate);
+      if (parsed.earningsDate) return parsed;
+    }
+  } catch {
+    // Non-fatal fallback
+  }
+
+  return { earningsDate: null, earningsDaysAway: null };
+}
+
 /**
  * Concurrency-limited batch runner to be polite to Yahoo Finance endpoints.
  */

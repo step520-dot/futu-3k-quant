@@ -125,7 +125,7 @@ export default function StrategySettings({
           <div className="rounded-xl bg-white border border-slate-200 p-4 space-y-1.5">
             <div className="font-bold text-slate-900 text-sm">4. 買完即掛富途止蝕單，安心瞓覺</div>
             <p className="text-slate-600">
-              每單最多蝕 <strong>6%–7%（約 HK$100–200）</strong>；一旦升夠 <strong>+8%</strong> 就上移止蝕變「必賺保本單」；升夠 <strong>+15%</strong> 就一路鎖利跟上！
+              V2 減頻優化：每單止蝕上限 <strong>9%（收市確認防假跌穿）</strong>；一旦升夠 <strong>+10%</strong> 就上移止蝕變「必賺保本單」；升夠 <strong>+16%</strong> 就用 8% 移動鎖利一路跟上！
             </p>
           </div>
         </div>
