@@ -10,7 +10,7 @@ import {
   evaluateMarketRegime,
   round2,
   round4,
-} from './quantEngine.mjs';
+} from './lib/quantEngine.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
