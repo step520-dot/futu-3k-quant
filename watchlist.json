@@ -2,7 +2,7 @@
   { "symbol": "QQQ", "name": "納斯達克100 ETF", "sector": "指數ETF", "fractionalEligible": true },
   { "symbol": "SPY", "name": "標普500 ETF", "sector": "指數ETF", "fractionalEligible": true },
   { "symbol": "SMH", "name": "半導體板塊 ETF", "sector": "板塊ETF", "fractionalEligible": true },
-  { "symbol": "XLK", "name": "科技板塊 ETF", "sector": "板塊ETF", "fractionalEligible": true },
+  { "symbol": "GLD", "name": "黃金避險 ETF", "sector": "避險商品", "fractionalEligible": true },
   { "symbol": "NVDA", "name": "英偉達", "sector": "AI晶片", "fractionalEligible": true },
   { "symbol": "AMD", "name": "超微半導體", "sector": "AI晶片", "fractionalEligible": true },
   { "symbol": "AVGO", "name": "博通", "sector": "AI晶片", "fractionalEligible": true },
@@ -12,11 +12,11 @@
   { "symbol": "AMZN", "name": "亞馬遜", "sector": "科技巨頭", "fractionalEligible": true },
   { "symbol": "GOOGL", "name": "Alphabet (Google)", "sector": "科技巨頭", "fractionalEligible": true },
   { "symbol": "AAPL", "name": "蘋果", "sector": "科技巨頭", "fractionalEligible": true },
+  { "symbol": "LLY", "name": "禮來 (醫療龍頭)", "sector": "防禦醫療", "fractionalEligible": true },
+  { "symbol": "COST", "name": "好市多 (必需消費)", "sector": "必需消費", "fractionalEligible": true },
   { "symbol": "PLTR", "name": "Palantir", "sector": "高彈性動能", "fractionalEligible": true },
   { "symbol": "TSLA", "name": "特斯拉", "sector": "高彈性動能", "fractionalEligible": true },
-  { "symbol": "NFLX", "name": "Netflix", "sector": "科技巨頭", "fractionalEligible": true },
   { "symbol": "APP", "name": "AppLovin", "sector": "高彈性動能", "fractionalEligible": true },
   { "symbol": "CRWD", "name": "CrowdStrike", "sector": "高彈性動能", "fractionalEligible": true },
-  { "symbol": "HOOD", "name": "Robinhood", "sector": "高彈性動能", "fractionalEligible": true },
-  { "symbol": "COIN", "name": "Coinbase", "sector": "高彈性動能", "fractionalEligible": true }
+  { "symbol": "HOOD", "name": "Robinhood", "sector": "高彈性動能", "fractionalEligible": true }
 ]

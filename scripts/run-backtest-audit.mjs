@@ -219,6 +219,12 @@ function runStrategyBacktest({
   forceFractionalCap = false,
   minScoreGreen = 66,
   minScoreYellow = 76,
+  closeConfirmedStop = false,
+  catastrophicIntradayStopPct = 0.11,
+  atrStopMultiplier = 1.8,
+  pullbackFilter = false,
+  maxAtrPctFilter = null,
+  coreQqqPct = 0, // e.g., 0.50 = 50% permanent QQQ core + 50% active swing satellite
 }) {
   // Pre-build date->index lookup for every symbol
   const dateIdxMap = {};
@@ -229,11 +235,26 @@ function runStrategyBacktest({
   }
 
   let cash = initialCashUsd;
+  let coreShares = 0;
+  let totalFeesPaid = 0;
+  if (coreQqqPct > 0) {
+    const coreBudget = round2(initialCashUsd * coreQqqPct);
+    const firstQqqIdx = dateIdxMap.QQQ?.get(evalDates[0]);
+    if (firstQqqIdx !== undefined) {
+      const qOpen = barsBySymbol.QQQ[firstQqqIdx].open;
+      const plan = calculateFutuOrderPlan(qOpen, coreBudget, true);
+      if (plan && plan.investAmountUsd + plan.estimatedBuyFeeUsd <= cash) {
+        coreShares = plan.shares;
+        cash -= plan.investAmountUsd + plan.estimatedBuyFeeUsd;
+        totalFeesPaid += plan.estimatedBuyFeeUsd;
+      }
+    }
+  }
+
   let openPositions = [];
   const closedTrades = [];
   const equityCurve = [];
   let daysWithPositions = 0;
-  let totalFeesPaid = 0;
   let regimeCounts = { GREEN: 0, YELLOW: 0, RED: 0 };
 
   for (let dIdx = 0; dIdx < evalDates.length; dIdx++) {
@@ -253,7 +274,7 @@ function runStrategyBacktest({
       return barsBySymbol[sym][idx];
     }
 
-    // 1. Check intraday stop-loss / take-profit on existing positions during `date`
+    // 1. Check stop-loss / take-profit on existing positions during `date`
     const stillOpen = [];
     for (const pos of openPositions) {
       const bar = getBarOn(pos.symbol, date);
@@ -262,9 +283,60 @@ function runStrategyBacktest({
         continue;
       }
 
-      // Check gap-down or intraday stop-loss hit first (conservative: stop checked before high)
       let exited = false;
-      if (bar.low <= pos.activeStop) {
+      const hardFloor = round2(pos.entryPrice * (1 - catastrophicIntradayStopPct));
+
+      if (closeConfirmedStop) {
+        // Only trigger intraday if catastrophic crash (>11%), otherwise wait for daily close < activeStop -> exit next open!
+        if (bar.low <= hardFloor && pos.stopStage === 'INITIAL_STOP') {
+          const fillPrice = round2(Math.min(bar.open, hardFloor));
+          const sellFee = calculateFutuFee(pos.shares, fillPrice).totalFee;
+          const proceeds = pos.shares * fillPrice - sellFee;
+          cash += proceeds;
+          totalFeesPaid += sellFee;
+          const netPnl = proceeds - pos.costBasis;
+          closedTrades.push({
+            symbol: pos.symbol,
+            entryDate: pos.entryDate,
+            exitDate: date,
+            holdDays: dIdx - pos.entryIdx,
+            entryPrice: pos.entryPrice,
+            exitPrice: fillPrice,
+            shares: pos.shares,
+            orderType: pos.orderType,
+            feesUsd: round2(pos.buyFee + sellFee),
+            netPnlUsd: round2(netPnl),
+            netPnlPct: round2((netPnl / pos.costBasis) * 100),
+            exitReason: 'CATASTROPHIC_STOP',
+          });
+          exited = true;
+        } else if (bar.close <= pos.activeStop && nextDate) {
+          const nxtBar = getBarOn(pos.symbol, nextDate);
+          if (nxtBar) {
+            const fillPrice = round2(nxtBar.open);
+            const sellFee = calculateFutuFee(pos.shares, fillPrice).totalFee;
+            const proceeds = pos.shares * fillPrice - sellFee;
+            cash += proceeds;
+            totalFeesPaid += sellFee;
+            const netPnl = proceeds - pos.costBasis;
+            closedTrades.push({
+              symbol: pos.symbol,
+              entryDate: pos.entryDate,
+              exitDate: nextDate,
+              holdDays: dIdx + 1 - pos.entryIdx,
+              entryPrice: pos.entryPrice,
+              exitPrice: fillPrice,
+              shares: pos.shares,
+              orderType: pos.orderType,
+              feesUsd: round2(pos.buyFee + sellFee),
+              netPnlUsd: round2(netPnl),
+              netPnlPct: round2((netPnl / pos.costBasis) * 100),
+              exitReason: pos.stopStage,
+            });
+            exited = true;
+          }
+        }
+      } else if (bar.low <= pos.activeStop) {
         const fillPrice = round2(Math.min(bar.open, pos.activeStop));
         const sellFee = calculateFutuFee(pos.shares, fillPrice).totalFee;
         const proceeds = pos.shares * fillPrice - sellFee;
@@ -286,7 +358,9 @@ function runStrategyBacktest({
           exitReason: pos.stopStage,
         });
         exited = true;
-      } else if (takeProfitHardCapPct !== null) {
+      }
+
+      if (!exited && takeProfitHardCapPct !== null) {
         const targetPx = round2(pos.entryPrice * (1 + takeProfitHardCapPct));
         if (bar.high >= targetPx) {
           const fillPrice = round2(Math.max(bar.open, targetPx));
@@ -359,7 +433,6 @@ function runStrategyBacktest({
     });
 
     if (redRequiresBothBelow50 && regime.status === 'RED' && vixPrice < 28) {
-      // Only RED if BOTH QQQ and SPY are below EMA50
       if (qqqCloses.at(-1) >= qqqEma50 || spyCloses.at(-1) >= spyEma50) {
         regime = { ...regime, status: 'YELLOW', allowNewEntries: true, minScoreToBuy: minScoreYellow, positionScale: 0.5 };
       }
@@ -405,13 +478,13 @@ function runStrategyBacktest({
     }
 
     // 4. Mark-to-market equity at `date` close
-    let openVal = 0;
+    let openVal = coreShares > 0 ? coreShares * qqqCloses.at(-1) : 0;
     for (const pos of openPositions) {
       const bar = getBarOn(pos.symbol, date);
       const px = bar ? bar.close : pos.entryPrice;
       openVal += pos.shares * px;
     }
-    if (openPositions.length > 0) daysWithPositions++;
+    if (openPositions.length > 0 || coreShares > 0) daysWithPositions++;
     equityCurve.push(round2(cash + openVal));
 
     // 5. Evaluate new entries at `date` close -> execute on `nextDate` open!
@@ -437,12 +510,26 @@ function runStrategyBacktest({
           defaultBudgetUsd: round2(cash / Math.max(1, effectiveMaxPos - openPositions.length)),
           maxStopLossPct,
         });
-        if (analysis && analysis.verdict === 'BUY') {
-          candidates.push(analysis);
+        if (!analysis || analysis.verdict !== 'BUY') continue;
+
+        if (maxAtrPctFilter !== null && analysis.indicators.atrPct > maxAtrPctFilter) continue;
+
+        // V2 Pullback-in-Uptrend filter: avoid chasing >6% above EMA20; favor healthy 0%–5.5% above EMA20
+        if (pullbackFilter) {
+          const distFromEma20Pct = ((analysis.price - analysis.indicators.ema20) / analysis.indicators.ema20) * 100;
+          if (distFromEma20Pct > 5.5 || analysis.indicators.rsi14 > 67) continue;
+          // Prefer fractional-eligible stocks whose price allows <1 share (avoids US$4 round-trip whole-share drag!)
+          const estShares = (cash / Math.max(1, effectiveMaxPos - openPositions.length)) / analysis.price;
+          analysis._v2Rank = analysis.score + (estShares < 1.15 ? 6 : -6) + (distFromEma20Pct <= 3.5 ? 4 : 0);
+        } else {
+          analysis._v2Rank = analysis.score;
         }
+        candidates.push(analysis);
       }
 
-      candidates.sort((a, b) => b.score - a.score || b.indicators.relativeStrength20d - a.indicators.relativeStrength20d);
+      candidates.sort(
+        (a, b) => b._v2Rank - a._v2Rank || b.indicators.relativeStrength20d - a.indicators.relativeStrength20d
+      );
 
       const slotsToFill = effectiveMaxPos - openPositions.length;
       for (let s = 0; s < Math.min(slotsToFill, candidates.length); s++) {
@@ -457,7 +544,6 @@ function runStrategyBacktest({
         let orderPlan = calculateFutuOrderPlan(nxtBar.open, slotBudget, true);
         if (!orderPlan) continue;
         if (forceFractionalCap && orderPlan.orderType === 'whole' && orderPlan.shares === 1) {
-          // Force 0.99 fractional shares to save $2 round trip even on cheaper stocks
           const sh = 0.99;
           const fee = calculateFutuFee(sh, nxtBar.open);
           orderPlan = {
@@ -473,7 +559,7 @@ function runStrategyBacktest({
         if (totalCost > cash) continue;
 
         const entryPx = round2(nxtBar.open);
-        const atrStop = entryPx - 1.8 * pick.indicators.atr14;
+        const atrStop = entryPx - atrStopMultiplier * pick.indicators.atr14;
         const maxLossStop = entryPx * (1 - maxStopLossPct);
         const initialStop = round2(Math.max(atrStop, maxLossStop));
 
@@ -498,6 +584,8 @@ function runStrategyBacktest({
 
   // Force close any open positions on final date for clean accounting
   const finalDate = evalDates[evalDates.length - 1];
+  const finalQqqIdx = dateIdxMap.QQQ?.get(finalDate);
+  const finalCoreVal = coreShares > 0 && finalQqqIdx !== undefined ? coreShares * barsBySymbol.QQQ[finalQqqIdx].close : 0;
   for (const pos of openPositions) {
     const idx = dateIdxMap[pos.symbol]?.get(finalDate);
     const px = idx !== undefined ? barsBySymbol[pos.symbol][idx].close : pos.entryPrice;
@@ -522,7 +610,7 @@ function runStrategyBacktest({
     });
   }
   if (equityCurve.length > 0) {
-    equityCurve[equityCurve.length - 1] = round2(cash);
+    equityCurve[equityCurve.length - 1] = round2(cash + finalCoreVal);
   }
 
   const risk = calcRiskMetrics(equityCurve, evalDates);
@@ -614,10 +702,10 @@ async function main() {
     capitalUtilizationPct: 100,
   };
 
-  // Run Current Exact Strategy + 5 Diagnostic Optimization Variants
+  // Run V1 Baseline vs 5 V2 Low-Turnover / Pullback / Close-Confirmed Stop Variants on New Watchlist
   const variants = [
     runStrategyBacktest({
-      name: '1. 現有實盤策略 (2倉・+8%保本/+15%移止6%・紅燈保利出)',
+      name: 'V1 原版策略（新名單・2倉・盤中7%止蝕・追突破）',
       watchlist,
       barsBySymbol,
       evalDates,
@@ -627,46 +715,105 @@ async function main() {
       exitOnRedWhenProfit: true,
     }),
     runStrategyBacktest({
-      name: '2. 優化A：放寬移動止蝕至8%＋取消紅燈強制賣盈倉',
+      name: 'V2-A：回踩EMA20低吸＋收市確認止蝕(9%/2.2ATR)＋低波動篩選(ATR<=4.2%)・2倉',
       watchlist,
       barsBySymbol,
       evalDates,
       initialCashUsd,
       maxPositions: 2,
+      maxStopLossPct: 0.09,
+      atrStopMultiplier: 2.2,
+      breakevenTriggerPct: 0.1,
+      trailingTriggerPct: 0.16,
       trailingDropPct: 0.08,
-      exitOnRedWhenProfit: false,
-    }),
-    runStrategyBacktest({
-      name: '3. 優化B：紅燈門檻改為 QQQ+SPY 雙破50日線＋不強賣盈倉',
-      watchlist,
-      barsBySymbol,
-      evalDates,
-      initialCashUsd,
-      maxPositions: 2,
-      trailingDropPct: 0.08,
-      exitOnRedWhenProfit: false,
-      redRequiresBothBelow50: true,
-    }),
-    runStrategyBacktest({
-      name: '4. 優化C：+15% 固定止盈落袋 (Target Exit 模式)',
-      watchlist,
-      barsBySymbol,
-      evalDates,
-      initialCashUsd,
-      maxPositions: 2,
-      takeProfitHardCapPct: 0.15,
+      minScoreGreen: 72,
+      minScoreYellow: 78,
+      closeConfirmedStop: true,
+      pullbackFilter: true,
+      maxAtrPctFilter: 4.2,
       exitOnRedWhenProfit: true,
+      forceFractionalCap: true,
     }),
     runStrategyBacktest({
-      name: '5. 優化D：單倉100%集中打法 (大幅減半手續費拖累)',
+      name: 'V2-B：回踩EMA20低吸＋收市確認止蝕＋低波動篩選・單倉100%集中',
       watchlist,
       barsBySymbol,
       evalDates,
       initialCashUsd,
       maxPositions: 1,
+      maxStopLossPct: 0.09,
+      atrStopMultiplier: 2.2,
+      breakevenTriggerPct: 0.1,
+      trailingTriggerPct: 0.16,
       trailingDropPct: 0.08,
+      minScoreGreen: 72,
+      minScoreYellow: 78,
+      closeConfirmedStop: true,
+      pullbackFilter: true,
+      maxAtrPctFilter: 4.2,
+      exitOnRedWhenProfit: true,
+      forceFractionalCap: true,
+    }),
+    runStrategyBacktest({
+      name: 'V2-C：回踩低吸＋收市確認止蝕＋唔因紅燈強賣盈倉・單倉100%集中',
+      watchlist,
+      barsBySymbol,
+      evalDates,
+      initialCashUsd,
+      maxPositions: 1,
+      maxStopLossPct: 0.09,
+      atrStopMultiplier: 2.2,
+      breakevenTriggerPct: 0.1,
+      trailingTriggerPct: 0.16,
+      trailingDropPct: 0.08,
+      minScoreGreen: 72,
+      minScoreYellow: 78,
+      closeConfirmedStop: true,
+      pullbackFilter: true,
+      maxAtrPctFilter: 4.2,
       exitOnRedWhenProfit: false,
-      redRequiresBothBelow50: true,
+      forceFractionalCap: true,
+    }),
+    runStrategyBacktest({
+      name: 'V2-D：核心衛星（50%長揸QQQ＋50%單倉V2回踩波段）',
+      watchlist,
+      barsBySymbol,
+      evalDates,
+      initialCashUsd,
+      coreQqqPct: 0.5,
+      maxPositions: 1,
+      maxStopLossPct: 0.09,
+      atrStopMultiplier: 2.2,
+      breakevenTriggerPct: 0.1,
+      trailingTriggerPct: 0.16,
+      trailingDropPct: 0.08,
+      minScoreGreen: 72,
+      minScoreYellow: 78,
+      closeConfirmedStop: true,
+      pullbackFilter: true,
+      maxAtrPctFilter: 4.2,
+      exitOnRedWhenProfit: false,
+      forceFractionalCap: true,
+    }),
+    runStrategyBacktest({
+      name: 'V2-E：V2回踩低吸＋收市確認止蝕(10%/2.5ATR)＋10%移動止蝕(不限低波動)・單倉',
+      watchlist,
+      barsBySymbol,
+      evalDates,
+      initialCashUsd,
+      maxPositions: 1,
+      maxStopLossPct: 0.1,
+      atrStopMultiplier: 2.5,
+      breakevenTriggerPct: 0.12,
+      trailingTriggerPct: 0.18,
+      trailingDropPct: 0.1,
+      minScoreGreen: 74,
+      minScoreYellow: 80,
+      closeConfirmedStop: true,
+      pullbackFilter: true,
+      maxAtrPctFilter: null,
+      exitOnRedWhenProfit: false,
+      forceFractionalCap: true,
     }),
   ];
 
