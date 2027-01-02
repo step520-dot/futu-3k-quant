@@ -1,0 +1,32 @@
+name: 2年歷史回測與選股池體檢 (2Y Backtest & Correlation Audit)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  backtest-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run 2-Year Historical Backtest & Correlation Audit
+        run: node scripts/run-backtest-audit.mjs
+
+      - name: Commit backtest-report.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/backtest-report.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(backtest): 保存 2 年美股真實回測與相關性體檢報告 [skip ci]"
+            git push
+          fi
