@@ -373,58 +373,87 @@ export default function PreMarketScan({
                     <th className="px-3 py-2.5 text-right">現價</th>
                     <th className="px-3 py-2.5 text-right">單日</th>
                     <th className="px-3 py-2.5 text-center">評分</th>
-                    <th className="px-3 py-2.5 hidden sm:table-cell">動力狀態</th>
+                    <th className="px-3 py-2.5 hidden sm:table-cell">下次財報</th>
+                    <th className="px-3 py-2.5 hidden md:table-cell">動力狀態</th>
                     <th className="px-3 py-2.5 text-right">止蝕價</th>
                     <th className="px-4 py-2.5 text-right">建議</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {filteredStocks.map((s) => (
-                    <tr
-                      key={s.symbol}
-                      onClick={() => onSelectStock(s)}
-                      className="cursor-pointer hover:bg-indigo-50/40 transition"
-                    >
-                      <td className="px-4 py-3">
-                        <div className="font-bold text-slate-900">{s.symbol}</div>
-                        <div className="text-xs text-slate-500">{s.name}</div>
-                      </td>
-                      <td className="px-3 py-3 text-right font-mono font-semibold text-slate-900 tabular-nums">
-                        ${s.price.toFixed(2)}
-                      </td>
-                      <td
-                        className={`px-3 py-3 text-right font-mono text-xs font-bold tabular-nums ${getTrendColor(
-                          s.dayChangePct,
-                          settings.colorMode
-                        )}`}
+                  {filteredStocks.map((s) => {
+                    const eDate = s.indicators?.earningsDate;
+                    const eDays = s.indicators?.earningsDaysAway;
+                    const isEarnDanger = typeof eDays === 'number' && eDays >= 0 && eDays <= 7;
+                    return (
+                      <tr
+                        key={s.symbol}
+                        onClick={() => onSelectStock(s)}
+                        className="cursor-pointer hover:bg-indigo-50/40 transition"
                       >
-                        {s.dayChangePct >= 0 ? '+' : ''}
-                        {s.dayChangePct.toFixed(2)}%
-                      </td>
-                      <td className="px-3 py-3 text-center font-mono text-xs font-bold text-slate-800">
-                        {s.score}
-                      </td>
-                      <td className="px-3 py-3 text-xs text-slate-600 hidden sm:table-cell">
-                        {describeRsiPlain(s.indicators?.rsi14)}
-                      </td>
-                      <td className="px-3 py-3 text-right font-mono text-xs font-semibold text-rose-600 tabular-nums">
-                        ${s.tradePlan.stopLoss.toFixed(2)}
-                      </td>
-                      <td className="px-4 py-3 text-right">
-                        <span
-                          className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                            s.verdict === 'BUY'
-                              ? 'bg-emerald-100 text-emerald-800'
-                              : s.verdict === 'WATCH'
-                                ? 'bg-amber-100 text-amber-800'
-                                : 'bg-slate-100 text-slate-500'
-                          }`}
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-1.5">
+                            <span className="font-bold text-slate-900">{s.symbol}</span>
+                            {['防禦醫療', '避險商品', '必需消費'].includes(s.sector) && (
+                              <span className="rounded bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                                新・{s.sector}
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-xs text-slate-500">{s.name}</div>
+                        </td>
+                        <td className="px-3 py-3 text-right font-mono font-semibold text-slate-900 tabular-nums">
+                          ${s.price.toFixed(2)}
+                        </td>
+                        <td
+                          className={`px-3 py-3 text-right font-mono text-xs font-bold tabular-nums ${getTrendColor(
+                            s.dayChangePct,
+                            settings.colorMode
+                          )}`}
                         >
-                          {s.verdictLabel}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
+                          {s.dayChangePct >= 0 ? '+' : ''}
+                          {s.dayChangePct.toFixed(2)}%
+                        </td>
+                        <td className="px-3 py-3 text-center font-mono text-xs font-bold text-slate-800">
+                          {s.score}
+                        </td>
+                        <td className="px-3 py-3 text-xs hidden sm:table-cell font-mono">
+                          {eDate ? (
+                            <span
+                              className={
+                                isEarnDanger
+                                  ? 'rounded-full bg-rose-100 px-2 py-0.5 font-bold text-rose-700'
+                                  : 'text-slate-600'
+                              }
+                            >
+                              {isEarnDanger ? '💣 ' : ''}
+                              {eDate.slice(5)} ({eDays}日)
+                            </span>
+                          ) : (
+                            <span className="text-slate-400">—</span>
+                          )}
+                        </td>
+                        <td className="px-3 py-3 text-xs text-slate-600 hidden md:table-cell">
+                          {describeRsiPlain(s.indicators?.rsi14)}
+                        </td>
+                        <td className="px-3 py-3 text-right font-mono text-xs font-semibold text-rose-600 tabular-nums">
+                          ${s.tradePlan.stopLoss.toFixed(2)}
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <span
+                            className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                              s.verdict === 'BUY'
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : s.verdict === 'WATCH'
+                                  ? 'bg-amber-100 text-amber-800'
+                                  : 'bg-slate-100 text-slate-500'
+                            }`}
+                          >
+                            {s.verdictLabel}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -580,6 +609,24 @@ export default function PreMarketScan({
                             <span className="ml-1 text-[10px] text-indigo-600">（自動更新）</span>
                           )}
                         </div>
+                        {scanStock?.indicators?.earningsDate && (() => {
+                          const eDate = scanStock.indicators.earningsDate;
+                          const eDays = scanStock.indicators.earningsDaysAway;
+                          const isDanger = typeof eDays === 'number' && eDays >= 0 && eDays <= 7;
+                          return (
+                            <div className="mt-1">
+                              <span
+                                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                                  isDanger
+                                    ? 'bg-rose-100 text-rose-800 border border-rose-300'
+                                    : 'bg-indigo-50 text-indigo-700 border border-indigo-200/80'
+                                }`}
+                              >
+                                {isDanger ? '💣' : '📅'} 財報：{eDate}（尚餘 {eDays} 日）
+                              </span>
+                            </div>
+                          );
+                        })()}
                       </div>
                       <div className="text-right shrink-0">
                         <div

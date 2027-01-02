@@ -112,9 +112,19 @@ export default function App() {
       : ''
   );
 
-  const [settings, setSettings] = useState(() =>
-    loadLocalJson(STORAGE_KEYS.SETTINGS, DEFAULT_SETTINGS)
-  );
+  const [settings, setSettings] = useState(() => {
+    const saved = loadLocalJson(STORAGE_KEYS.SETTINGS, DEFAULT_SETTINGS);
+    if (saved.strategyVersion !== 'v2') {
+      return {
+        ...DEFAULT_SETTINGS,
+        ...saved,
+        strategyVersion: 'v2',
+        maxStopLossPct: saved.maxStopLossPct === 7 || !saved.maxStopLossPct ? 9 : saved.maxStopLossPct,
+        targetProfitPct: saved.targetProfitPct === 15 || !saved.targetProfitPct ? 16 : saved.targetProfitPct,
+      };
+    }
+    return { ...DEFAULT_SETTINGS, ...saved };
+  });
   const [positions, setPositions] = useState(() => initialBoot.positions);
   const [trades, setTrades] = useState(() => loadLocalJson(STORAGE_KEYS.TRADES, []));
 
@@ -373,9 +383,14 @@ export default function App() {
               <Radar className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-sm sm:text-base font-bold tracking-tight text-slate-900">
-                3K 富途美股量化雷達
-              </h1>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <h1 className="text-sm sm:text-base font-bold tracking-tight text-slate-900">
+                  3K 富途美股量化雷達
+                </h1>
+                <span className="rounded-full bg-emerald-100 border border-emerald-200 px-2 py-0.5 text-[10px] font-extrabold text-emerald-800">
+                  V2.0 財報避雷＋低吸
+                </span>
+              </div>
               <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
                 <Clock className="h-3 w-3 text-indigo-500" />
                 <span className="font-semibold text-indigo-700">{marketClock.badge}</span>

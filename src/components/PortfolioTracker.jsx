@@ -524,6 +524,25 @@ export default function PortfolioTracker({
                     <div className="mt-1 text-xs text-slate-500 font-mono">
                       買入價 ${pos.entryPrice.toFixed(2)} × {pos.shares} 股（持倉 {evalResult.daysHeld} 日）
                     </div>
+                    {scanMap[pos.symbol]?.indicators?.earningsDate && (() => {
+                      const eDate = scanMap[pos.symbol].indicators.earningsDate;
+                      const eDays = scanMap[pos.symbol].indicators.earningsDaysAway;
+                      const isDanger = typeof eDays === 'number' && eDays >= 0 && eDays <= 7;
+                      return (
+                        <div className="mt-1.5">
+                          <span
+                            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                              isDanger
+                                ? 'bg-rose-100 text-rose-800 border border-rose-300'
+                                : 'bg-indigo-50 text-indigo-700 border border-indigo-200/80'
+                            }`}
+                          >
+                            {isDanger ? '💣' : '📅'} 下次財報：{eDate}
+                            {typeof eDays === 'number' ? `（尚餘 ${eDays} 日${isDanger ? '・高危跳空期！' : ''}）` : ''}
+                          </span>
+                        </div>
+                      );
+                    })()}
                   </div>
 
                   <div className="text-right">

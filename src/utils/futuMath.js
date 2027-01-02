@@ -10,6 +10,7 @@ export const STORAGE_KEYS = {
 };
 
 export const DEFAULT_SETTINGS = {
+  strategyVersion: 'v2',
   initialCapitalHkd: 3000,
   usdHkd: 7.78,
   maxPositions: 2,
